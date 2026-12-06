@@ -53,31 +53,39 @@ def sparql_json_rows(result: dict) -> list[dict[str, str]]:
             for binding in result["results"]["bindings"]]
 
 
-def query(name: str, structure_id: str) -> str:
-    """The export query `queries/export/{name}.rq` for one structure."""
-    text = (QUERIES / f"{name}.rq").read_text(encoding="utf-8")
+def query(name: str, structure_id: str, folder=QUERIES) -> str:
+    """The query `{folder}/{name}.rq` for one structure: its `VALUES ?structure` line is replaced."""
+    text = (folder / f"{name}.rq").read_text(encoding="utf-8")
     text, n = VALUES.subn(f"VALUES ?structure {{ <{iris.structure(iris.local(structure_id))}> }}", text)
     if n != 1:
         raise RuntimeError(f"{name}.rq must contain exactly one `VALUES ?structure {{ ... }}` line")
     return text
 
 
+KINDS = {"q_matrix": KS.QMatrix, "prerequisite_relation": KS.PrerequisiteRelation,
+         "knowledge_space": KS.KnowledgeSpace, "competency_mapping": KS.CompetencyMapping}
+PLATFORM_KINDS = ("prerequisite_relation", "knowledge_space")
+
+
 def kind(select: Select, structure_id: str) -> str:
-    """"prerequisite_relation" or "knowledge_space", from the structure's metadata graph."""
+    """The kind of a structure (a key of KINDS), from its metadata graph."""
     s, m = iris.structure(structure_id), iris.meta(structure_id)
     types = {row["type"] for row in select(f"SELECT ?type WHERE {{ GRAPH <{m}> {{ <{s}> a ?type }} }}")}
     if not types:
         raise ExportError(f"{structure_id}: no such structure in the store")
-    for name, cls in (("prerequisite_relation", KS.PrerequisiteRelation), ("knowledge_space", KS.KnowledgeSpace)):
+    for name, cls in KINDS.items():
         if str(cls) in types:
             return name
-    raise ExportError(f"{structure_id}: only prerequisite relations and knowledge spaces can be exported "
-                      f"for the platform; this is {', '.join(sorted(types))}")
+    raise ExportError(f"{structure_id}: unknown structure type {', '.join(sorted(types))}")
 
 
 def export(select: Select, structure_id: str) -> dict:
     """The platform payload of a prerequisite relation or knowledge space."""
-    if kind(select, structure_id) == "prerequisite_relation":
+    found = kind(select, structure_id)
+    if found not in PLATFORM_KINDS:
+        raise ExportError(f"{structure_id}: only prerequisite relations and knowledge spaces can be exported "
+                          f"for the platform; this is a {found.replace('_', ' ')}")
+    if found == "prerequisite_relation":
         return relation_payload(select, structure_id)
     return space_payload(select, structure_id)
 
@@ -121,6 +129,24 @@ def space_payload(select: Select, structure_id: str) -> dict:
     items = sorted(ids[i] for i in covered)
     states = sorted([int(item in {ids[x] for x in m}) for item in items] for m in members.values())
     return {"items": items, "states": states}
+
+
+def metadata_query(structure_id: str) -> str:
+    """CONSTRUCT query for the metadata graph of a structure: its description and provenance."""
+    return f"CONSTRUCT {{ ?s ?p ?o }} WHERE {{ GRAPH <{iris.meta(iris.local(structure_id))}> {{ ?s ?p ?o }} }}"
+
+
+def turtle(triples) -> str:
+    """Triples as Turtle with the data model's prefixes, e.g. the provenance written next to an export."""
+    from rdflib import Graph
+
+    from .trig import PREFIXES
+    g = Graph()
+    for prefix, namespace in PREFIXES.items():
+        g.bind(prefix, namespace, override=True, replace=True)
+    for t in triples:
+        g.add(t)
+    return g.serialize(format="turtle")
 
 
 def _canonical_hash(value: object) -> str:

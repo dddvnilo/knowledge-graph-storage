@@ -153,7 +153,7 @@ struct:qm-llm-T1-r1 {
     t1:z3 ks:requires k1:add , k1:expand .            # 1 0 1
     t1:z4 ks:requires k1:add , k1:reduce , k1:expand .# 1 1 1
     [] a ks:QEntry ; ks:item t1:z2 ; ks:competency k1:reduce ; ks:value ks:NotRequired ;
-        ks:confidence 0.40 ;
+        ks:confidence 0.4 ;
         ks:rationale "4/6 se može ostaviti neskraćeno."@sr .
 }
 

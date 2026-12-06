@@ -2,6 +2,17 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
+## 2026-12-06: One Q-matrix shape between its sources and its uses
+
+Expert and LLM Q-matrices arrive as packages v0.1 (CSV + metadata, `ingest/`), are stored in the graph as the model describes, and are used for comparisons and exports. [`ksgraph/qmatrix.py`](../ksgraph/qmatrix.py) defines one shape, `QMatrix`: the core of the package (item ids, competency ids, cells 1 / 0 / unknown). Uses work on that shape; `from_package` and `from_graph` make it. If packages or the graph representation change, one function follows, and the tests show which assumption broke.
+
+- **The seam is tested against the hand-written model.** Two packages v0.1 carrying the Q-matrices of `model-example.trig` are turned into content and metadata graphs that must be isomorphic to the hand-written ones, and the graph must give back the packages' matrices. A new Q-matrix written from a package passes every rule of `check_rdf` and reads back unchanged.
+- **The graph is read with the CQ7 query**, so "export a Q-matrix" has one definition, which `tools/cq.py` also checks.
+- **Rows and columns come back in id order.** The graph does not record the order of the source file; comparisons ignore order (`QMatrix.same_as`).
+- **Notes on cells are stricter than package v0.1:** two annotations for one cell, and an annotation with neither confidence nor rationale, are errors.
+- **Export for CDM packages is a wide 0/1 CSV** (`item,<competency>,...`) with the structure's metadata graph next to it as provenance. CDM packages need every cell, so unknown cells stop the export unless they are written as `NA` on request.
+- **Decimals in canonical form.** `model-example.trig` wrote a confidence as `0.40`; generated data writes `0.4`. Both are the same `xsd:decimal`, but different RDF terms, so the example now uses the canonical `0.4`.
+
 ## 2026-12-06: KST platform runs enter the graph through an adapter on the graph side
 
 The platform (`platform/`) stays independent of the graph. The boundary is JSON in both directions: a run saved with `AnalysisRun.to_dict()` comes in, and a structure leaves in the platform's payload form (`items`, `pairs` / `states`). [`ksgraph/platform_run.py`](../ksgraph/platform_run.py) converts runs, [`ksgraph/export.py`](../ksgraph/export.py) exports, and [`ksgraph/tests/test_platform_contract.py`](../ksgraph/tests/test_platform_contract.py) imports the platform's code to check the fields and hashes this relies on, so a change on either side shows up as a failing test.

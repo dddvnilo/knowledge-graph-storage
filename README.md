@@ -247,9 +247,9 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |
 | `tools/cq.py` | runs the queries in `queries/` and checks them against the expected results |
 | `tools/check_rdf.py` | checks the files in `store.toml` for the rules the store does not enforce (closures, scopes, metadata, Q-matrix cells, revisions, consistent descriptions; table in [ontology/README.md](ontology/README.md#named-graphs)) |
-| `tools/export.py` | exports a prerequisite relation or knowledge space from the files or from Virtuoso as JSON for the KST platform, or prints its content hash |
+| `tools/export.py` | exports a structure from the files or from Virtuoso, with its provenance: a Q-matrix as CSV for CDM packages, a prerequisite relation or knowledge space as JSON for the KST platform (or its content hash) |
 | `tools/platform_run.py` | runs one KST platform analysis in the platform's Docker image and saves the run as JSON, the input of `python -m ksgraph.platform_run` |
-| `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs into structures and exports structures for the platform; tests run with `pytest` ([ksgraph/README.md](ksgraph/README.md)) |
+| `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs into structures, holds Q-matrices in one shape whatever their source, and exports structures; tests run with `pytest` ([ksgraph/README.md](ksgraph/README.md)) |
 | `platform/` | a separate KST analysis platform (R packages called from Python); its role in this project is not settled |
 
 ---

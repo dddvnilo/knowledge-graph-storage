@@ -8,12 +8,30 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `checks.py` | rules of the data model that a SPARQL store does not enforce; the table is in [ontology/README.md](../ontology/README.md#named-graphs) |
 | `iris.py` | the IRI patterns of the data model (`iris.item("T1", "z1")`, `iris.structure(id)`, …) and validation of local ids; the placeholder base `https://example.org/` appears only here |
 | `provenance.py` | `Structure` + `Provenance` → the metadata graph `meta:{id}`; `Provenance.from_package` reads the `provenance` block of a Q-matrix package v0.1 |
-| `content.py` | content graphs: a test with its items, a prerequisite relation with its closure graph, a knowledge space with its states |
+| `content.py` | content graphs: a test with its items, a Q-matrix (with unknown cells, notes and source labels), a prerequisite relation with its closure graph, a knowledge space with its states |
+| `qmatrix.py` | one shape for Q-matrices, made from a package v0.1 (`from_package`), from the graph (`from_graph`, with the CQ7 query) or from CSV; `to_csv` writes the wide CSV CDM packages read |
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
 | `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
 | `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
 
-Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a structure that cannot be exported `ExportError`, and an id that cannot be part of an IRI `IdError`.
+Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a structure that cannot be exported `ExportError`, a matrix that is not a Q-matrix `QMatrixError`, and an id that cannot be part of an IRI `IdError`.
+
+## Q-matrices
+
+Everything that uses a Q-matrix works on `QMatrix` (structure, test and scheme ids, item and competency ids, cells 1 / 0 / `None`), so it does not depend on where the matrix came from:
+
+```python
+from ksgraph.export import dataset_select
+from ksgraph.qmatrix import from_graph, from_package, to_csv
+from ksgraph.store import load_dataset
+
+qm = from_graph(dataset_select(load_dataset()), "qm-expert-T1-v2")   # or from_package(package)
+print(to_csv(qm))                                                     # item,add,expand,reduce ...
+```
+
+The other direction is `content.q_matrix_graph` (cells, notes from `qmatrix.package_notes`, labels from `qmatrix.package_source_labels`) together with `provenance.meta_graph` (`Provenance.from_package`). The tests turn two packages v0.1 into graphs that are identical to the hand-written Q-matrices of `examples/model-example.trig`, and read the same matrices back from the graph.
+
+From the command line: `python tools/export.py qm-expert-T1-v2 --out qm.csv` writes the CSV and `qm.provenance.ttl`. Unknown cells stop the export; `--unknown NA` writes them as `NA`.
 
 ## KST platform runs
 
@@ -67,4 +85,4 @@ python -m venv .venv
 .venv/bin/python -m pytest                    # Windows: .venv\Scripts\python
 ```
 
-The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, and `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on.
+The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, and `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on.
