@@ -13,8 +13,40 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
 | `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
 | `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
+| `compare.py` | measures for comparing two structures of one kind (prerequisite relations in closure, Hasse or lenient mode; Q-matrices; knowledge spaces), Fleiss' kappa, and a source × source matrix of any measure; definitions in the module docstring |
 
-Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a structure that cannot be exported `ExportError`, a matrix that is not a Q-matrix `QMatrixError`, and an id that cannot be part of an IRI `IdError`.
+Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a structure that cannot be exported `ExportError`, a matrix that is not a Q-matrix `QMatrixError`, two structures that cannot be compared as they are `CompareError`, and an id that cannot be part of an IRI `IdError`.
+
+## Comparing structures
+
+The measures work on plain Python values, so they do not depend on where the structures come from: links `(a, b)` ("a is a prerequisite of b") with the list of nodes, Q-matrix cells `{(item, competency): 1 | 0 | None}`, or knowledge states as sets of items.
+
+```python
+from ksgraph.compare import cells_of, compare_qmatrices, compare_relations, relation_from_graph
+from ksgraph.export import dataset_select
+from ksgraph.qmatrix import from_graph
+from ksgraph.store import load_dataset
+
+select = dataset_select(load_dataset())
+nodes, query = relation_from_graph(select, "pr-query-T1")       # the links as the source states them
+_, iita = relation_from_graph(select, "pr-iita-T1")
+compare_relations(query, iita, nodes).f1                         # 0.889 (closure mode)
+compare_relations(query, iita, nodes, mode="lenient").as_dict()
+
+expert, llm = (cells_of(from_graph(select, s)) for s in ("qm-expert-T1-v2", "qm-llm-T1-r1"))
+compare_qmatrices(expert, llm).kappa                             # 0.824, as CQ2
+```
+
+From the command line, from the files or from Virtuoso (`--store`):
+
+```bash
+python tools/compare.py pr-query-T1 pr-iita-T1 pr-transformer-T1                 # each against the first
+python tools/compare.py pr-query-T1 pr-iita-T1 pr-transformer-T1 --mode lenient
+python tools/compare.py qm-expert-T1-v2 qm-llm-T1-r1 qm-llm-T1-r2 --pairwise kappa  # source x source
+python tools/compare.py qm-llm-T1-r1 qm-llm-T1-r2 --fleiss
+```
+
+Add `--csv` for CSV output. Undefined rates (denominator 0) are left empty.
 
 ## Q-matrices
 
@@ -85,4 +117,4 @@ python -m venv .venv
 .venv/bin/python -m pytest                    # Windows: .venv\Scripts\python
 ```
 
-The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, and `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on.
+The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on, the comparison measures are checked against the hand-computed answers of CQ2, and `test_cq_offline.py` runs every CQ query in `queries/` with rdflib and compares it with the expected results that `tools/cq.py` uses on Virtuoso.
