@@ -53,6 +53,18 @@ Rules:
 - **Queries always name their graphs** (`GRAPH ?g`), except provenance paths, which deliberately run over all graphs (CQ4, CQ5).
 - **No reasoning.** The store does not infer anything, so data states what queries need: the most specific class only (`ks:QMatrix`, not also `prov:Entity`), and `prov:wasDerivedFrom` next to `prov:wasRevisionOf`, because provenance chains follow `prov:wasDerivedFrom`.
 
+`python tools/check_rdf.py` checks, on the files in `store.toml`, the rules a SPARQL store does not enforce ([`ksgraph/checks.py`](../ksgraph/checks.py)):
+
+| Rule | What must hold |
+|---|---|
+| closure | a closure graph is exactly the transitive closure, without reflexive links, of the links in the content graph |
+| scope | `ks:requires`, `ks:prerequisiteOf` and `ks:QEntry` stay inside the declared scope |
+| metadata | every `struct:S` has `meta:S`, which states exactly one structure type and one typed activity (`prov:wasGeneratedBy`); a prerequisite relation names `closure:S`; no other graph states the type of `struct:S` |
+| members | covered items are items of the test (`ks:forTest`, `ks:hasItem`); covered competencies belong to the scheme (`ks:usesScheme`, `skos:inScheme`) |
+| cells | at most one `ks:QEntry` per cell, with one item, competency and value; `ks:Required` exactly when `ks:requires` is stated; confidence between 0 and 1 |
+| revisions | `prov:wasRevisionOf` points to a structure of the same type, test and scheme, next to `prov:wasDerivedFrom` |
+| shared | tests, items, schemes, competencies, agents, plans, activities and sources are described the same way in every graph that describes them: one type, one label or text per language, one software version, one plan text, one checksum, one location, one respondent count |
+
 ## IRIs
 
 | Namespace | IRI pattern | Example |

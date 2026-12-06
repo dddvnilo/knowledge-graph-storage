@@ -2,6 +2,27 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
+## 2026-12-06: Generated TriG is deterministic
+
+Generated TriG files are committed and regenerated, so the same data must give the same bytes; otherwise every regeneration is a diff. rdflib orders triples within a graph, but writes the graphs of a dataset in an order that depends on Python's hash seed (found by a test that compares two processes), so [`ksgraph/trig.py`](../ksgraph/trig.py) serializes each graph on its own and writes them in IRI order. Blank nodes get ids derived from the structure id (`_:qm-1.association`, `_:qm-1.parameter.0`); random ids would reorder them.
+
+## 2026-12-06: One provenance shape for every source
+
+Metadata graphs are written by one function, [`ksgraph/provenance.py`](../ksgraph/provenance.py) `meta_graph`, from a `Provenance` record shaped like the `provenance` block of the Q-matrix package v0.1 (activity, agents, plan, parameters, inputs, time). Every source only fills in that record, so expert and LLM packages, platform runs and later sources produce the same shape, and the shape is tested once: four metadata graphs of `model-example.trig` (LLM run from a package block, expert revision, IITA over response data, transformation) are rebuilt from code and must be isomorphic to the hand-written ones. Choices that the hand-written model left implicit:
+
+- **The plan belongs to the first agent** (one `prov:Association`), so CQ1 gets one row per agent and plan, not duplicates.
+- **Attribution is explicit.** By default the structure is attributed to every agent; a transformation computed by a program is attributed to no one, as in the model (`ks-iita-T1`, `pr-derived-T1`).
+- **Nothing is guessed.** A parameter without a value, a time without a time zone, a version on a person, or an id that cannot be part of an IRI is an error, not a default.
+- **Numbers keep their Turtle types:** integers as `xsd:integer`, other numbers as `xsd:decimal`, also when they come from JSON as floats.
+
+## 2026-12-06: Model rules checked on the files
+
+The rules in [ontology/README.md](../ontology/README.md#named-graphs) were checked only for closures and scopes. Data will now come from several converters and people, and the store accepts anything, so [`ksgraph/checks.py`](../ksgraph/checks.py) also checks metadata graphs, membership of items and competencies, Q-matrix cells, revisions, and that repeated descriptions agree ("the same IRI always means the same thing"). The checks work on the files listed in `store.toml`, not on Virtuoso, so they run without Docker, and a converter can check new data together with the existing data before writing it. `model-example.trig` passes all of them.
+
+## 2026-12-06: Shared code in a package, tools as thin wrappers
+
+Reading the store files (`store.toml`) and checking them against the model rules moved from `tools/kg.py` and `tools/check_rdf.py` into the package [`ksgraph/`](../ksgraph/). Converters that turn source data into TriG need exactly what `rebuild` would load, so that new data can be checked against the existing data before it is written, and they cannot depend on a script's command-line behaviour. In the package, errors are exceptions (`StoreFileError`); the tools turn them into the same messages and exit codes as before.
+
 ## 2026-11-20: Data model v0.1 (task T3)
 
 Tested on [examples/model-example.trig](../examples/model-example.trig): queries for all of CQ1–CQ7 give the hand-computed answers (`python tools/cq.py`).
