@@ -29,14 +29,15 @@ import json
 import os
 import sys
 import time
-import tomllib
 from pathlib import Path
 
 import requests
 from requests.auth import HTTPDigestAuth
-from rdflib import Dataset, Graph, URIRef
+from rdflib import Dataset, Graph
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from ksgraph.store import REPO_ROOT, StoreFileError, parse_rdf_file, read_manifest  # noqa: E402
+
 ENV_FILE = REPO_ROOT / "infra" / ".env"
 
 # Graphs that Virtuoso creates for itself; hidden by `graphs` and never touched by `reset`.
@@ -49,17 +50,6 @@ SYSTEM_GRAPH_PREFIXES = (
     "urn:rdf12:",          # Virtuoso 7.2.17
     "virtrdf",
 )
-
-RDF_FORMATS = {
-    ".trig": "trig",
-    ".nq": "nquads",
-    ".ttl": "turtle",
-    ".nt": "nt",
-    ".rdf": "xml",
-    ".owl": "xml",
-    ".jsonld": "json-ld",
-}
-QUAD_FORMATS = {"trig", "nquads"}
 
 
 # --------------------------------------------------------------------------- config
@@ -170,66 +160,10 @@ def cmd_graphs(store: Store, args) -> None:
         print(f"{g:<{width}}  {n:>8}")
 
 
-def parse_rdf_file(path: Path, graph: str | None) -> list[tuple[str, Graph]]:
-    """Parse one RDF file into (graph IRI, triples) pairs without touching the store.
-
-    Quad formats keep their own graph names; `graph` is used for single-graph
-    formats and for TriG triples written outside any GRAPH block.
-    """
-    fmt = RDF_FORMATS.get(path.suffix.lower())
-    if fmt is None:
-        sys.exit(f"{path}: unknown RDF file extension (known: {', '.join(RDF_FORMATS)})")
-    try:
-        if fmt in QUAD_FORMATS:
-            ds = Dataset()
-            ds.parse(path, format=fmt)
-            result = []
-            for g in sorted(ds.graphs(), key=lambda g: str(g.identifier)):
-                if len(g) == 0:
-                    continue
-                iri = str(g.identifier)
-                if iri.startswith("urn:x-rdflib:"):          # triples outside any GRAPH block
-                    if not graph:
-                        sys.exit(f"{path} has {len(g)} triples outside named graphs; "
-                                 f"give a target graph for them.")
-                    iri = graph
-                result.append((iri, g))
-            return result
-        if not graph:
-            sys.exit(f"{path}: {path.suffix} holds a single graph; give a target graph.")
-        g = Graph()
-        g.parse(path, format=fmt)
-        return [(graph, g)]
-    except SystemExit:
-        raise
-    except Exception as e:                                # rdflib raises many parser-specific types
-        sys.exit(f"{path}: cannot parse as {fmt}: {e}")
-
-
 def cmd_load(store: Store, args) -> None:
     for iri, g in parse_rdf_file(Path(args.file), args.graph):
         store.put_graph(iri, g.serialize(format="turtle"), replace=args.replace)
         print(f"{'replaced' if args.replace else 'loaded  '} <{iri}>  {len(g)} triples")
-
-
-def read_manifest(path: Path) -> list[tuple[Path, str | None]]:
-    """Expand the manifest into (file, target graph) pairs, in manifest order."""
-    if not path.exists():
-        sys.exit(f"Manifest not found: {path}")
-    try:
-        entries = tomllib.loads(path.read_text(encoding="utf-8")).get("load", [])
-    except tomllib.TOMLDecodeError as e:
-        sys.exit(f"{path}: {e}")
-    files: list[tuple[Path, str | None]] = []
-    for i, entry in enumerate(entries, start=1):
-        pattern = entry.get("files")
-        if not pattern:
-            sys.exit(f"{path}: [[load]] entry {i} has no `files`.")
-        matches = sorted(p for p in REPO_ROOT.glob(pattern) if p.is_file())
-        if not matches:
-            print(f"warning: {path.name} entry {i}: `{pattern}` matches no files", file=sys.stderr)
-        files.extend((p, entry.get("graph")) for p in matches)
-    return files
 
 
 def cmd_rebuild(store: Store, args) -> None:
@@ -430,7 +364,10 @@ def main(argv=None) -> None:
 
     args = parser.parse_args(argv)
     store = Store(args.endpoint, args.user, args.password)
-    args.func(store, args)
+    try:
+        args.func(store, args)
+    except StoreFileError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

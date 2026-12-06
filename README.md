@@ -246,7 +246,8 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `docs/decisions.md` | design decisions and why they were made |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |
 | `tools/cq.py` | runs the queries in `queries/` and checks them against the expected results |
-| `tools/check_rdf.py` | checks the files in `store.toml` for rules the store does not enforce (closures, scopes) |
+| `tools/check_rdf.py` | checks the files in `store.toml` for the rules the store does not enforce (closures, scopes, metadata, Q-matrix cells, revisions, consistent descriptions; table in [ontology/README.md](ontology/README.md#named-graphs)) |
+| `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes metadata graphs with provenance and deterministic TriG; tests run with `pytest` ([ksgraph/README.md](ksgraph/README.md)) |
 | `platform/` | a separate KST analysis platform (R packages called from Python); its role in this project is not settled |
 
 ---

@@ -1,0 +1,3 @@
+# Everything needed to run the tools in tools/ and the tests of ksgraph/.
+-r tools/requirements.txt
+pytest>=8
