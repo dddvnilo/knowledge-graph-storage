@@ -163,6 +163,10 @@ activity:qm-llm-T1-r1 a ks:LLMElicitation ;
 | when | `prov:generatedAtTime`; left out when unknown |
 | which version | `ks:versionLabel` + `prov:wasRevisionOf` for deliberate revisions; `ks:runLabel` for independent repeated runs |
 
+Agents written by converters name one exact version of a program or model in their IRI (`agent:r-daks-2.1.3`, `agent:r-4.4.2`): the same IRI always means the same thing, so a new version is a new agent (check_rdf rule `shared`). The hand-written example uses shorter ids such as `agent:daks`. When the source records them, the activity also gets `prov:startedAtTime` and `prov:endedAtTime`.
+
+Structures computed by the KST platform (`platform/`) are converted by [`ksgraph/platform_run.py`](../ksgraph/platform_run.py): the analysis package follows the plan (the platform analysis, e.g. `plan:daks.iita`), the run's other R packages and R itself are further agents, and the structure is attributed to the analysis package for a data-driven derivation and to no one for a computation (`ks:Transformation`).
+
 ## Not decided yet
 
 - The real namespace (replace `https://example.org/` everywhere).

@@ -1,0 +1,20 @@
+# Export of one knowledge space, in the form the KST platform reads
+# (KnowledgeStructure: items and states). ksgraph/export.py replaces the VALUES line;
+# as written, the query exports the knowledge space of the model example.
+#
+# Rows with ?item list the covered items. Rows with ?state list one state and, in ?member,
+# one of its items; the empty state appears once, without ?member.
+
+PREFIX ks:     <https://example.org/ks#>
+PREFIX struct: <https://example.org/data/structure/>
+
+SELECT ?item ?state ?member
+WHERE {
+  VALUES ?structure { struct:ks-iita-T1 }
+  GRAPH ?structure {
+    { ?structure ks:coversItem ?item }
+    UNION
+    { ?structure ks:hasState ?state .
+      OPTIONAL { ?state ks:containsItem ?member } }
+  }
+}

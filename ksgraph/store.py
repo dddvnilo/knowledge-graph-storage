@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sys
 import tomllib
+from collections.abc import Iterable
 from pathlib import Path
 
 from rdflib import Dataset, Graph, URIRef
@@ -91,10 +92,16 @@ def read_manifest(path: Path = MANIFEST, *, root: Path = REPO_ROOT) -> list[tupl
     return files
 
 
-def load_dataset(manifest: Path = MANIFEST, *, root: Path = REPO_ROOT) -> Dataset:
-    """Everything the manifest lists, in one Dataset. Several files may fill one graph."""
+def load_dataset(manifest: Path = MANIFEST, *, root: Path = REPO_ROOT, exclude: Iterable[Path] = ()) -> Dataset:
+    """Everything the manifest lists, in one Dataset. Several files may fill one graph.
+
+    Files in `exclude` are left out, e.g. the files a converter is about to regenerate.
+    """
+    skip = {p.resolve() for p in exclude}
     ds = Dataset()
     for path, graph in read_manifest(manifest, root=root):
+        if path.resolve() in skip:
+            continue
         for iri, g in parse_rdf_file(path, graph):
             target = ds.graph(URIRef(iri))
             for t in g:

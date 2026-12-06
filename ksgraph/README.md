@@ -8,9 +8,35 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `checks.py` | rules of the data model that a SPARQL store does not enforce; the table is in [ontology/README.md](../ontology/README.md#named-graphs) |
 | `iris.py` | the IRI patterns of the data model (`iris.item("T1", "z1")`, `iris.structure(id)`, …) and validation of local ids; the placeholder base `https://example.org/` appears only here |
 | `provenance.py` | `Structure` + `Provenance` → the metadata graph `meta:{id}`; `Provenance.from_package` reads the `provenance` block of a Q-matrix package v0.1 |
+| `content.py` | content graphs: a test with its items, a prerequisite relation with its closure graph, a knowledge space with its states |
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
+| `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
+| `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
 
-Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, and an id that cannot be part of an IRI raises `IdError`.
+Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a structure that cannot be exported `ExportError`, and an id that cannot be part of an IRI `IdError`.
+
+## KST platform runs
+
+A run file `<name>.run.json` is what `tools/platform_run.py` saves after running a platform analysis. Next to it, `<name>.spec.json` says what the run does not know:
+
+```json
+{
+  "lang": "en",
+  "structure": {"id": "pr-chain-iita-v2", "label": "IITA, corrected (DAKS iita, v = 2), simulated chain"},
+  "test": {"id": "chain-sim", "label": "Simulated test: chain a → b → c, item d independent"},
+  "responses": {"id": "responses-chain-sim", "file": "examples/platform/data/chain.csv", "label": "..."}
+}
+```
+
+An analysis of a relation (`kst.space`) has `"relation": "<structure id>"` instead of `"responses"`. Then
+
+```bash
+python -m ksgraph.platform_run path/to/*.run.json --out-dir DIR
+```
+
+writes `DIR/<structure id>.trig` for every run. Before writing, it checks that the response file still has the hash the run recorded and the run's items as columns, that an input relation is in the graph with the hash the run recorded, and that the new graphs follow the rules of `checks.py` together with everything in `store.toml`. If anything fails, no file is written. Supported analyses: `daks.iita`, `kst.space`.
+
+To give a structure from the graph to the platform: `python tools/export.py <structure id> --out relation.json` (add `--store` to read from Virtuoso, `--hash` for the content hash).
 
 ## Example
 
@@ -41,4 +67,4 @@ python -m venv .venv
 .venv/bin/python -m pytest                    # Windows: .venv\Scripts\python
 ```
 
-The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, and TriG output is compared across processes with different hash seeds.
+The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, and `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on.

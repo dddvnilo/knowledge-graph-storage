@@ -1,0 +1,19 @@
+# Export of one prerequisite relation between items, in the form the KST platform reads
+# (PrerequisiteRelation: items and pairs). ksgraph/export.py replaces the VALUES line;
+# as written, the query exports the IITA relation of the model example.
+#
+# One row per covered item and link: (?item, ?successor) means the item is a prerequisite
+# of ?successor. An item without links appears once, without ?successor.
+
+PREFIX ks:     <https://example.org/ks#>
+PREFIX struct: <https://example.org/data/structure/>
+
+SELECT ?item ?successor
+WHERE {
+  VALUES ?structure { struct:pr-iita-T1 }
+  GRAPH ?structure {
+    ?structure ks:coversItem ?item .
+    OPTIONAL { ?item ks:prerequisiteOf ?successor }
+  }
+}
+ORDER BY ?item ?successor
