@@ -19,7 +19,9 @@ BASE = "https://example.org/"
 KS = Namespace(BASE + "ks#")
 DATA = BASE + "data/"
 
-LOCAL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+ID = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+LOCAL_ID = re.compile(rf"^{ID}$")
+ITEM = re.compile(rf"^{re.escape(DATA)}test/({ID})/item/({ID})$")
 
 # Kinds of IRI that are `{DATA}{kind}/{id}`.
 FLAT_KINDS = ("structure", "meta", "closure", "agent", "plan", "activity", "source")
@@ -92,3 +94,9 @@ def local_id(iri: str, kind: str) -> str | None:
         return None
     rest = str(iri)[len(prefix):]
     return rest if LOCAL_ID.match(rest) else None
+
+
+def parse_item(iri: str) -> tuple[str, str] | None:
+    """(test id, item id) of an item IRI, or None if `iri` is not one."""
+    match = ITEM.match(str(iri))
+    return (match.group(1), match.group(2)) if match else None

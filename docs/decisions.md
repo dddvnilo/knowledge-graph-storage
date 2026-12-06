@@ -2,6 +2,16 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
+## 2026-12-06: KST platform runs enter the graph through an adapter on the graph side
+
+The platform (`platform/`) stays independent of the graph. The boundary is JSON in both directions: a run saved with `AnalysisRun.to_dict()` comes in, and a structure leaves in the platform's payload form (`items`, `pairs` / `states`). [`ksgraph/platform_run.py`](../ksgraph/platform_run.py) converts runs, [`ksgraph/export.py`](../ksgraph/export.py) exports, and [`ksgraph/tests/test_platform_contract.py`](../ksgraph/tests/test_platform_contract.py) imports the platform's code to check the fields and hashes this relies on, so a change on either side shows up as a failing test.
+
+- **Verify, don't trust.** A run records SHA-256 hashes of its inputs. The response file named in the spec must have that hash and the run's items as its columns, and a relation used as input must be in the graph with that content hash. Exported structures carry the same hash, so "ingest → export → package unchanged" (task T11) is checked by comparing hashes.
+- **Only listed analyses.** `ANALYSES` maps each supported analysis to a structure type and activity class (`daks.iita` → prerequisite relation, data-driven; `kst.space` → knowledge space, transformation). Any other analysis is rejected rather than guessed; adding one is one entry.
+- **What a run does not know comes from a spec file** next to it: the structure id and label, the test, and the response file or the input relation.
+- **Fit results stay outside the graph for now.** `kst.validate` and `pks.blim` produce numbers about a structure and data, not a structure, and the model has no class for them yet.
+- **Export queries run on files and on Virtuoso** (`queries/export/`), so the same export is tested offline and used on the live store.
+
 ## 2026-12-06: Generated TriG is deterministic
 
 Generated TriG files are committed and regenerated, so the same data must give the same bytes; otherwise every regeneration is a diff. rdflib orders triples within a graph, but writes the graphs of a dataset in an order that depends on Python's hash seed (found by a test that compares two processes), so [`ksgraph/trig.py`](../ksgraph/trig.py) serializes each graph on its own and writes them in IRI order. Blank nodes get ids derived from the structure id (`_:qm-1.association`, `_:qm-1.parameter.0`); random ids would reorder them.
