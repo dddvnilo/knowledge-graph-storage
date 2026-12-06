@@ -172,4 +172,4 @@ Structures computed by the KST platform (`platform/`) are converted by [`ksgraph
 - The real namespace (replace `https://example.org/` everywhere).
 - Whether Learning Commons entities keep their own identifiers instead of `…/scheme/lc-mcm/competency/…` (T7, once the data is seen).
 - How large knowledge spaces are stored.
-- What an export for each target R/Python package must contain (T11).
+- What an export for each target R/Python package must contain (T11). So far (`tools/export.py`): a Q-matrix as a wide 0/1 CSV, which CDM packages read as their Q matrix, and a prerequisite relation or knowledge space as the JSON the KST platform reads, each with its metadata graph as provenance. Open: which CDM packages are the targets, and how unknown cells are resolved before a CDM is fitted (the export stops at them, or writes NA).

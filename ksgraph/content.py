@@ -7,7 +7,9 @@ in a fixed order, so that the TriG written from them does not change between run
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 
 from rdflib import BNode, Graph, Literal
 from rdflib.namespace import RDF, RDFS
@@ -79,6 +81,90 @@ def prerequisite_relation_graphs(structure_id: str, test_id: str, items: Sequenc
     for a, b in closure(links):
         closed.add((iris.item(test_id, a), KS.prerequisiteOf, iris.item(test_id, b)))
     return content, closed
+
+
+@dataclass(frozen=True)
+class CellNote:
+    """What a source says about one Q-matrix cell besides its value."""
+
+    confidence: float | Decimal | None = None   # between 0 and 1
+    rationale: str | None = None
+
+
+def q_matrix_graph(structure_id: str, test_id: str, scheme_id: str, items: Sequence[str],
+                   competencies: Sequence[str], cells: Sequence[Sequence[int | None]], *,
+                   notes: Mapping[tuple[str, str], CellNote] | None = None,
+                   item_labels: Mapping[str, str] | None = None,
+                   competency_labels: Mapping[str, str] | None = None,
+                   lang: str | None = None) -> Graph:
+    """Content graph `struct:{id}` of a Q-matrix.
+
+    `cells` has one row per item and one column per competency: 1, 0, or None for unknown.
+    A cell with value 1 is `item ks:requires competency`; a cell with 0 is the absence of that
+    triple inside the declared scope; an unknown cell, and a cell with a note (keyed by
+    (item, competency)), is one ks:QEntry. `item_labels` / `competency_labels` are the labels
+    used in the source (ks:sourceLabel); `lang` is the language of the rationales.
+    """
+    items = _items(structure_id, items)
+    if not competencies or len(set(competencies)) != len(competencies):
+        raise ContentError(f"{structure_id}: competency ids must be given, each once")
+    for c in competencies:
+        iris.local(c, "competency id")
+    if len(cells) != len(items) or any(len(row) != len(competencies) for row in cells):
+        raise ContentError(f"{structure_id}: the matrix must have {len(items)} rows of {len(competencies)} cells")
+    value = {}
+    for item, row in zip(items, cells):
+        for c, v in zip(competencies, row):
+            if v not in (0, 1, None) or isinstance(v, bool):
+                raise ContentError(f"{structure_id}: cell {item} / {c} is {v!r}; expected 1, 0 or None")
+            value[(item, c)] = v
+    notes = dict(notes or {})
+    for (item, c), note in notes.items():
+        if (item, c) not in value:
+            raise ContentError(f"{structure_id}: a note for {item} / {c}, which is not a cell of the matrix")
+        if note.confidence is None and not note.rationale:
+            raise ContentError(f"{structure_id}: the note for {item} / {c} has neither confidence nor rationale")
+        if note.confidence is not None:
+            try:
+                ok = 0 <= Decimal(str(note.confidence)) <= 1
+            except InvalidOperation:
+                ok = False
+            if not ok:
+                raise ContentError(f"{structure_id}: confidence {note.confidence!r} for {item} / {c} "
+                                   f"is not a number between 0 and 1")
+    for kind, labels, known in (("item", item_labels, set(items)), ("competency", competency_labels,
+                                                                     set(competencies))):
+        unknown = set(labels or {}) - known
+        if unknown:
+            raise ContentError(f"{structure_id}: source labels for unknown {kind} ids {sorted(unknown)}")
+
+    s = iris.structure(structure_id)
+    item_iri = {i: iris.item(test_id, i) for i in items}
+    comp_iri = {c: iris.competency(scheme_id, c) for c in competencies}
+    g = Graph(identifier=s)
+    for i in items:
+        g.add((s, KS.coversItem, item_iri[i]))
+    for c in competencies:
+        g.add((s, KS.coversCompetency, comp_iri[c]))
+    for (i, c), v in value.items():
+        if v == 1:
+            g.add((item_iri[i], KS.requires, comp_iri[c]))
+    entries = sorted(cell for cell, v in value.items() if v is None or cell in notes)
+    for n, (i, c) in enumerate(entries):
+        entry = BNode(f"{structure_id}.entry.{n}")
+        g.add((entry, RDF.type, KS.QEntry))
+        g.add((entry, KS.item, item_iri[i]))
+        g.add((entry, KS.competency, comp_iri[c]))
+        g.add((entry, KS.value, {1: KS.Required, 0: KS.NotRequired, None: KS.Unknown}[value[(i, c)]]))
+        note = notes.get((i, c))
+        if note and note.confidence is not None:
+            g.add((entry, KS.confidence, Literal(Decimal(str(note.confidence)))))
+        if note and note.rationale:
+            g.add((entry, KS.rationale, Literal(note.rationale, lang=lang)))
+    for labels, iri_of in ((item_labels, item_iri), (competency_labels, comp_iri)):
+        for key, label in (labels or {}).items():
+            g.add((iri_of[key], KS.sourceLabel, Literal(label)))
+    return g
 
 
 def knowledge_space_graph(structure_id: str, test_id: str, items: Sequence[str],
