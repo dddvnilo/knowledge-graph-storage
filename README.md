@@ -153,6 +153,16 @@ Each translation step can introduce errors of its own, so it must be recorded in
 - **Size normalisation and averaging:** report normalised measures, and state whether results are averaged per test (macro) or pooled over all pairs (micro).
 - **Uncertainty:** with few tests or items, report confidence intervals (e.g. bootstrap), not only point values.
 - **Where it is computed:** simple counts (TP, FP, FN, Hamming) can be computed directly with SPARQL. Statistical measures (kappa, model fit, validation methods) are computed on exported data in R or Python.
+
+### Implemented
+
+Approaches A and B are implemented for structures over the same items or competencies. The definitions and how they relate to kst-transformer and `Qval` are in [docs/decisions.md](docs/decisions.md):
+
+- [`ksgraph/compare.py`](ksgraph/compare.py) computes every measure in the tables above for prerequisite relations (closure, Hasse and lenient modes, plus SHD), Q-matrices (with Cohen's kappa) and knowledge spaces. It also computes Fleiss' kappa for several Q-matrices and a source × source matrix of any measure.
+- [`tools/compare.py`](tools/compare.py) runs them from the command line, on the files or on Virtuoso.
+- In SPARQL, CQ2 computes Q-matrix agreement with Cohen's kappa, and [`cq3-prerequisite-agreement.rq`](queries/cq3-prerequisite-agreement.rq) computes the closure-mode counts and rates for prerequisite relations. Both give the same numbers as `ksgraph/compare.py`.
+
+Not implemented yet: Krippendorff's alpha, consensus structures, confidence intervals, comparison across levels (it needs mappings), and fit to response data (approach C), which the KST platform computes (`kst.validate`, `pks.blim`).
 ---
  
 ## Architecture
@@ -240,7 +250,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `infra/` | local Virtuoso in Docker; setup and usage in [infra/README.md](infra/README.md) |
 | `store.toml` | the list of files that make up the store; `python tools/kg.py rebuild --yes` loads them into an empty store |
 | `ontology/` | the ontology [`ks.ttl`](ontology/ks.ttl) and how the data model uses named graphs: [ontology/README.md](ontology/README.md) |
-| `queries/` | a SPARQL query for each question CQ1–CQ7, with expected results on the example in `queries/expected/`; `queries/export/`: export of a structure in the form the KST platform reads |
+| `queries/` | a SPARQL query for each question CQ1–CQ7, plus agreement measures for prerequisite relations (`cq3-prerequisite-agreement.rq`), with expected results on the example in `queries/expected/`; `queries/export/`: export of a structure in the form the KST platform reads |
 | `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data |
 | `data/` | data loaded into the store, as TriG (empty until T5) |
 | `docs/decisions.md` | design decisions and why they were made |
@@ -248,8 +258,9 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `tools/cq.py` | runs the queries in `queries/` and checks them against the expected results |
 | `tools/check_rdf.py` | checks the files in `store.toml` for the rules the store does not enforce (closures, scopes, metadata, Q-matrix cells, revisions, consistent descriptions; table in [ontology/README.md](ontology/README.md#named-graphs)) |
 | `tools/export.py` | exports a structure from the files or from Virtuoso, with its provenance: a Q-matrix as CSV for CDM packages, a prerequisite relation or knowledge space as JSON for the KST platform (or its content hash) |
+| `tools/compare.py` | compares structures of one kind from the files or from Virtuoso: each candidate against a reference, a source × source matrix of one measure (`--pairwise`), or Fleiss' kappa of several Q-matrices (`--fleiss`) |
 | `tools/platform_run.py` | runs one KST platform analysis in the platform's Docker image and saves the run as JSON, the input of `python -m ksgraph.platform_run` |
-| `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs into structures, holds Q-matrices in one shape whatever their source, and exports structures; tests run with `pytest` ([ksgraph/README.md](ksgraph/README.md)) |
+| `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs into structures, holds Q-matrices in one shape whatever their source, exports structures and compares them; tests run with `pytest`, and also check every CQ query with rdflib, without Docker ([ksgraph/README.md](ksgraph/README.md)) |
 | `platform/` | a separate KST analysis platform (R packages called from Python); its role in this project is not settled |
 
 ---

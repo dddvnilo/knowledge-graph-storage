@@ -108,6 +108,8 @@ Two closures in one query (closure of A `MINUS` closure of B) fail in every form
 
 **`BIND` cannot use the variable of an earlier `BIND`.** The result is silently empty. Write the whole expression in one `BIND` (CQ2 computes kappa this way).
 
+**A `UNION` branch sees variables bound outside it.** In standard SPARQL each branch is evaluated on its own, so `FILTER NOT EXISTS { GRAPH ?g { … } }` inside a branch, with `?g` bound outside the `UNION`, looks in every graph. Virtuoso uses the outer binding instead. A query written that way gives different answers on Virtuoso and on other engines. Bind such variables inside each branch, as CQ3 does. `ksgraph/tests/test_cq_offline.py` runs all CQ queries with rdflib, so a query that depends on this shows up there.
+
 **`EXISTS` used as a value gives `1` / `0`**, not `true` / `false`. Wrap it in `IF(EXISTS {…}, "…", "…")` for readable output.
 
 **Queries without `GRAPH` see every graph.** A query with no `FROM` or `GRAPH` clause runs over the union of all graphs, including Virtuoso's own system graphs. Comparison queries should always name their graphs.
@@ -117,3 +119,4 @@ Two closures in one query (closure of A `MINUS` closure of B) fail in every form
 ## Tested with
 
 - Virtuoso Open Source 7.2.17 (`openlink/virtuoso-opensource-7:7.2.17`), Docker 29.8 on Windows 11, Python 3.11: `selftest` and `rebuild` pass.
+- The same image, Docker 27.3.1 on Windows 10, Python 3.11: `selftest`, `rebuild`, `check_rdf.py` and `cq.py` pass, and `tools/compare.py --store` gives the same results as on the files.
