@@ -88,7 +88,10 @@ opis prvobitnog nastanka matrice. Metapodaci nisu menjani u izvornom fajlu.
 Zajednički [predlog šeme i validatora](contracts/qmatrix_v0_1/README.md)
 preuzet je od Danila bez izmena. Pre pisanja izlaza pozivaju se njegove
 provere šeme, dimenzija, identifikatora, referenci anotacija i datuma.
-Čitač ima i prethodne provere svog CSV oblika i pratećih podataka.
+Da bi paket mogao da se pretvori u RDF, jedna ćelija može imati najviše
+jednu anotaciju. Anotacija mora imati vrednost pouzdanosti ili obrazloženje.
+Ako je vreme nastanka poznato, navodi se sa vremenskom zonom (`Z` ili
+pomeraj kao `+01:00`). Čitač prijavljuje ove greške pre pisanja paketa.
 
 Uspeh vraća izlazni kod `0`. Greška vraća `1` i razlog na standardnom izlazu
 za greške (`stderr`); pogrešni CLI argumenti vraćaju `2`. Neuspešna priprema
@@ -108,6 +111,13 @@ unosa, ostaju na prijemu.
 Testovi proveravaju značenje matrice, očuvanje nepoznatih vrednosti,
 redosleda, identiteta i porekla, odbijanje neispravnih izvora i zaštitu
 postojećih fajlova pri grešci. R i Virtuoso nisu potrebni za ovaj deo.
+
+Test predaje koristi oba demonstraciona CSV-a. Priprema pakete, pretvara ih
+u lokalni RDF graf pomoću postojećih funkcija i iz grafa ponovo čita
+matrice. Proverava vrednosti `0`, `1` i nepoznatu ćeliju, kao i kome je
+matrica pripisana. Za pokretanje instaliraj zavisnosti iz korenskog
+`requirements.txt` i pokreni `python -m pytest ksgraph/tests/test_qmatrix_ingest.py`
+iz istog Python okruženja. Test radi i bez pokrenutog Virtuosa.
 
 ## Predaja Danilu i otvorene odluke
 

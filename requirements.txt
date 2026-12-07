@@ -1,3 +1,4 @@
-# Everything needed to run the tools in tools/ and the tests of ksgraph/.
+# Dependencies for tools and graph tests, including the CSV handoff test.
 -r tools/requirements.txt
+-r ingest/requirements.txt
 pytest>=8

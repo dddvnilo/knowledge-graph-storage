@@ -58,6 +58,16 @@ class PreparationTests(unittest.TestCase):
         self.assertNotEqual(result["structure"]["id"], metadata()["structure"]["id"])
         self.assertEqual(result["structure"]["test_id"], metadata()["structure"]["test_id"])
 
+    def test_rdf_compatible_metadata_keeps_zero_confidence_and_timezone(self):
+        details = metadata("llm")
+        note = details["cell_annotations"][0]
+        note["confidence"] = 0
+        del note["rationale"]
+        details["provenance"]["generated_at"] = "2026-11-22T13:00:00+01:00"
+        result = prepare("llm", details=details)
+        self.assertEqual(result["cell_annotations"], [note])
+        self.assertEqual(result["provenance"]["generated_at"], "2026-11-22T13:00:00+01:00")
+
     def test_csv_order_changes_without_changing_cell_meanings(self):
         result = prepare(source=b"zadatak,K2,K1\nZadatak 3,?,x\nZadatak 1,-,x\nZadatak 2,x,x\n")
         self.assertEqual([item["id"] for item in result["items"]], ["z3", "z1", "z2"])
@@ -210,6 +220,32 @@ class CommandLineTests(unittest.TestCase):
                 code, _, stderr = self.run_command()
                 self.assertEqual(code, 1)
                 self.assertTrue(stderr)
+                self.assertFalse(self.output.exists())
+
+    def test_metadata_rejected_by_rdf_is_reported_before_writing(self):
+        llm = metadata("llm")
+        note = llm["cell_annotations"][0]
+        duplicate_note = copy.deepcopy(llm)
+        duplicate_note["cell_annotations"].append(note)
+        empty_note = copy.deepcopy(llm)
+        empty_note["cell_annotations"] = [{
+            "item_id": note["item_id"],
+            "competency_id": note["competency_id"],
+        }]
+        no_timezone = copy.deepcopy(llm)
+        no_timezone["provenance"]["generated_at"] = "2026-11-22T13:00:00"
+        self.source.write_bytes((EXAMPLES / "llm.csv").read_bytes())
+        cases = (
+            (duplicate_note, "duplicate annotation for z2 / skracivanje"),
+            (empty_note, "z2 / skracivanje needs confidence or rationale"),
+            (no_timezone, "provenance/generated_at: include a timezone"),
+        )
+        for details, message in cases:
+            with self.subTest(message=message):
+                self.details.write_text(json.dumps(details), encoding="utf-8")
+                code, _, stderr = self.run_command()
+                self.assertEqual(code, 1)
+                self.assertIn(message, stderr)
                 self.assertFalse(self.output.exists())
 
 
