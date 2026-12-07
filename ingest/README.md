@@ -22,11 +22,13 @@ python -m venv .venv
 Na Linuxu/macOS-u koristi se `.venv/bin/python` umesto Windows putanje.
 Aktiviranje virtuelnog okruženja nije potrebno za navedene komande.
 
-Priložena su oba izvorna primera, metapodaci i generisani paketi. **Svi
-podaci su izmišljeni**: AI model nije pozivan, a kompetencije nije određivao
-stvarni ekspert. Oznake demonstracionog testa odvojene su od testa T1 iz
-postojećeg RDF primera. Ponovno pokretanje menja `package.created_at`;
-izvorna matrica i podaci o njenom nastanku ostaju isti.
+Ove komande koriste dva izmišljena primera iz neposrednog foldera
+`examples/ingest/qmatrix/`. Njihove oznake testa odvojene su od testa T1
+iz RDF primera. Ponovno pokretanje menja `package.created_at`.
+
+U posebnom folderu je i [poređenje na objavljenom testu sabiranja
+razlomaka](../examples/ingest/qmatrix/tatsuoka-1992/README.md). Tu su
+ekspertska i AI matrica, pripremljeni paketi i spisak razlika.
 
 ## Podržani CSV
 

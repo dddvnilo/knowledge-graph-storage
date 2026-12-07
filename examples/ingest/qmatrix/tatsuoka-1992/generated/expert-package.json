@@ -1,0 +1,415 @@
+{
+  "schema_version": "0.1",
+  "package": {
+    "created_at": "2026-12-07T12:44:00.851006Z",
+    "producer": "qmatrix-csv-importer 0.1.0",
+    "source_file": {
+      "name": "expert.csv",
+      "sha256": "52b62a6a884274da80e62ee226b3acb87c07388201ed7935642093b5cf7fcc0d"
+    },
+    "transformations": [
+      "Mapped CSV row/column source_label values to declared local IDs; preserved source row/column order."
+    ]
+  },
+  "structure": {
+    "id": "tatsuoka-1992-q-table2-items01-19",
+    "type": "q_matrix",
+    "test_id": "tatsuoka-1992-fraction-addition-items01-19",
+    "competency_scheme_id": "tatsuoka-1992-fraction-addition-table2",
+    "version": null,
+    "run": null,
+    "revision_of": null
+  },
+  "items": [
+    {
+      "id": "item-01",
+      "source_label": "1",
+      "text": "2 (8/6) + 3 (10/6) = ?"
+    },
+    {
+      "id": "item-02",
+      "source_label": "2",
+      "text": "2/5 + 12/8 = ?"
+    },
+    {
+      "id": "item-03",
+      "source_label": "3",
+      "text": "8/5 + 6/5 = ?"
+    },
+    {
+      "id": "item-04",
+      "source_label": "4",
+      "text": "2 (1/2) + 4 (2/4) = ?"
+    },
+    {
+      "id": "item-05",
+      "source_label": "5",
+      "text": "1/2 + 1 (10/7) = ?"
+    },
+    {
+      "id": "item-06",
+      "source_label": "6",
+      "text": "3 (5/7) + 4 (6/7) = ?"
+    },
+    {
+      "id": "item-07",
+      "source_label": "7",
+      "text": "3/5 + 7/5 = ?"
+    },
+    {
+      "id": "item-08",
+      "source_label": "8",
+      "text": "1/3 + 1/2 = ?"
+    },
+    {
+      "id": "item-09",
+      "source_label": "9",
+      "text": "1 (4/7) + 1 (12/7) = ?"
+    },
+    {
+      "id": "item-10",
+      "source_label": "10",
+      "text": "3/5 + 1/5 = ?"
+    },
+    {
+      "id": "item-11",
+      "source_label": "11",
+      "text": "3/4 + 1/2 = ?"
+    },
+    {
+      "id": "item-12",
+      "source_label": "12",
+      "text": "2 (5/9) + 1 (1/9) = ?"
+    },
+    {
+      "id": "item-13",
+      "source_label": "13",
+      "text": "3 (1/6) + 2 (3/4) = ?"
+    },
+    {
+      "id": "item-14",
+      "source_label": "14",
+      "text": "15/35 + 10/35 = ?"
+    },
+    {
+      "id": "item-15",
+      "source_label": "15",
+      "text": "1/2 + 3/8 = ?"
+    },
+    {
+      "id": "item-16",
+      "source_label": "16",
+      "text": "1 (2/5) + 3/5 = ?"
+    },
+    {
+      "id": "item-17",
+      "source_label": "17",
+      "text": "1/4 + 3/4 = ?"
+    },
+    {
+      "id": "item-18",
+      "source_label": "18",
+      "text": "4/15 + 1/10 = ?"
+    },
+    {
+      "id": "item-19",
+      "source_label": "19",
+      "text": "4/5 + 3/5 = ?"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "A1",
+      "source_label": "A1",
+      "label": "Odvajanje celog i razlomačkog dela kada bar jedan sabirak ima ceo deo."
+    },
+    {
+      "id": "A2",
+      "source_label": "A2",
+      "label": "Odvajanje celog i razlomačkog dela kada oba sabirka imaju ceo deo."
+    },
+    {
+      "id": "A3",
+      "source_label": "A3",
+      "label": "Svođenje na zajednički imenilac kada su imenioci različiti."
+    },
+    {
+      "id": "A4",
+      "source_label": "A4",
+      "label": "Pretvaranje nepravilnog razlomačkog dela pre svođenja na zajednički imenilac."
+    },
+    {
+      "id": "A5",
+      "source_label": "A5",
+      "label": "Skraćivanje razlomačkog dela pre svođenja na zajednički imenilac."
+    },
+    {
+      "id": "A6",
+      "source_label": "A6",
+      "label": "Pojednostavljivanje konačnog rezultata pretvaranjem ili skraćivanjem."
+    },
+    {
+      "id": "A7",
+      "source_label": "A7",
+      "label": "Sabiranje dva brojioca."
+    },
+    {
+      "id": "A8",
+      "source_label": "A8",
+      "label": "Prilagođavanje celog dela rezultata kada se razlomački deo pretvara."
+    },
+    {
+      "id": "A9",
+      "source_label": "A9",
+      "label": "Mešoviti brojevi sa različitim imeniocima, kombinacija atributa prema Tabeli 2."
+    }
+  ],
+  "matrix": [
+    [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "provenance": {
+    "origin_type": "expert",
+    "agents": [
+      {
+        "id": "kikumi-k-tatsuoka",
+        "kind": "person",
+        "name": "Kikumi K. Tatsuoka",
+        "version": null
+      },
+      {
+        "id": "maurice-m-tatsuoka",
+        "kind": "person",
+        "name": "Maurice M. Tatsuoka",
+        "version": null
+      }
+    ],
+    "plan": {
+      "id": "tatsuoka-1992-fraction-addition-task-analysis",
+      "description": "Stručna analiza zadataka u ETS izveštaju RR-92-38, jul 1992. Prvih 19 zadataka iz Tabele 2. U PDF-u su zadaci kolone, a ovde redovi. Vrednosti su prenete kako su objavljene. Oznake A1–A9 prate redosled atributa u Tabeli 2."
+    },
+    "parameters": {},
+    "inputs": [
+      {
+        "id": "eric-ed352386-table2",
+        "description": "ETS RR-92-38, Tabela 2, PDF strana 32. Objavljene binarne vrednosti za zadatke 1–19.",
+        "location": "https://files.eric.ed.gov/fulltext/ED352386.pdf#page=32",
+        "sha256": "9bb6cb2222ee15f088b7ecc62481f33398ba8a1f138b892baa13372b95217ba8"
+      },
+      {
+        "id": "eric-ed352386-appendix-i",
+        "description": "ETS RR-92-38, Dodatak I, PDF strana 49. Izvori izraza. Zapis a (b/c) označava mešoviti broj, ne množenje.",
+        "location": "https://files.eric.ed.gov/fulltext/ED352386.pdf#page=49",
+        "sha256": "9bb6cb2222ee15f088b7ecc62481f33398ba8a1f138b892baa13372b95217ba8"
+      }
+    ],
+    "generated_at": null
+  }
+}
