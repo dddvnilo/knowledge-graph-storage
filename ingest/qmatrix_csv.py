@@ -104,6 +104,26 @@ def _check_llm_details(provenance: dict) -> None:
         raise PreparationError("metadata/provenance/plan/text: an LLM needs the prompt text.")
 
 
+def _check_rdf_compatibility(package: dict) -> None:
+    """Catch extra RDF requirements after the shared v0.1 validation."""
+    seen_cells = set()
+    for index, annotation in enumerate(package.get("cell_annotations", [])):
+        item, competency = annotation["item_id"], annotation["competency_id"]
+        cell = (item, competency)
+        path = f"cell_annotations/{index}"
+        if cell in seen_cells:
+            raise PreparationError(f"{path}: duplicate annotation for {item} / {competency}.")
+        if annotation.get("confidence") is None and not annotation.get("rationale"):
+            raise PreparationError(f"{path}: {item} / {competency} needs confidence or rationale.")
+        seen_cells.add(cell)
+
+    generated_at = package["provenance"]["generated_at"]
+    if generated_at is not None:
+        moment = datetime.fromisoformat(generated_at.replace("Z", "+00:00"))
+        if moment.tzinfo is None:
+            raise PreparationError("provenance/generated_at: include a timezone, for example Z or +01:00.")
+
+
 def prepare_package(
     source_bytes: bytes,
     source_name: str,
@@ -200,6 +220,7 @@ def prepare_package(
     if not errors:
         errors = semantic_errors(package)
     _reject_errors(errors, "Package rejected by the shared v0.1 validator")
+    _check_rdf_compatibility(package)
     return package
 
 
