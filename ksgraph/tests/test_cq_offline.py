@@ -16,6 +16,7 @@ from collections import Counter
 import pytest
 from rdflib import BNode, URIRef
 
+from ksgraph import iris
 from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -60,3 +61,17 @@ def test_query_gives_the_expected_answer(dataset, path):
     want = Counter(tuple(number_as_number(v) for v in row) for row in rows)
     assert [str(v) for v in result.vars] == header
     assert got == want, f"missing {sorted(want - got)}; unexpected {sorted(got - want)}"
+
+
+def test_cq6_keeps_neighbors_without_a_local_mapping():
+    ds = load_dataset(MANIFEST)
+    mapping = ds.graph(iris.structure("cm-K-T1-lc-mcm"))
+    mapping.remove((iris.competency("K-T1", "reduce"), None, None))
+
+    query = (REPO_ROOT / "queries" / "cq6-learning-commons.rq").read_text(encoding="utf-8")
+    expand = iris.competency("K-T1", "expand")
+    neighbors = {(str(row.relation), row.lcOther, row.ourOther) for row in ds.query(query) if row.competency == expand}
+    assert neighbors == {
+        ("hasPrerequisite", iris.competency("lc-mcm", "4.NF.A.1"), None),
+        ("hasPrerequisite", iris.competency("lc-mcm", "4.NF.B.3"), iris.competency("K-T1", "add")),
+    }

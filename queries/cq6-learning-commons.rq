@@ -30,7 +30,11 @@ WHERE {
       GRAPH ?lcStructure { ?lcOther ks:prerequisiteOf ?counterpart }
       BIND("hasPrerequisite" AS ?relation)
     }
-    OPTIONAL { GRAPH ?mapping { ?ourOther ?anyMatch ?lcOther } }
+  }
+  # Look up a local match after finding the link, so an unmapped neighbour still has a row.
+  OPTIONAL {
+    GRAPH ?mapping { ?ourOther ?anyMatch ?mappedOther }
+    FILTER(?mappedOther = ?lcOther)
   }
 }
 ORDER BY ?competency ?lcOther
