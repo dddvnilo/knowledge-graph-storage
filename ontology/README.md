@@ -53,6 +53,18 @@ Rules:
 - **Queries always name their graphs** (`GRAPH ?g`), except provenance paths, which deliberately run over all graphs (CQ4, CQ5).
 - **No reasoning.** The store does not infer anything, so data states what queries need: the most specific class only (`ks:QMatrix`, not also `prov:Entity`), and `prov:wasDerivedFrom` next to `prov:wasRevisionOf`, because provenance chains follow `prov:wasDerivedFrom`.
 
+`python tools/check_rdf.py` checks, on the files in `store.toml`, the rules a SPARQL store does not enforce ([`ksgraph/checks.py`](../ksgraph/checks.py)):
+
+| Rule | What must hold |
+|---|---|
+| closure | a closure graph is exactly the transitive closure, without reflexive links, of the links in the content graph |
+| scope | `ks:requires`, `ks:prerequisiteOf` and `ks:QEntry` stay inside the declared scope |
+| metadata | every `struct:S` has `meta:S`, which states exactly one structure type and one typed activity (`prov:wasGeneratedBy`); a prerequisite relation names `closure:S`; no other graph states the type of `struct:S` |
+| members | covered items are items of the test (`ks:forTest`, `ks:hasItem`); covered competencies belong to the scheme (`ks:usesScheme`, `skos:inScheme`) |
+| cells | at most one `ks:QEntry` per cell, with one item, competency and value; `ks:Required` exactly when `ks:requires` is stated; confidence between 0 and 1 |
+| revisions | `prov:wasRevisionOf` points to a structure of the same type, test and scheme, next to `prov:wasDerivedFrom` |
+| shared | tests, items, schemes, competencies, agents, plans, activities and sources are described the same way in every graph that describes them: one type, one label or text per language, one software version, one plan text, one checksum, one location, one respondent count |
+
 ## IRIs
 
 | Namespace | IRI pattern | Example |
@@ -151,9 +163,13 @@ activity:qm-llm-T1-r1 a ks:LLMElicitation ;
 | when | `prov:generatedAtTime`; left out when unknown |
 | which version | `ks:versionLabel` + `prov:wasRevisionOf` for deliberate revisions; `ks:runLabel` for independent repeated runs |
 
+Agents written by converters name one exact version of a program or model in their IRI (`agent:r-daks-2.1.3`, `agent:r-4.4.2`): the same IRI always means the same thing, so a new version is a new agent (check_rdf rule `shared`). The hand-written example uses shorter ids such as `agent:daks`. When the source records them, the activity also gets `prov:startedAtTime` and `prov:endedAtTime`.
+
+Structures computed by the KST platform (`platform/`) are converted by [`ksgraph/platform_run.py`](../ksgraph/platform_run.py): the analysis package follows the plan (the platform analysis, e.g. `plan:daks.iita`), the run's other R packages and R itself are further agents, and the structure is attributed to the analysis package for a data-driven derivation and to no one for a computation (`ks:Transformation`).
+
 ## Not decided yet
 
 - The real namespace (replace `https://example.org/` everywhere).
 - Whether Learning Commons entities keep their own identifiers instead of `…/scheme/lc-mcm/competency/…` (T7, once the data is seen).
 - How large knowledge spaces are stored.
-- What an export for each target R/Python package must contain (T11).
+- What an export for each target R/Python package must contain (T11). So far (`tools/export.py`): a Q-matrix as a wide 0/1 CSV, which CDM packages read as their Q matrix, and a prerequisite relation or knowledge space as the JSON the KST platform reads, each with its metadata graph as provenance. Open: which CDM packages are the targets, and how unknown cells are resolved before a CDM is fitted (the export stops at them, or writes NA).

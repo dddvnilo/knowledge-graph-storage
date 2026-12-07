@@ -1,0 +1,47 @@
+# CQ3 (in numbers): How well do two prerequisite relations agree?
+# Parameters: pairs of prerequisite relations (VALUES ?a ?b); ?a is the reference.
+#
+# Counts on the stored transitive closures, the default comparison mode. ksgraph/compare.py
+# computes the same numbers (mode "closure") and more (SHD, the Hasse and lenient modes).
+#   linksA / linksB   links implied by A / by B          both   links implied by both
+#   precision = both / linksB      recall = both / linksA      f1 = 2 both / (linksA + linksB)
+#   jaccard = both / (linksA + linksB - both)               hamming = linksA + linksB - 2 both
+#   hammingNormalised = hamming / n(n-1), n = the items or competencies A covers
+# A rate whose denominator is 0 is left empty; f1 of two empty relations is 1.
+#
+# Each count is a subquery of its own, so that it is 0 rather than missing when there is
+# nothing to count; each measure is one expression, because Virtuoso leaves a BIND empty
+# when it uses the variable of an earlier BIND.
+
+PREFIX ks:     <https://example.org/ks#>
+PREFIX struct: <https://example.org/data/structure/>
+
+SELECT ?a ?b ?n ?linksA ?linksB ?both ?precision ?recall ?f1 ?jaccard ?hamming ?hammingNormalised
+WHERE {
+  VALUES (?a ?b) {
+    (struct:pr-query-T1 struct:pr-iita-T1)          # expert (QUERY) vs. IITA
+    (struct:pr-iita-T1  struct:pr-transformer-T1)   # two methods over the same data
+    (struct:pr-query-T1 struct:pr-derived-T1)       # expert vs. derived from competencies
+  }
+  { SELECT ?a (COUNT(?x) AS ?linksA)
+    WHERE { GRAPH ?m { ?a ks:closureGraph ?c } OPTIONAL { GRAPH ?c { ?x ks:prerequisiteOf ?y } } }
+    GROUP BY ?a }
+  { SELECT ?b (COUNT(?x) AS ?linksB)
+    WHERE { GRAPH ?m { ?b ks:closureGraph ?c } OPTIONAL { GRAPH ?c { ?x ks:prerequisiteOf ?y } } }
+    GROUP BY ?b }
+  { SELECT ?a ?b (COUNT(?x) AS ?both)
+    WHERE { GRAPH ?mA { ?a ks:closureGraph ?cA }
+            GRAPH ?mB { ?b ks:closureGraph ?cB }
+            OPTIONAL { GRAPH ?cA { ?x ks:prerequisiteOf ?y } GRAPH ?cB { ?x ks:prerequisiteOf ?y } } }
+    GROUP BY ?a ?b }
+  { SELECT ?a (COUNT(DISTINCT ?node) AS ?n)
+    WHERE { GRAPH ?a { { ?a ks:coversItem ?node } UNION { ?a ks:coversCompetency ?node } } }
+    GROUP BY ?a }
+  BIND(IF(?linksB > 0, 1.0 * ?both / ?linksB, ?undefined) AS ?precision)
+  BIND(IF(?linksA > 0, 1.0 * ?both / ?linksA, ?undefined) AS ?recall)
+  BIND(IF(?linksA + ?linksB > 0, 2.0 * ?both / (?linksA + ?linksB), 1.0) AS ?f1)
+  BIND(IF(?linksA + ?linksB - ?both > 0, 1.0 * ?both / (?linksA + ?linksB - ?both), ?undefined) AS ?jaccard)
+  BIND(?linksA + ?linksB - 2 * ?both AS ?hamming)
+  BIND(IF(?n > 1, 1.0 * (?linksA + ?linksB - 2 * ?both) / (?n * (?n - 1)), ?undefined) AS ?hammingNormalised)
+}
+ORDER BY ?a ?b
