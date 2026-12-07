@@ -1,0 +1,403 @@
+{
+  "schema_version": "0.1",
+  "package": {
+    "created_at": "2026-12-07T12:44:01.271156Z",
+    "producer": "qmatrix-csv-importer 0.1.0",
+    "source_file": {
+      "name": "llm.csv",
+      "sha256": "e4777ec8fbe967d7b855500a0b888acab1e15fdef9d45282f7f8305f010b7b17"
+    },
+    "transformations": [
+      "Mapped CSV row/column source_label values to declared local IDs; preserved source row/column order."
+    ]
+  },
+  "structure": {
+    "id": "tatsuoka-1992-q-llm-r1",
+    "type": "q_matrix",
+    "test_id": "tatsuoka-1992-fraction-addition-items01-19",
+    "competency_scheme_id": "tatsuoka-1992-fraction-addition-table2",
+    "version": null,
+    "run": "r1",
+    "revision_of": null
+  },
+  "items": [
+    {
+      "id": "item-01",
+      "source_label": "1",
+      "text": "2 (8/6) + 3 (10/6) = ?"
+    },
+    {
+      "id": "item-02",
+      "source_label": "2",
+      "text": "2/5 + 12/8 = ?"
+    },
+    {
+      "id": "item-03",
+      "source_label": "3",
+      "text": "8/5 + 6/5 = ?"
+    },
+    {
+      "id": "item-04",
+      "source_label": "4",
+      "text": "2 (1/2) + 4 (2/4) = ?"
+    },
+    {
+      "id": "item-05",
+      "source_label": "5",
+      "text": "1/2 + 1 (10/7) = ?"
+    },
+    {
+      "id": "item-06",
+      "source_label": "6",
+      "text": "3 (5/7) + 4 (6/7) = ?"
+    },
+    {
+      "id": "item-07",
+      "source_label": "7",
+      "text": "3/5 + 7/5 = ?"
+    },
+    {
+      "id": "item-08",
+      "source_label": "8",
+      "text": "1/3 + 1/2 = ?"
+    },
+    {
+      "id": "item-09",
+      "source_label": "9",
+      "text": "1 (4/7) + 1 (12/7) = ?"
+    },
+    {
+      "id": "item-10",
+      "source_label": "10",
+      "text": "3/5 + 1/5 = ?"
+    },
+    {
+      "id": "item-11",
+      "source_label": "11",
+      "text": "3/4 + 1/2 = ?"
+    },
+    {
+      "id": "item-12",
+      "source_label": "12",
+      "text": "2 (5/9) + 1 (1/9) = ?"
+    },
+    {
+      "id": "item-13",
+      "source_label": "13",
+      "text": "3 (1/6) + 2 (3/4) = ?"
+    },
+    {
+      "id": "item-14",
+      "source_label": "14",
+      "text": "15/35 + 10/35 = ?"
+    },
+    {
+      "id": "item-15",
+      "source_label": "15",
+      "text": "1/2 + 3/8 = ?"
+    },
+    {
+      "id": "item-16",
+      "source_label": "16",
+      "text": "1 (2/5) + 3/5 = ?"
+    },
+    {
+      "id": "item-17",
+      "source_label": "17",
+      "text": "1/4 + 3/4 = ?"
+    },
+    {
+      "id": "item-18",
+      "source_label": "18",
+      "text": "4/15 + 1/10 = ?"
+    },
+    {
+      "id": "item-19",
+      "source_label": "19",
+      "text": "4/5 + 3/5 = ?"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "A1",
+      "source_label": "A1",
+      "label": "Odvajanje celog i razlomačkog dela kada bar jedan sabirak ima ceo deo."
+    },
+    {
+      "id": "A2",
+      "source_label": "A2",
+      "label": "Odvajanje celog i razlomačkog dela kada oba sabirka imaju ceo deo."
+    },
+    {
+      "id": "A3",
+      "source_label": "A3",
+      "label": "Svođenje na zajednički imenilac kada su imenioci različiti."
+    },
+    {
+      "id": "A4",
+      "source_label": "A4",
+      "label": "Pretvaranje nepravilnog razlomačkog dela pre svođenja na zajednički imenilac."
+    },
+    {
+      "id": "A5",
+      "source_label": "A5",
+      "label": "Skraćivanje razlomačkog dela pre svođenja na zajednički imenilac."
+    },
+    {
+      "id": "A6",
+      "source_label": "A6",
+      "label": "Pojednostavljivanje konačnog rezultata pretvaranjem ili skraćivanjem."
+    },
+    {
+      "id": "A7",
+      "source_label": "A7",
+      "label": "Sabiranje dva brojioca."
+    },
+    {
+      "id": "A8",
+      "source_label": "A8",
+      "label": "Prilagođavanje celog dela rezultata kada se razlomački deo pretvara."
+    },
+    {
+      "id": "A9",
+      "source_label": "A9",
+      "label": "Mešoviti brojevi sa različitim imeniocima, kombinacija atributa prema Tabeli 2."
+    }
+  ],
+  "matrix": [
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ]
+  ],
+  "provenance": {
+    "origin_type": "llm",
+    "agents": [
+      {
+        "id": "gpt-6-sol",
+        "kind": "software",
+        "name": "GPT-6 Sol",
+        "version": "gpt-6-sol"
+      }
+    ],
+    "plan": {
+      "id": "fraction-addition-19items-9attrs-prompt-v1",
+      "text": "Popuni Q-matricu za zadatke sabiranja razlomaka navedene ispod. Za svaki zadatak i svaki atribut proceni da li se atribut primenjuje pri rešavanju. Koristi dosledan školski postupak sabiranja razlomaka i pojednostavi konačan rezultat kad je potrebno. Posmatraj sabirke u obliku u kome su zadati. Izraz \"2 (8/6)\" označava mešoviti zapis 2 + 8/6.\n\nUpiši 1 ako se atribut primenjuje, 0 ako se ne primenjuje i ? ako na osnovu zadatka i opisa ne možeš pouzdano da odlučiš. Koristi isključivo sledeće atribute.\n\nA1. Odvajanje celog i razlomačkog dela kada bar jedan sabirak ima ceo deo.\nA2. Odvajanje celog i razlomačkog dela kada oba sabirka imaju ceo deo.\nA3. Svođenje na zajednički imenilac kada su imenioci različiti.\nA4. Pretvaranje nepravilnog razlomačkog dela pre svođenja na zajednički imenilac.\nA5. Skraćivanje razlomačkog dela pre svođenja na zajednički imenilac.\nA6. Pojednostavljivanje konačnog rezultata pretvaranjem ili skraćivanjem.\nA7. Sabiranje dva brojioca.\nA8. Prilagođavanje celog dela rezultata kada se razlomački deo pretvara.\nA9. Rad sa mešovitim brojevima kada se imenioci razlomačkih delova sabiraka razlikuju.\n\nZadaci\n\n1. 2 (8/6) + 3 (10/6) = ?\n2. 2/5 + 12/8 = ?\n3. 8/5 + 6/5 = ?\n4. 2 (1/2) + 4 (2/4) = ?\n5. 1/2 + 1 (10/7) = ?\n6. 3 (5/7) + 4 (6/7) = ?\n7. 3/5 + 7/5 = ?\n8. 1/3 + 1/2 = ?\n9. 1 (4/7) + 1 (12/7) = ?\n10. 3/5 + 1/5 = ?\n11. 3/4 + 1/2 = ?\n12. 2 (5/9) + 1 (1/9) = ?\n13. 3 (1/6) + 2 (3/4) = ?\n14. 15/35 + 10/35 = ?\n15. 1/2 + 3/8 = ?\n16. 1 (2/5) + 3/5 = ?\n17. 1/4 + 3/4 = ?\n18. 4/15 + 1/10 = ?\n19. 4/5 + 3/5 = ?\n\nVrati samo CSV, bez objašnjenja i bez Markdown ograde. Zaglavlje mora biti tačno:\nzadatak,A1,A2,A3,A4,A5,A6,A7,A8,A9\n\nIspod zaglavlja napiši tačno 19 redova po redosledu zadataka. U prvu kolonu stavi broj zadatka od 1 do 19, a zatim tačno devet vrednosti, odvojenih zarezom, redom za A1 do A9. Proveri da nijedan zadatak nije preskočen i da se nijedan red ne ponavlja."
+    },
+    "parameters": {},
+    "inputs": [
+      {
+        "id": "fraction-addition-19items-9attrs-llm-record-r1",
+        "description": "Izvorni zapis porekla AI matrice. Korisnik je naknadno naveo GPT-6 Sol kao korišćeni model. Identifikator gpt-6-sol potiče iz javnog OpenAI kataloga modela. Vreme generisanja i parametri nisu dostupni u izvornom zapisu.",
+        "location": "examples/ingest/qmatrix/tatsuoka-1992/ai-qmatrica-provenijencija.json",
+        "sha256": "71456fdad81d4f304dec500c9821f7e06630df91205b2fa8a2c50577c31ce3cb"
+      }
+    ],
+    "generated_at": null
+  }
+}
