@@ -13,9 +13,10 @@ import sys
 
 import pytest
 
-from ksgraph.compare import (CompareError, compare_qmatrices, compare_relations, compare_spaces, fleiss_kappa,
-                             hasse, pairwise, relation_from_graph, short)
+from ksgraph.compare import (CompareError, cells_of, compare_qmatrices, compare_relations, compare_spaces,
+                             fleiss_kappa, hasse, pairwise, relation_from_graph, short)
 from ksgraph.export import dataset_select
+from ksgraph.qmatrix import from_graph
 from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
 
 ITEMS = ["z1", "z2", "z3", "z4"]
@@ -96,12 +97,15 @@ class TestQMatrices:
         with (REPO_ROOT / "queries" / "expected" / "cq2-qmatrix-agreement.csv").open(encoding="utf-8") as f:
             return list(csv.DictReader(f))
 
-    def test_agrees_with_the_cq2_query(self):
+    def test_agrees_with_the_cq2_query(self, select):
         rows = self.expected_cq2()
-        assert len(rows) == 3
+        assert len(rows) >= 4                               # the example and the published pair in data/
         for row in rows:
-            a, b = row["a"].removeprefix("struct:"), row["b"].removeprefix("struct:")
-            r = compare_qmatrices(Q[a], Q[b])
+            a, b = (cells_of(from_graph(select, row[k].removeprefix("struct:"))) for k in ("a", "b"))
+            for k, cells in (("a", a), ("b", b)):
+                if row[k].removeprefix("struct:") in Q:
+                    assert cells == Q[row[k].removeprefix("struct:")]
+            r = compare_qmatrices(a, b)
             assert (r.cells, r.tp, r.tn, r.fn, r.fp) == tuple(int(row[k]) for k in
                                                               ("cells", "both1", "both0", "onlyA", "onlyB"))
             assert r.accuracy == pytest.approx(float(row["accuracy"]), abs=1e-4)

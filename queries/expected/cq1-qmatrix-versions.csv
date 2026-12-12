@@ -3,3 +3,6 @@ struct:qm-expert-T1-v1,ks:ExpertElicitation,agent:expert-01,,v1,,,
 struct:qm-expert-T1-v2,ks:ExpertElicitation,agent:expert-01,,v2,,struct:qm-expert-T1-v1,2026-10-05T09:00:00Z
 struct:qm-llm-T1-r1,ks:LLMElicitation,agent:llm-model-a,plan:prompt-qm-v1,,r1,,2026-05-02T10:14:00Z
 struct:qm-llm-T1-r2,ks:LLMElicitation,agent:llm-model-a,plan:prompt-qm-v1,,r2,,2026-05-02T10:20:00Z
+struct:tatsuoka-1992-q-llm-r1,ks:LLMElicitation,agent:gpt-6-sol,plan:fraction-addition-19items-9attrs-prompt-v1,,r1,,
+struct:tatsuoka-1992-q-table2-items01-19,ks:ExpertElicitation,agent:kikumi-k-tatsuoka,plan:tatsuoka-1992-fraction-addition-task-analysis,,,,
+struct:tatsuoka-1992-q-table2-items01-19,ks:ExpertElicitation,agent:maurice-m-tatsuoka,plan:tatsuoka-1992-fraction-addition-task-analysis,,,,

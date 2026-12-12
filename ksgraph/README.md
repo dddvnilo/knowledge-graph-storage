@@ -8,14 +8,15 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `checks.py` | rules of the data model that a SPARQL store does not enforce; the table is in [ontology/README.md](../ontology/README.md#named-graphs) |
 | `iris.py` | the IRI patterns of the data model (`iris.item("T1", "z1")`, `iris.structure(id)`, …) and validation of local ids; the placeholder base `https://example.org/` appears only here |
 | `provenance.py` | `Structure` + `Provenance` → the metadata graph `meta:{id}`; `Provenance.from_package` reads the `provenance` block of a Q-matrix package v0.1 |
-| `content.py` | content graphs: a test with its items, a Q-matrix (with unknown cells, notes and source labels), a prerequisite relation with its closure graph, a knowledge space with its states |
+| `content.py` | content graphs: a test with its items (and their texts), a competency scheme (labels, definitions), a Q-matrix (with unknown cells, notes and source labels), a prerequisite relation with its closure graph, a knowledge space with its states |
 | `qmatrix.py` | one shape for Q-matrices, made from a package v0.1 (`from_package`), from the graph (`from_graph`, with the CQ7 query) or from CSV; `to_csv` writes the wide CSV CDM packages read |
+| `qmatrix_package.py` | converts Q-matrix packages v0.1 (from `ingest/`) into TriG: checks each package with its contract's validator and the new graphs together with the store, then writes one file per structure |
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
 | `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
 | `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
 | `compare.py` | measures for comparing two structures of one kind (prerequisite relations in closure, Hasse or lenient mode; Q-matrices; knowledge spaces), Fleiss' kappa, and a source × source matrix of any measure; definitions in the module docstring |
 
-Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a structure that cannot be exported `ExportError`, a matrix that is not a Q-matrix `QMatrixError`, two structures that cannot be compared as they are `CompareError`, and an id that cannot be part of an IRI `IdError`.
+Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a Q-matrix package that is not valid or cannot be written `PackageError`, a structure that cannot be exported `ExportError`, a matrix that is not a Q-matrix `QMatrixError`, two structures that cannot be compared as they are `CompareError`, and an id that cannot be part of an IRI `IdError`.
 
 ## Comparing structures
 
@@ -62,6 +63,24 @@ print(to_csv(qm))                                                     # item,add
 ```
 
 The other direction is `content.q_matrix_graph` (cells, notes from `qmatrix.package_notes`, labels from `qmatrix.package_source_labels`) together with `provenance.meta_graph` (`Provenance.from_package`). The tests turn two packages v0.1 into graphs that are identical to the hand-written Q-matrices of `examples/model-example.trig`, and read the same matrices back from the graph.
+
+`qmatrix_package.py` does this for whole packages, with the test and the competency scheme they refer to:
+
+```bash
+python -m ksgraph.qmatrix_package PACKAGE.json [PACKAGE.json ...] --out-dir data/<dataset> --lang sr
+```
+
+Each package is first checked with the validator of its contract (`ingest/contracts/qmatrix_v0_1/proveri.py`). The new graphs are then checked together with everything in `store.toml`. Only when both pass are the files `<structure id>.trig` written. Package v0.1 has no language, so `--lang` is required. From a package:
+
+| Package | Graph |
+|---|---|
+| item `text` / `label` | `ks:text` / an `rdfs:label` in that language, in the test graph (the item's id stays its plain `rdfs:label`) |
+| competency `label` / `text` | `skos:prefLabel` / `skos:definition`, in the scheme graph |
+| `source_label` of items and competencies | `ks:sourceLabel`, in the content graph, because it belongs to the source |
+| `structure`, `provenance` | the metadata graph |
+| `package` (when and by which program the package was prepared) | nothing; the header of the TriG file names the package |
+
+`data/tatsuoka-1992/` is generated this way ([data/README.md](../data/README.md)).
 
 From the command line: `python tools/export.py qm-expert-T1-v2 --out qm.csv` writes the CSV and `qm.provenance.ttl`. Unknown cells stop the export; `--unknown NA` writes them as `NA`.
 
@@ -117,4 +136,4 @@ python -m venv .venv
 .venv/bin/python -m pytest                    # Windows: .venv\Scripts\python
 ```
 
-The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on, the comparison measures are checked against the hand-computed answers of CQ2, and `test_cq_offline.py` runs every CQ query in `queries/` with rdflib and compares it with the expected results that `tools/cq.py` uses on Virtuoso.
+The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on, the comparison measures are checked against the hand-computed answers of CQ2, the files in `data/` are regenerated from their packages and compared byte for byte, the published expert and GPT-6 Sol Q-matrices give the agreement and the 16 differences recorded when their packages were prepared, and `test_cq_offline.py` runs every CQ query in `queries/` with rdflib and compares it with the expected results that `tools/cq.py` uses on Virtuoso.
