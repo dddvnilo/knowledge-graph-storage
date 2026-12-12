@@ -2,4 +2,33 @@
 
 RDF that goes into the store, as TriG (`.trig`): each structure in its own named graph, together with its provenance. Every `.trig` file under this folder, including subfolders, is loaded by `python tools/kg.py rebuild --yes` (see [`../store.toml`](../store.toml)).
 
-Empty until the data model (T3) and ingest (T5) exist.
+Each file is generated from its source by a command, so do not edit the files by hand: change the source and regenerate. The tests regenerate the files and compare them byte for byte.
+
+## `tatsuoka-1992/`: Q-matrices for fraction addition
+
+Two Q-matrices over the same 19 items of a fraction addition test and the same nine attributes (`A1`–`A9`):
+
+| Structure | Source |
+|---|---|
+| `tatsuoka-1992-q-table2-items01-19` | the expert matrix published by K. K. Tatsuoka and M. M. Tatsuoka (1992), Table 2, items 1–19 |
+| `tatsuoka-1992-q-llm-r1` | one run of GPT-6 Sol given the same items and attribute descriptions |
+
+Both come from the packages v0.1 in [`examples/ingest/qmatrix/tatsuoka-1992/`](../examples/ingest/qmatrix/tatsuoka-1992/README.md), which also describes the sources. Each file holds one structure with everything it needs: the test with its items and their texts, the competency scheme, the Q-matrix and its provenance. Regenerate with:
+
+```bash
+python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/expert-package.json \
+    examples/ingest/qmatrix/tatsuoka-1992/generated/llm-package.json --out-dir data/tatsuoka-1992 --lang sr
+```
+
+Agreement between the two matrices (`python tools/compare.py tatsuoka-1992-q-table2-items01-19 tatsuoka-1992-q-llm-r1`, and CQ2):
+
+| Measure | Value |
+|---|---:|
+| Compared cells | 171 |
+| Equal cells | 155 (accuracy 0.906) |
+| 1 in the expert matrix only (under-specified by the LLM) | 10 |
+| 1 in the LLM matrix only (over-specified by the LLM) | 6 |
+| Items whose whole row agrees | 9 of 19 |
+| Cohen's kappa | 0.805 |
+
+These are the numbers computed when the packages were prepared. The 16 differing cells are those listed in `generated/differences.csv` next to the packages.
