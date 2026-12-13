@@ -1,0 +1,81 @@
+{
+  "analysis_id": "kst.space",
+  "package": "kst",
+  "function": "kspace",
+  "output_kind": "knowledge_structure",
+  "params": {},
+  "input_hashes": {
+    "relation": "4758c49c8ab943466532820880489a96675929b48391f5fe5f837bd7c5c5bafe"
+  },
+  "started_at": "2026-12-06T20:16:34+00:00",
+  "finished_at": "2026-12-06T20:16:34+00:00",
+  "environment": {
+    "platform_python": "3.12.3",
+    "r_version": "4.4.2",
+    "packages": {
+      "kst": "0.5.4",
+      "sets": "1.0.25",
+      "relations": "0.6.15"
+    }
+  },
+  "result": {
+    "items": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "states": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ]
+  }
+}

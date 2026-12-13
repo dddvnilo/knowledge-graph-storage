@@ -22,6 +22,7 @@ WHERE {
     (struct:pr-query-T1 struct:pr-iita-T1)          # expert (QUERY) vs. IITA
     (struct:pr-iita-T1  struct:pr-transformer-T1)   # two methods over the same data
     (struct:pr-query-T1 struct:pr-derived-T1)       # expert vs. derived from competencies
+    (struct:pr-pisa-iita-v1 struct:pr-pisa-iita-v3) # two IITA versions over PISA 2003 data (data/pisa/)
   }
   { SELECT ?a (COUNT(?x) AS ?linksA)
     WHERE { GRAPH ?m { ?a ks:closureGraph ?c } OPTIONAL { GRAPH ?c { ?x ks:prerequisiteOf ?y } } }

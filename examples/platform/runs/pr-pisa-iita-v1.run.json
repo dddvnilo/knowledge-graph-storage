@@ -1,0 +1,86 @@
+{
+  "analysis_id": "daks.iita",
+  "package": "DAKS",
+  "function": "iita",
+  "output_kind": "prerequisite_relation",
+  "params": {
+    "version": 1
+  },
+  "input_hashes": {
+    "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+  },
+  "started_at": "2026-12-06T20:16:28+00:00",
+  "finished_at": "2026-12-06T20:16:29+00:00",
+  "environment": {
+    "platform_python": "3.12.3",
+    "r_version": "4.4.2",
+    "packages": {
+      "DAKS": "2.1.3"
+    }
+  },
+  "result": {
+    "items": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "pairs": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "c"
+      ],
+      [
+        "a",
+        "d"
+      ],
+      [
+        "a",
+        "e"
+      ],
+      [
+        "b",
+        "c"
+      ],
+      [
+        "b",
+        "d"
+      ],
+      [
+        "b",
+        "e"
+      ],
+      [
+        "c",
+        "d"
+      ],
+      [
+        "c",
+        "e"
+      ]
+    ],
+    "relation_form": "transitive_closure",
+    "diff": [
+      143.533052768166,
+      137.39921696935,
+      132.133475457084,
+      115.376632573043,
+      120.168083786359,
+      110.486563526965,
+      82.5423378009451,
+      38.9762252273208,
+      27.5661330757325,
+      107.390414140197,
+      242.373129092322,
+      1079.05432149358,
+      2887.72089140353
+    ],
+    "error_rate": 0.116140996814053,
+    "selection_set_index": 9
+  }
+}
