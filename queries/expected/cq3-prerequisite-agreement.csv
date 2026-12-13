@@ -2,3 +2,4 @@ a,b,n,linksA,linksB,both,precision,recall,f1,jaccard,hamming,hammingNormalised
 struct:pr-iita-T1,struct:pr-transformer-T1,4,4,6,4,0.6667,1.0000,0.8000,0.6667,2,0.1667
 struct:pr-query-T1,struct:pr-derived-T1,4,5,5,5,1.0000,1.0000,1.0000,1.0000,0,0.0000
 struct:pr-query-T1,struct:pr-iita-T1,4,5,4,4,1.0000,0.8000,0.8889,0.8000,1,0.0833
+struct:pr-pisa-iita-v1,struct:pr-pisa-iita-v3,5,9,4,4,1.0000,0.4444,0.6154,0.4444,5,0.2500

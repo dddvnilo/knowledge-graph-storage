@@ -2,6 +2,18 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
+## 2026-12-13: Fit to data and assessment stay with the platform
+
+The KST platform also computes how well a structure fits response data (`kst.validate`: gamma, VC, DI, DA; `pks.blim`: BLIM fit) and assesses respondents (`kst.assess`, `pks.assess`: each respondent's state and fringes). These results are not stored in the graph:
+
+- **They need what the graph does not hold.** Both need the response matrix, and the graph stores only a reference to the response file and its SHA-256. Fitting a BLIM is statistical estimation, not a query.
+- **They can be computed again at any time.** The graph exports a structure, the platform computes the fit, and the run records the hash of every input, so it is clear what the result was computed on.
+- **The roles stay separate.** The graph stores structures and their provenance and compares structures with each other: CQ2, CQ3 and `ksgraph/compare.py`, computed by queries when asked. The platform does everything that needs response data: deriving structures, fit and assessment.
+
+The cost: "which source's structure explains the 2026 responses best" (approach C in the README) takes two steps, export from the graph and then the platform, instead of one query. If that is needed later, fit results can be added as statements about a structure, with their own provenance.
+
+The platform's demo runs (`examples/platform/`) are in the graph as `data/chain-sim/` and `data/pisa/`, generated the same way as `data/tatsuoka-1992/`.
+
 ## 2026-12-12: Q-matrix packages enter the graph through `ksgraph.qmatrix_package`
 
 Packages v0.1 prepared in `ingest/` are the handoff format for expert and LLM Q-matrices. [`ksgraph/qmatrix_package.py`](../ksgraph/qmatrix_package.py) is the receiving side. Its first data, `data/tatsuoka-1992/`, is the first real data in the store: a published expert Q-matrix for fraction addition and a GPT-6 Sol matrix for the same items.
@@ -45,7 +57,7 @@ The platform (`platform/`) stays independent of the graph. The boundary is JSON 
 - **Verify, don't trust.** A run records SHA-256 hashes of its inputs. The response file named in the spec must have that hash and the run's items as its columns, and a relation used as input must be in the graph with that content hash. Exported structures carry the same hash, so "ingest → export → package unchanged" (task T11) is checked by comparing hashes.
 - **Only listed analyses.** `ANALYSES` maps each supported analysis to a structure type and activity class (`daks.iita` → prerequisite relation, data-driven; `kst.space` → knowledge space, transformation). Any other analysis is rejected rather than guessed; adding one is one entry.
 - **What a run does not know comes from a spec file** next to it: the structure id and label, the test, and the response file or the input relation.
-- **Fit results stay outside the graph for now.** `kst.validate` and `pks.blim` produce numbers about a structure and data, not a structure, and the model has no class for them yet.
+- **Fit results stay outside the graph.** `kst.validate` and `pks.blim` produce numbers about a structure and data, not a structure. See the decision of 2026-12-13.
 - **Export queries run on files and on Virtuoso** (`queries/export/`), so the same export is tested offline and used on the live store.
 
 ## 2026-12-06: Generated TriG is deterministic

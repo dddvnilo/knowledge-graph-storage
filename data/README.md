@@ -4,6 +4,17 @@ RDF that goes into the store, as TriG (`.trig`): each structure in its own named
 
 Each file is generated from its source by a command, so do not edit the files by hand: change the source and regenerate. The tests regenerate the files and compare them byte for byte.
 
+## `chain-sim/` and `pisa/`: structures derived from response data
+
+Prerequisite relations derived with IITA (DAKS `iita`, versions 1, 2 and 3) and the knowledge space of the version 2 relation (kst `kspace`), computed by the KST platform:
+
+| Folder | Response data | Structures |
+|---|---|---|
+| `chain-sim/` | simulated, 200 respondents, items `a`–`d` | `pr-chain-iita-v1`, `-v2`, `-v3`, `ks-chain-iita-v2` |
+| `pisa/` | PISA 2003, 340 German students, 5 mathematical literacy items (DAKS data set `pisa`) | `pr-pisa-iita-v1`, `-v2`, `-v3`, `ks-pisa-iita-v2` |
+
+The sources are the saved platform runs in [`examples/platform/`](../examples/platform/README.md), which also gives the commands that regenerate these folders. Each file holds one structure: the test with its items, the content and closure graphs, and the provenance. On the PISA data, versions 1 and 2 give the same relation (9 links in the closure) and version 3 keeps 4 of them, so CQ3 has a real pair to compare: F1 0.615, recall 0.444, SHD 5.
+
 ## `tatsuoka-1992/`: Q-matrices for fraction addition
 
 Two Q-matrices over the same 19 items of a fraction addition test and the same nine attributes (`A1`–`A9`):

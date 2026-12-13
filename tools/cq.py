@@ -30,8 +30,8 @@ QUERIES = kg.REPO_ROOT / "queries"
 EXPECTED = QUERIES / "expected"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 
-# Prefixes used to write IRIs in results and expected files. The last three are the
-# shorthands of examples/model-example.trig.
+# Prefixes used to write IRIs in results and expected files. t1, k1 and lc are the
+# shorthands of examples/model-example.trig; pisa is for the items of data/pisa/.
 PREFIXES = {
     "ks": "https://example.org/ks#",
     "prov": "http://www.w3.org/ns/prov#",
@@ -48,6 +48,7 @@ PREFIXES = {
     "t1": "https://example.org/data/test/T1/item/",
     "k1": "https://example.org/data/scheme/K-T1/competency/",
     "lc": "https://example.org/data/scheme/lc-mcm/competency/",
+    "pisa": "https://example.org/data/test/pisa-2003-daks/item/",
 }
 LOCAL_NAME = re.compile(r"^[A-Za-z0-9_](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?$")
 INTEGER = re.compile(r"^-?\d+$")
