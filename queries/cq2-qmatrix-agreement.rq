@@ -22,6 +22,7 @@ WHERE {
         (struct:qm-expert-T1-v2 struct:qm-llm-T1-r1)   # expert vs. LLM
         (struct:qm-llm-T1-r1    struct:qm-llm-T1-r2)   # two runs of the same LLM
         (struct:qm-expert-T1-v1 struct:qm-llm-T1-r1)   # with one unknown cell in A
+        (struct:tatsuoka-1992-q-table2-items01-19 struct:tatsuoka-1992-q-llm-r1)   # published expert vs. GPT-6 Sol
       }
       GRAPH ?a { ?a ks:coversItem ?item ; ks:coversCompetency ?comp }
       GRAPH ?b { ?b ks:coversItem ?item ; ks:coversCompetency ?comp }

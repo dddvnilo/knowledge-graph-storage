@@ -1,4 +1,5 @@
-"""Content graphs of tests and structures (ontology/README.md, sections Named graphs and Structures).
+"""Content graphs of tests, competency schemes and structures (ontology/README.md, sections Named
+graphs and Structures).
 
 Every function checks its input and raises ContentError instead of writing a structure the
 model does not allow. Blank nodes (knowledge states) get ids derived from the structure id,
@@ -12,7 +13,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
 from rdflib import BNode, Graph, Literal
-from rdflib.namespace import RDF, RDFS
+from rdflib.namespace import RDF, RDFS, SKOS
 
 from . import iris
 from .checks import closure
@@ -33,22 +34,72 @@ def _items(structure_id: str, items: Sequence[str]) -> list[str]:
     return list(items)
 
 
-def graph_of_test(test_id: str, items: Sequence[str], *, label: str | None = None, lang: str | None = None) -> Graph:
+def _per_id(owner: str, what: str, values: Mapping[str, str] | None, known: Sequence[str],
+            lang: str | None) -> dict[str, str]:
+    values = {k: v for k, v in (values or {}).items() if v}
+    unknown = sorted(set(values) - set(known))
+    if unknown:
+        raise ContentError(f"{owner}: {what} for unknown ids {unknown}")
+    if values and not lang:
+        raise ContentError(f"{owner}: {what} need a language")
+    return values
+
+
+def graph_of_test(test_id: str, items: Sequence[str], *, label: str | None = None, lang: str | None = None,
+                  texts: Mapping[str, str] | None = None, labels: Mapping[str, str] | None = None) -> Graph:
     """The graph `test:{id}` with the given items. Each item's rdfs:label is its id.
 
-    A test graph may be written by several files, each with the items it needs; the store
-    merges them and check_rdf makes sure the descriptions agree.
+    `texts` (ks:text) and `labels` (an rdfs:label besides the id) map item ids to text in
+    `lang`. A test graph may be written by several files, each with the items it needs; the
+    store merges them and check_rdf makes sure the descriptions agree.
     """
+    items = _items(test_id, items)
+    texts = _per_id(test_id, "item texts", texts, items, lang)
+    labels = _per_id(test_id, "item labels", labels, items, lang)
     t = iris.test(test_id)
     g = Graph(identifier=t)
     g.add((t, RDF.type, KS.Test))
     if label:
         g.add((t, RDFS.label, Literal(label, lang=lang)))
-    for item in _items(test_id, items):
+    for item in items:
         i = iris.item(test_id, item)
         g.add((t, KS.hasItem, i))
         g.add((i, RDF.type, KS.Item))
         g.add((i, RDFS.label, Literal(item)))
+        if item in labels:
+            g.add((i, RDFS.label, Literal(labels[item], lang=lang)))
+        if item in texts:
+            g.add((i, KS.text, Literal(texts[item], lang=lang)))
+    return g
+
+
+def competency_scheme_graph(scheme_id: str, competencies: Sequence[str], *, label: str | None = None,
+                            labels: Mapping[str, str] | None = None,
+                            definitions: Mapping[str, str] | None = None, lang: str | None = None) -> Graph:
+    """The graph `scheme:{id}` with the given competencies (SKOS, as in ontology/README.md).
+
+    `labels` (skos:prefLabel) and `definitions` (skos:definition) map competency ids to
+    text in `lang`. Like a test graph, a scheme graph may be written by several files.
+    """
+    if not competencies or len(set(competencies)) != len(competencies):
+        raise ContentError(f"{scheme_id}: competency ids must be given, each once")
+    for c in competencies:
+        iris.local(c, "competency id")
+    labels = _per_id(scheme_id, "competency labels", labels, competencies, lang)
+    definitions = _per_id(scheme_id, "competency definitions", definitions, competencies, lang)
+    s = iris.scheme(scheme_id)
+    g = Graph(identifier=s)
+    g.add((s, RDF.type, KS.CompetencyScheme))
+    if label:
+        g.add((s, SKOS.prefLabel, Literal(label, lang=lang)))
+    for c in competencies:
+        node = iris.competency(scheme_id, c)
+        g.add((node, RDF.type, KS.Competency))
+        g.add((node, SKOS.inScheme, s))
+        if c in labels:
+            g.add((node, SKOS.prefLabel, Literal(labels[c], lang=lang)))
+        if c in definitions:
+            g.add((node, SKOS.definition, Literal(definitions[c], lang=lang)))
     return g
 
 
