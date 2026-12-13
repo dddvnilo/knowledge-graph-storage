@@ -19,6 +19,7 @@ prov:Entity
  ├─ ks:KnowledgeStructure        one version or run of a structure from one source
  │   ├─ ks:QMatrix
  │   ├─ ks:PrerequisiteRelation
+ │   ├─ ks:LearningProgression
  │   └─ ks:KnowledgeSpace
  ├─ ks:CompetencyMapping         SKOS links between two competency schemes
  └─ ks:ResponseDataset           response data, referenced only (location, checksum)
@@ -58,7 +59,7 @@ Rules:
 | Rule | What must hold |
 |---|---|
 | closure | a closure graph is exactly the transitive closure, without reflexive links, of the links in the content graph |
-| scope | `ks:requires`, `ks:prerequisiteOf` and `ks:QEntry` stay inside the declared scope |
+| scope | requirements, prerequisite links, learning progression links and `ks:QEntry` stay inside the declared scope |
 | metadata | every `struct:S` has `meta:S`, which states exactly one structure type and one typed activity (`prov:wasGeneratedBy`); a prerequisite relation names `closure:S`; no other graph states the type of `struct:S` |
 | members | covered items are items of the test (`ks:forTest`, `ks:hasItem`); covered competencies belong to the scheme (`ks:usesScheme`, `skos:inScheme`) |
 | cells | at most one `ks:QEntry` per cell, with one item, competency and value; `ks:Required` exactly when `ks:requires` is stated; confidence between 0 and 1 |
@@ -132,7 +133,22 @@ meta:cm-K-T1-lc-mcm   { struct:cm-K-T1-lc-mcm a ks:CompetencyMapping ;
                             ks:fromScheme scheme:K-T1 ; ks:toScheme scheme:lc-mcm ; prov:wasAttributedTo … }
 ```
 
-Competencies of different schemes are never merged. A mapping is an entity with its own provenance, because who matched which competency, and how, matters for every comparison across sources. A Learning Commons framework is one more competency scheme, and its prerequisite links (`buildsTowards`) are imported as an ordinary `ks:PrerequisiteRelation` with `ks:Import` provenance. It has no special place in the model; only the queries treat it as the reference.
+Learning Commons standards form their own competency scheme. The IRI of each
+standard uses its Learning Commons identifier as the local part. Its original
+identifier is recorded as `dcterms:identifier` and its CASE URI as `rdfs:seeAlso`.
+
+A `ks:LearningProgression` records direct curriculum links. `ks:buildsTowards`
+means that proficiency in the source supports success in the target. Conceptual
+`relatesTo` links use `skos:related`. The importer records the source id, author,
+license and attribution on each relationship's `rdf:Statement`, and the version
+and source exports in the structure's `ks:Import` provenance. Strict prerequisite
+relations retain their own type and transitive closure.
+
+`ks:CompetencyMapping` links the two schemes with SKOS and carries its own
+provenance. Each imported mapping assertion records its review status and
+rationale as `ks:reviewStatus` and `skos:note` on an `rdf:Statement`. CQ6 presents
+direct links for either structure type and preserves both directions of a
+learning progression.
 
 ## Provenance
 
@@ -170,6 +186,5 @@ Structures computed by the KST platform (`platform/`) are converted by [`ksgraph
 ## Not decided yet
 
 - The real namespace (replace `https://example.org/` everywhere).
-- Whether Learning Commons entities keep their own identifiers instead of `…/scheme/lc-mcm/competency/…` (T7, once the data is seen).
 - How large knowledge spaces are stored.
 - What an export for each target R/Python package must contain (T11). So far (`tools/export.py`): a Q-matrix as a wide 0/1 CSV, which CDM packages read as their Q matrix, and a prerequisite relation or knowledge space as the JSON the KST platform reads, each with its metadata graph as provenance. Open: which CDM packages are the targets, and how unknown cells are resolved before a CDM is fitted (the export stops at them, or writes NA).

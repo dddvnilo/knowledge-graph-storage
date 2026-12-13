@@ -12,6 +12,7 @@ identifikatore, tekstove, licence i podatke o autorstvu prenosi u CSV.
 | [`standards.csv`](standards.csv) | Izvorni identifikator `lc_id`, Common Core oznaka `code`, tekst standarda i njegov CASE URI. |
 | [`relationships.csv`](relationships.csv) | Izvorne veze grafa. `source_id` i `target_id` upućuju na `lc_id` iz tabele standarda. |
 | [`mappings.csv`](mappings.csv) | Predlog preslikavanja atributa iz [Tatsuoka testa](../../qmatrix/tatsuoka-1992/expert.metadata.json) na standarde. |
+| [`package.toml`](package.toml) | Identifikatori šema i struktura, verzija i adrese izvora, jezici i autor predloga mapiranja. |
 
 ## Predlog preslikavanja
 
@@ -48,19 +49,31 @@ python examples/ingest/learning-commons/fraction-addition/extract.py --nodes nod
 Skripta ponavlja izbor standarda i veza. Tabela `mappings.csv` sadrži obrazloženja
 predloženih veza i pregleda se zasebno.
 
-## Predaja za RDF uvoz
+## Uvoz u zajednički graf
 
-Za dogovor ostaju RDF identifikatori standarda, konačni format paketa i
-predstavljanje `buildsTowards`. U izvoru ovaj odnos znači da savladavanje
-ranijeg standarda pomaže u savladavanju sledećeg. `ks:prerequisiteOf` u modelu
-projekta nosi jaču tvrdnju da savladavanje kasnijeg podrazumeva savladavanje
-ranijeg. Odluka o preslikavanju utiče na tumačenje poređenja. Veze `relatesTo`
-opisuju tematsku povezanost.
+Komandu pokreni iz korena repozitorijuma.
+
+```powershell
+python -m ksgraph.learning_commons examples/ingest/learning-commons/fraction-addition --out data/learning-commons/fraction-addition.trig
+```
+
+Uvoz proverava identifikatore i oznake iz CSV-a prema tabeli standarda i šemi
+kompetencija u postojećim Tatsuoka grafovima. Standardi dobijaju RDF
+identifikatore u šemi `lc-mcm-fraction-addition` na osnovu originalnih `lc_id`.
+Izvorni CASE URI, licenca i atribucija dostupni su uz svaki standard. Veza
+`buildsTowards` ostaje direktna progresija `ks:buildsTowards`, a izvorna
+`relatesTo` veza postaje `skos:related`.
 [Značenje izvornih veza](https://docs.learningcommons.org/knowledge-graph/schemas/learning-progressions) ·
 [Model repozitorijuma](../../../../ontology/README.md#competency-mapping-learning-commons)
 
-Posle uvoza, [upit CQ6](../../../../queries/cq6-learning-commons.rq) treba
-parametrizovati lokalnom šemom i dogovorenom šemom Learning Commons. U lokalnoj
-probnoj RDF konverziji, u kojoj je `buildsTowards` preveden u
-`ks:prerequisiteOf`, CQ6 je za `A3` vratio `5.NF.A.1` i svih šest direktnih
-progresija u isečku. Pet vodi ka `5.NF.A.1`, a jedna od njega ka `5.NF.A.2`.
+Mapiranja se zapisuju kao SKOS veze uz status pregleda i obrazloženje. Sedam
+preslikavanja iz ovog paketa ima status `proposed`. Redovi `A6` i `A8` ostaju
+evidentirani kao `no_match` u CSV-u i izostavljaju se iz grafa mapiranja.
+
+[`store.toml`](../../../../store.toml) uključuje generisani fajl kroz
+`data/**/*.trig`. Posle učitavanja u Virtuoso, `python tools/cq.py cq6` proverava
+[upit CQ6](../../../../queries/cq6-learning-commons.rq) i njegove očekivane
+rezultate. Za `A3` upit vraća standard `5.NF.A.1` i šest direktnih progresija
+iz isečka. Pet vodi ka `5.NF.A.1`, a jedna od njega ka `5.NF.A.2`. Dva lokalna
+atributa mapirana su na isti susedni standard, pa se tih šest veza vidi u sedam
+redova rezultata za `A3`.

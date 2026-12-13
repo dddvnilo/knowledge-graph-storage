@@ -32,3 +32,15 @@ Agreement between the two matrices (`python tools/compare.py tatsuoka-1992-q-tab
 | Cohen's kappa | 0.805 |
 
 These are the numbers computed when the packages were prepared. The 16 differing cells are those listed in `generated/differences.csv` next to the packages.
+
+## `learning-commons/`: fraction-addition learning progressions
+
+The TriG file contains seven Common Core standards, twelve direct Math Coherence
+Map progressions and seven proposed mappings from the Tatsuoka competency scheme.
+Use the tracked [CSV package](../examples/ingest/learning-commons/fraction-addition/README.md) to regenerate it.
+
+```bash
+python -m ksgraph.learning_commons examples/ingest/learning-commons/fraction-addition --out data/learning-commons/fraction-addition.trig
+```
+
+CQ6 reads both the Tatsuoka mappings and the original illustrative mappings.

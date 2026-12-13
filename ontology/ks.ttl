@@ -67,6 +67,11 @@ ks:PrerequisiteRelation a owl:Class ;
     rdfs:comment """Links `a ks:prerequisiteOf b` between items or between competencies, as stated by
 the source. Its transitive closure is stored in a separate graph (ks:closureGraph)."""@en .
 
+ks:LearningProgression a owl:Class ;
+    rdfs:subClassOf ks:KnowledgeStructure ;
+    rdfs:label "Learning progression"@en ;
+    rdfs:comment "Direct links between competencies from a curriculum source. Directed progressions use ks:buildsTowards and conceptual links use skos:related."@en .
+
 ks:KnowledgeSpace a owl:Class ;
     rdfs:subClassOf ks:KnowledgeStructure ;
     rdfs:label "Knowledge space"@en ;
@@ -196,6 +201,12 @@ ks:prerequisiteOf a owl:ObjectProperty ;
 competencies. Only meaningful inside the content or closure graph of a ks:PrerequisiteRelation.
 The content graph holds the links as the source states them, not necessarily closed."""@en .
 
+ks:buildsTowards a owl:ObjectProperty ;
+    rdfs:label "builds towards"@en ;
+    rdfs:comment "Proficiency in the source supports success in the target. The link describes a direct learning progression."@en ;
+    rdfs:domain ks:Competency ;
+    rdfs:range ks:Competency .
+
 ks:closureGraph a owl:ObjectProperty ;
     rdfs:label "closure graph"@en ;
     rdfs:comment "Named graph holding the transitive closure (without reflexive links) of a prerequisite relation, computed when the relation is ingested."@en ;
@@ -237,6 +248,12 @@ ks:toScheme a owl:ObjectProperty ;
     rdfs:comment "The scheme whose competencies are the objects of the mapping links."@en ;
     rdfs:domain ks:CompetencyMapping ;
     rdfs:range ks:CompetencyScheme .
+
+ks:reviewStatus a owl:DatatypeProperty ;
+    rdfs:label "review status"@en ;
+    rdfs:comment "Review status of an individual proposed or accepted mapping, stored on its RDF statement."@en ;
+    rdfs:domain rdf:Statement ;
+    rdfs:range xsd:string .
 
 ks:hasParameter a owl:ObjectProperty ;
     rdfs:label "has parameter"@en ;

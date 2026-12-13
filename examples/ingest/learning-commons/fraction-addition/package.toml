@@ -1,0 +1,15 @@
+standard_scheme = "lc-mcm-fraction-addition"
+scheme_label = "Learning Commons Math Coherence Map: fraction addition"
+local_scheme = "tatsuoka-1992-fraction-addition-table2"
+progression_id = "lc-mcm-fraction-addition-v1-17-0"
+mapping_id = "cm-tatsuoka-1992-lc-mcm-fractions-v1"
+source_version = "v1.17.0"
+standards_source = "https://cdn.learningcommons.org/knowledge-graph/v1.17.0/exports/nodes.jsonl"
+relationships_source = "https://cdn.learningcommons.org/knowledge-graph/v1.17.0/exports/relationships.jsonl"
+standards_language = "en"
+mapping_language = "sr"
+
+[mapping_agent]
+id = "openai-codex"
+kind = "software"
+name = "OpenAI Codex"

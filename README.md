@@ -141,7 +141,7 @@ This also gives a way to compare sources without ground truth: whichever structu
  
 ### Comparing across levels
  
-The Math Coherence Map links **Common Core standards** (`buildsTowards` = prerequisite → successor), while data-driven methods such as IITA produce links between **items**. To compare them, one side must be translated to the other's level:
+The Math Coherence Map links **Common Core standards** (`buildsTowards` runs from a supporting standard to a later standard), while data-driven methods such as IITA produce links between **items**. A comparison needs a common level and an explicit interpretation of both kinds of relation.
  
 - items → competencies through a Q-matrix, and competencies → standards through mappings;
 - or the other way: an item-level relation derived from a competency-level relation and a Q-matrix (competence-based KST).
@@ -255,6 +255,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data |
 | `data/` | data loaded into the store, as TriG generated from its sources; [`data/tatsuoka-1992/`](data/README.md): a published expert Q-matrix for fraction addition and a GPT-6 Sol Q-matrix for the same items, from the packages in `examples/ingest/qmatrix/tatsuoka-1992/` |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
+| [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
 | `docs/decisions.md` | design decisions and why they were made |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |
 | `tools/cq.py` | runs the queries in `queries/` and checks them against the expected results |

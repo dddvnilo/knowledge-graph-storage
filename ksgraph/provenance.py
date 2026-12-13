@@ -35,6 +35,8 @@ STRUCTURE_CLASSES = {
     "q_matrix": KS.QMatrix,
     "prerequisite_relation": KS.PrerequisiteRelation,
     "knowledge_space": KS.KnowledgeSpace,
+    "learning_progression": KS.LearningProgression,
+    "competency_mapping": KS.CompetencyMapping,
 }
 ACTIVITY_CLASSES = {
     "expert": KS.ExpertElicitation,
@@ -43,6 +45,7 @@ ACTIVITY_CLASSES = {
     "data_driven": KS.DataDrivenDerivation,
     "transformation": KS.Transformation,
     "import": KS.Import,
+    "competency_alignment": KS.CompetencyAlignment,
 }
 AGENT_CLASSES = {"person": PROV.Person, "software": PROV.SoftwareAgent, "organization": PROV.Organization}
 SHA256 = re.compile(r"^[0-9a-f]{64}$")

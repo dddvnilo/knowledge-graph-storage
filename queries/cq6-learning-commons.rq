@@ -2,9 +2,12 @@
 #      and how are they related there?
 # Parameters: the group's scheme and the Learning Commons scheme (VALUES).
 #
-# One row per prerequisite link of the counterpart in a Learning Commons structure:
+# One row per direct link of the counterpart in a Learning Commons structure:
 #   relation   "prerequisiteOf"   the counterpart is a prerequisite of lcOther
 #              "hasPrerequisite"  lcOther is a prerequisite of the counterpart
+#              "buildsTowards"    the counterpart builds towards lcOther
+#              "buildsOn"         lcOther builds towards the counterpart
+#              "relatesTo"        the counterpart and lcOther are conceptually related
 #   ourOther   the group's competency mapped to lcOther, if any; shows the Learning
 #              Commons link in the group's own terms
 
@@ -12,28 +15,40 @@ PREFIX ks:     <https://example.org/ks#>
 PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
 PREFIX scheme: <https://example.org/data/scheme/>
 
-SELECT ?competency ?match ?counterpart ?relation ?lcOther ?ourOther
+SELECT DISTINCT ?competency ?match ?counterpart ?relation ?lcOther ?ourOther
 WHERE {
-  VALUES (?ourScheme ?lcScheme) { (scheme:K-T1 scheme:lc-mcm) }
+  VALUES (?ourScheme ?lcScheme) {
+    (scheme:K-T1 scheme:lc-mcm)
+    (scheme:tatsuoka-1992-fraction-addition-table2 scheme:lc-mcm-fraction-addition)
+  }
   GRAPH ?mappingMeta { ?mapping a ks:CompetencyMapping ; ks:fromScheme ?ourScheme ; ks:toScheme ?lcScheme }
   GRAPH ?mapping { ?competency ?match ?counterpart }
   VALUES ?match { skos:exactMatch skos:closeMatch skos:broadMatch skos:narrowMatch skos:relatedMatch }
 
   OPTIONAL {
-    GRAPH ?lcMeta { ?lcStructure a ks:PrerequisiteRelation ; ks:usesScheme ?lcScheme }
+    GRAPH ?lcMeta { ?lcStructure a ?lcType ; ks:usesScheme ?lcScheme }
+    VALUES (?lcType ?edge ?direction ?relation) {
+      (ks:PrerequisiteRelation ks:prerequisiteOf "out" "prerequisiteOf")
+      (ks:PrerequisiteRelation ks:prerequisiteOf "in"  "hasPrerequisite")
+      (ks:LearningProgression ks:buildsTowards    "out" "buildsTowards")
+      (ks:LearningProgression ks:buildsTowards    "in"  "buildsOn")
+      (ks:LearningProgression skos:related        "out" "relatesTo")
+      (ks:LearningProgression skos:related        "in"  "relatesTo")
+    }
     {
-      GRAPH ?lcStructure { ?counterpart ks:prerequisiteOf ?lcOther }
-      BIND("prerequisiteOf" AS ?relation)
+      GRAPH ?lcStructure { ?counterpart ?edge ?lcOther }
+      BIND("out" AS ?direction)
     }
     UNION
     {
-      GRAPH ?lcStructure { ?lcOther ks:prerequisiteOf ?counterpart }
-      BIND("hasPrerequisite" AS ?relation)
+      GRAPH ?lcStructure { ?lcOther ?edge ?counterpart }
+      BIND("in" AS ?direction)
     }
   }
   # Look up a local match after finding the link, so an unmapped neighbour still has a row.
   OPTIONAL {
     GRAPH ?mapping { ?ourOther ?anyMatch ?mappedOther }
+    VALUES ?anyMatch { skos:exactMatch skos:closeMatch skos:broadMatch skos:narrowMatch skos:relatedMatch }
     FILTER(?mappedOther = ?lcOther)
   }
 }
