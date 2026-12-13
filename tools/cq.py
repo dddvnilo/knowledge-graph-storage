@@ -49,6 +49,7 @@ PREFIXES = {
     "lc": "https://example.org/data/scheme/lc-mcm/competency/",
     "tatsuoka": "https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/",
     "mcm": "https://example.org/data/scheme/lc-mcm-fraction-addition/competency/",
+    "pisa": "https://example.org/data/test/pisa-2003-daks/item/",
 }
 LOCAL_NAME = re.compile(r"^[A-Za-z0-9_](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?$")
 INTEGER = re.compile(r"^-?\d+$")

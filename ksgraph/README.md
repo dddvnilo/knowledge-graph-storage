@@ -108,6 +108,8 @@ writes `DIR/<structure id>.trig` for every run. Before writing, it checks that t
 
 To give a structure from the graph to the platform: `python tools/export.py <structure id> --out relation.json` (add `--store` to read from Virtuoso, `--hash` for the content hash).
 
+`data/chain-sim/` and `data/pisa/` are generated this way from the platform's demo runs in `examples/platform/` ([examples/platform/README.md](../examples/platform/README.md)).
+
 ## Example
 
 ```python
@@ -137,4 +139,4 @@ python -m venv .venv
 .venv/bin/python -m pytest                    # Windows: .venv\Scripts\python
 ```
 
-The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on, the comparison measures are checked against the hand-computed answers of CQ2, the files in `data/` are regenerated from their packages and compared byte for byte, the published expert and GPT-6 Sol Q-matrices give the agreement and the 16 differences recorded when their packages were prepared, and `test_cq_offline.py` runs every CQ query in `queries/` with rdflib and compares it with the expected results that `tools/cq.py` uses on Virtuoso.
+The tests need neither Docker nor Virtuoso. Among them: every rule of `checks.py` is shown to fire on a small valid store changed in one place, four metadata graphs of `examples/model-example.trig` are rebuilt from code and compared with the hand-written ones, TriG output is compared across processes with different hash seeds, hand-written platform runs go through the graph and come back with the hashes the platform recorded, the platform's demo runs regenerate `data/chain-sim/` and `data/pisa/` byte for byte and their structures come back from the graph with the hashes the runs recorded, packages v0.1 become exactly the hand-written Q-matrix graphs and read back unchanged, `test_platform_contract.py` checks the platform code (imported from `platform/core`) for the fields and hashes the conversion relies on, the comparison measures are checked against the hand-computed answers of CQ2, the files in `data/` are regenerated from their packages and compared byte for byte, the published expert and GPT-6 Sol Q-matrices give the agreement and the 16 differences recorded when their packages were prepared, and `test_cq_offline.py` runs every CQ query in `queries/` with rdflib and compares it with the expected results that `tools/cq.py` uses on Virtuoso.

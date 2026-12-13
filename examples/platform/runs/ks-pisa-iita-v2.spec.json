@@ -1,0 +1,11 @@
+{
+  "lang": "en",
+  "structure": {
+    "id": "ks-pisa-iita-v2",
+    "label": "Knowledge space of the corrected IITA relation, PISA 2003 subset"
+  },
+  "test": {
+    "id": "pisa-2003-daks"
+  },
+  "relation": "pr-pisa-iita-v2"
+}

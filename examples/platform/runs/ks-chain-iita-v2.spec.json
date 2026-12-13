@@ -1,0 +1,11 @@
+{
+  "lang": "en",
+  "structure": {
+    "id": "ks-chain-iita-v2",
+    "label": "Knowledge space of the corrected IITA relation, simulated chain"
+  },
+  "test": {
+    "id": "chain-sim"
+  },
+  "relation": "pr-chain-iita-v2"
+}

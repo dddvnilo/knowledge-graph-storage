@@ -2,7 +2,7 @@
  
 A shared knowledge graph for a research group working on Knowledge Space Theory (KST) and Cognitive Diagnostic Models (CDM). It stores knowledge structures (Q-matrices, prerequisite relations, knowledge spaces) from many sources. For each structure it records where the structure came from, so that versions from different sources can be compared and exported for analysis.
  
-> **Status: design phase.** This document describes the project at a high level. The concrete data model, tooling and technical choices have not been decided yet.
+> **Status: data model v0.1 and tooling in place.** The data model, the Virtuoso store, the CQ1–CQ7 queries, ingest of Q-matrix packages and KST platform runs, comparison measures and export are implemented and tested (see *Repository contents* and [docs/decisions.md](docs/decisions.md)). The store holds published expert and LLM Q-matrices, IITA structures derived from response data and a Learning Commons fraction-addition excerpt with proposed competency mappings (T7). End-to-end integration with the platform (T12) and the demonstration (T13) are pending. The write-up (T14) is a draft in [docs/izvestaj.md](docs/izvestaj.md). The section *Implemented* and the folder READMEs describe the current implementation.
  
 ---
  
@@ -230,7 +230,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
  
 ## Out of scope
  
-- Psychometric analyses (fitting CDMs, estimating knowledge spaces, etc.) are not performed by the graph itself. They run in R/Python packages or in the source methods, and only their results enter the graph.
+- Psychometric analyses (fitting CDMs, estimating knowledge spaces, etc.) are not performed by the graph itself. They run in R/Python packages or in the source methods (e.g. the KST platform), and only the structures they produce enter the graph. Fit to response data and assessment of respondents are computed by the platform when needed and are not stored ([docs/decisions.md](docs/decisions.md)). Agreement between structures is computed by queries on the graph.
 - Developing new methods for deriving structures. Existing methods, including kst-transformer, are used only as sources.
 ---
  
@@ -251,12 +251,13 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `infra/` | local Virtuoso in Docker; setup and usage in [infra/README.md](infra/README.md) |
 | `store.toml` | the list of files that make up the store; `python tools/kg.py rebuild --yes` loads them into an empty store |
 | `ontology/` | the ontology [`ks.ttl`](ontology/ks.ttl) and how the data model uses named graphs: [ontology/README.md](ontology/README.md) |
-| `queries/` | a SPARQL query for each question CQ1–CQ7, plus agreement measures for prerequisite relations (`cq3-prerequisite-agreement.rq`), with expected results in `queries/expected/` (on the example, and for CQ1 and CQ2 also on `data/tatsuoka-1992/`); `queries/export/`: export of a structure in the form the KST platform reads |
-| `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data |
-| `data/` | data loaded into the store, as TriG generated from its sources; [`data/tatsuoka-1992/`](data/README.md): a published expert Q-matrix for fraction addition and a GPT-6 Sol Q-matrix for the same items, from the packages in `examples/ingest/qmatrix/tatsuoka-1992/` |
+| `queries/` | a SPARQL query for each question CQ1–CQ7, plus agreement measures for prerequisite relations (`cq3-prerequisite-agreement.rq`), with expected results in `queries/expected/` (on the example and on the data in `data/`); `queries/export/`: export of a structure in the form the KST platform reads |
+| `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data; `ingest/`: Q-matrix sources and packages; [`platform/`](examples/platform/README.md): KST platform runs over simulated and PISA 2003 response data |
+| `data/` | data loaded into the store, as TriG generated from its sources ([data/README.md](data/README.md)): `tatsuoka-1992/`, a published expert Q-matrix for fraction addition and a GPT-6 Sol Q-matrix for the same items; `chain-sim/` and `pisa/`, IITA relations (versions 1–3) and knowledge spaces from KST platform runs over simulated and PISA 2003 response data |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
 | [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
 | `docs/decisions.md` | design decisions and why they were made |
+| `docs/izvestaj.md` | the project report (in Serbian), draft |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |
 | `tools/cq.py` | runs the queries in `queries/` and checks them against the expected results |
 | `tools/check_rdf.py` | checks the files in `store.toml` for the rules the store does not enforce (closures, scopes, metadata, Q-matrix cells, revisions, consistent descriptions; table in [ontology/README.md](ontology/README.md#named-graphs)) |
