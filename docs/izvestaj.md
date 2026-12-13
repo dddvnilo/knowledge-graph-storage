@@ -283,38 +283,49 @@ Pored ručno napisanog primera, graf sadrži:
 
 | Podaci | Strukture |
 |---|---|
-| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992) i Q-matrica modela GPT-6 Sol |
+| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), jedno ranije pokretanje GPT-6 Sol i šest pokretanja u pilot poređenju |
 | sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
 
 ### Ekspert naspram LLM-a
 
-GPT-6 Sol je dobio istih 19 zadataka i iste opise atributa kao u objavljenoj
-ekspertskoj matrici. Ekspertska matrica je referenca:
+U pilot poređenju od 13. decembra 2026. korišćena su po tri pokretanja modela
+GPT-6 Sol i Claude Sonnet 5.5. Za oba modela dogovoren je isti prompt sa
+19 zadataka i opisima devet atributa. Objavljena Tatsuoka matrica služi kao
+referenca. Svih 171 ćelija bilo je poznato u svakom pokretanju. U grafu svaka
+matrica ima sopstveni identifikator, oznaku pokretanja i zapis o poreklu.
+Fajlovi beleže oznaku modela, datum i redni broj pokretanja. Član tima je
+proverio da su Claude fajlovi iz tri zasebna razgovora. Tačno vreme i
+postavke modela nisu zabeleženi. [Ulazi i postupak provere](../examples/ingest/qmatrix/tatsuoka-1992/README.md#pilot-poređenje)
 
-| Mera | Vrednost |
-|---|---:|
-| Tačnost po ćelijama | 0,906 (155 od 171) |
-| Cohenova kapa | 0,805 |
-| Ćelije koje je LLM izostavio | 10 |
-| Ćelije koje je LLM dodao | 6 |
-| Zadaci sa potpuno istim redom | 9 od 19 |
+| Model | Pokretanje | Poklapanja sa ekspertom | Cohenova kapa | Izostavljene jedinice | Dodate jedinice | Potpuno isti redovi |
+|---|---:|---:|---:|---:|---:|---:|
+| GPT-6 Sol | 1 | 149/171 | 0,734 | 11 | 11 | 8/19 |
+| GPT-6 Sol | 2 | 148/171 | 0,722 | 11 | 12 | 8/19 |
+| GPT-6 Sol | 3 | 148/171 | 0,722 | 11 | 12 | 8/19 |
+| Claude Sonnet 5.5 | 1 | 155/171 | 0,805 | 10 | 6 | 9/19 |
+| Claude Sonnet 5.5 | 2 | 157/171 | 0,830 | 8 | 6 | 10/19 |
+| Claude Sonnet 5.5 | 3 | 155/171 | 0,805 | 10 | 6 | 9/19 |
 
-Slaganje po ćelijama je visoko, ali je ceo red tačan za manje od polovine
-zadataka. Razlike nisu raspoređene nasumično, nego su skoncentrisane na dva
-atributa:
+Fleissova kapa meri slaganje između tri pokretanja **istog modela**. Udeo
+poklapanja i Cohenova kapa u tabeli porede svaki izlaz sa ekspertom.
 
-- **A4**, pretvaranje nepravilnog razlomka pre svođenja: LLM ga izostavlja u
-  svih pet zadataka u kojima se razlikuju.
-- **A6**, pojednostavljivanje rezultata: LLM ga dodaje u četiri zadatka, a
-  izostavlja u jednom.
+| Model | Prosečno slaganje sa ekspertom | Prosečna Cohenova kapa | Ista vrednost u sva tri pokretanja | Fleissova kapa |
+|---|---:|---:|---:|---:|
+| GPT-6 Sol | 86,74% | 0,726 | 168/171 | 0,976 |
+| Claude Sonnet 5.5 | 91,03% | 0,813 | 169/171 | 0,984 |
 
-Ovaj obrazac liči na drugačiji postupak rešavanja: prvo se sabira, pa se
-rezultat sređuje na kraju. Prompt je tražio da se konačan rezultat
-pojednostavi kada je potrebno. Pošto graf čuva prompt kao plan, ovo može da
-se proveri, a ne samo da se nagađa. Rezultat važi za jedno pokretanje jednog
-modela na jednom testu.
+Na ovom testu Claude se u proseku bolje slaže sa ekspertom za 4,29
+procentnih poena. Oba modela su kroz tri pokretanja dosledno kodirala skoro
+sve ćelije, iako su svakoj matrici ostale razlike u odnosu na ekspertsku.
+
+Ranije pokretanje GPT-6 Sol (`tatsuoka-1992-q-llm-r1`) sa 155/171 poklapanja
+i Cohenovom kapom 0,805 sačuvano je zasebno i izostavljeno iz proseka pilot
+serije. Ta matrica se u svih 171 ćelija poklapa sa prvim i trećim Claude
+pokretanjem. Rezultati opisuju šest pokretanja nad jednim testom.
+Izračunavanje po pokretanju može se ponoviti pomoću CQ2, a Fleissova kapa
+pomoću `tools/compare.py --fleiss`. [Upit CQ2](../queries/cq2-qmatrix-agreement.rq)
 
 ### Learning Commons za sabiranje razlomaka
 
@@ -361,8 +372,7 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ## 7. Provera ispravnosti
 
-- **Testovi.** Ima ih 193 i ne traže ni Docker ni Virtuoso. Proveravaju
-  sledeće:
+- **Testovi modela i upita** rade bez Dockera i Virtuosa. Proveravaju sledeće:
   - svako pravilo modela se aktivira na namerno pokvarenom primeru;
   - generisani fajlovi se ponovo prave bajt za bajt isti;
   - kružni put kroz graf čuva hash;
@@ -387,8 +397,9 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 - **Mere.** Nedostaju Krippendorffova alfa, konsenzus struktura, intervali
   poverenja i poređenje na različitim nivoima (zadaci naspram standarda). Za
   poređenje na različitim nivoima potrebna su preslikavanja.
-- **Ekspert naspram LLM-a.** Za opštiji zaključak treba više pokretanja i više
-  modela. Graf to već podržava (`ks:runLabel`, Fleissova kapa).
+- **Šira evaluacija LLM-a.** Pilot obuhvata dva modela i jedan test sabiranja
+  razlomaka. Za opštiji zaključak poređenje treba ponoviti na drugim testovima
+  i predmetnim oblastima uz zabeležene postavke pokretanja.
 
 ---
 

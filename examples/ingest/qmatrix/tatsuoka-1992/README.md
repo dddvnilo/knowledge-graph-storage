@@ -53,3 +53,35 @@ foreach ($kind in @('expert', 'llm')) {
 }
 .\.venv\Scripts\python.exe ingest/contracts/qmatrix_v0_1/proveri.py "$outputDir/expert-package.json" "$outputDir/llm-package.json"
 ```
+
+## Pilot poređenje
+
+U seriji od 13. decembra 2026. nalaze se tri pokretanja GPT-6 Sol i tri
+pokretanja Claude Sonnet 5.5. Sačuvani su [izvorni CSV fajlovi](runs/source/)
+sa završnim beleškama o pokretanju. [Pripremljeni CSV fajlovi i metapodaci](runs/)
+sadrže tabelu odvojeno od zapisa o poreklu. JSON zapis čuva putanju i SHA-256
+izvornog fajla, a [paketi v0.1](runs/generated/) čuvaju i SHA-256
+pripremljene tabele. Datum pokretanja potiče iz beleške u izvornom fajlu.
+Vreme pripreme paketa beleži se posebno. Član tima je proverio da su tri
+Claude izlaza iz zasebnih razgovora.
+
+RDF je uključen u zajedničko skladište preko `data/**/*.trig`. Za ponovnu
+konverziju i poređenje iz korena repozitorijuma pokreni sledeće komande.
+
+```powershell
+$pilotDir = 'examples/ingest/qmatrix/tatsuoka-1992/runs'
+$pilotPackages = @(Get-ChildItem "$pilotDir/generated/*-package.json" | ForEach-Object FullName)
+.\.venv\Scripts\python.exe -m ksgraph.qmatrix_package @pilotPackages --out-dir data/tatsuoka-1992 --lang sr
+
+$expert = 'tatsuoka-1992-q-table2-items01-19'
+$gpt = 1..3 | ForEach-Object { 'tatsuoka-1992-q-gpt-6-sol-pilot-r{0:D2}' -f $_ }
+$claude = 1..3 | ForEach-Object { 'tatsuoka-1992-q-claude-sonnet-5-5-pilot-r{0:D2}' -f $_ }
+.\.venv\Scripts\python.exe tools/compare.py $expert @gpt @claude
+.\.venv\Scripts\python.exe tools/compare.py @gpt --fleiss
+.\.venv\Scripts\python.exe tools/compare.py @claude --fleiss
+```
+
+Prvo poređenje meri slaganje sa ekspertom za svako pokretanje. Dve komande
+sa `--fleiss` mere slaganje tri pokretanja unutar svakog modela. Raniji
+GPT-6 Sol izlaz iz `llm.csv` ima zaseban identifikator i izostavljen je iz
+proseka serije. [Rezultati pilot poređenja](../../../../docs/izvestaj.md#ekspert-naspram-llm-a)
