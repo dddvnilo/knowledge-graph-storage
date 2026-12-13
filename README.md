@@ -2,7 +2,7 @@
  
 A shared knowledge graph for a research group working on Knowledge Space Theory (KST) and Cognitive Diagnostic Models (CDM). It stores knowledge structures (Q-matrices, prerequisite relations, knowledge spaces) from many sources. For each structure it records where the structure came from, so that versions from different sources can be compared and exported for analysis.
  
-> **Status: data model v0.1 and tooling in place.** The data model, the Virtuoso store, the CQ1–CQ7 queries, ingest of Q-matrix packages and KST platform runs, comparison measures and export are implemented and tested (see *Repository contents* and [docs/decisions.md](docs/decisions.md)). The store holds the first real data: published expert and LLM Q-matrices, and IITA structures derived from response data. Not done yet: the Learning Commons baseline (T7), end-to-end integration with the platform (T12), the demonstration (T13) and the write-up (T14). The sections below describe the project as planned. What is implemented is described in the section *Implemented* and in the folder READMEs.
+> **Status: data model v0.1 and tooling in place.** The data model, the Virtuoso store, the CQ1–CQ7 queries, ingest of Q-matrix packages and KST platform runs, comparison measures and export are implemented and tested (see *Repository contents* and [docs/decisions.md](docs/decisions.md)). The store holds the first real data: published expert and LLM Q-matrices, and IITA structures derived from response data. Not done yet: the Learning Commons baseline (T7), end-to-end integration with the platform (T12) and the demonstration (T13); the write-up (T14) is a draft in [docs/izvestaj.md](docs/izvestaj.md). The sections below describe the project as planned. What is implemented is described in the section *Implemented* and in the folder READMEs.
  
 ---
  
@@ -256,6 +256,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `data/` | data loaded into the store, as TriG generated from its sources ([data/README.md](data/README.md)): `tatsuoka-1992/`, a published expert Q-matrix for fraction addition and a GPT-6 Sol Q-matrix for the same items; `chain-sim/` and `pisa/`, IITA relations (versions 1–3) and knowledge spaces from KST platform runs over simulated and PISA 2003 response data |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
 | `docs/decisions.md` | design decisions and why they were made |
+| `docs/izvestaj.md` | the project report (in Serbian), draft |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |
 | `tools/cq.py` | runs the queries in `queries/` and checks them against the expected results |
 | `tools/check_rdf.py` | checks the files in `store.toml` for the rules the store does not enforce (closures, scopes, metadata, Q-matrix cells, revisions, consistent descriptions; table in [ontology/README.md](ontology/README.md#named-graphs)) |
