@@ -10,7 +10,7 @@ SELECT ?structure ?procedure ?agent ?plan ?version ?run ?revisionOf ?generatedAt
 WHERE {
   VALUES ?test {
     test:T1                                           # the hand-written example
-    test:tatsuoka-1992-fraction-addition-items01-19   # published expert matrix and GPT-6 Sol (data/)
+    test:tatsuoka-1992-fraction-addition-items01-19   # published expert matrix and LLM runs (data/)
   }
   GRAPH ?meta {
     ?structure a ks:QMatrix ;

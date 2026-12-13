@@ -1,7 +1,7 @@
 """Q-matrix packages v0.1 into the graph (ksgraph/qmatrix_package.py).
 
-On the published fraction addition pair: the packages in examples/ingest/qmatrix/tatsuoka-1992/
-and the TriG files generated from them in data/tatsuoka-1992/, which store.toml loads.
+On the published fraction addition pair and the six pilot runs: the packages in
+examples/ingest/qmatrix/tatsuoka-1992/ and their generated TriG files in data/tatsuoka-1992/.
 """
 
 import csv
@@ -21,6 +21,7 @@ from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
 
 SOURCE = REPO_ROOT / "examples" / "ingest" / "qmatrix" / "tatsuoka-1992"
 PACKAGES = [SOURCE / "generated" / "expert-package.json", SOURCE / "generated" / "llm-package.json"]
+PILOT_PACKAGES = sorted((SOURCE / "runs" / "generated").glob("*-package.json"))
 DATA = REPO_ROOT / "data" / "tatsuoka-1992"
 EXPERT, LLM = "tatsuoka-1992-q-table2-items01-19", "tatsuoka-1992-q-llm-r1"
 TEST, SCHEME = "tatsuoka-1992-fraction-addition-items01-19", "tatsuoka-1992-fraction-addition-table2"
@@ -42,18 +43,20 @@ def select():
 
 
 def test_the_files_in_data_are_regenerated_unchanged(tmp_path):
-    assert main([*map(str, PACKAGES), "--out-dir", str(tmp_path), "--lang", "sr"]) == 0
-    written = sorted(p.name for p in tmp_path.iterdir())
-    assert written == sorted(p.name for p in DATA.glob("*.trig")) == [f"{LLM}.trig", f"{EXPERT}.trig"]
+    package_paths = [*PACKAGES, *PILOT_PACKAGES]
+    assert len(PILOT_PACKAGES) == 6
+    assert main([*map(str, package_paths), "--out-dir", str(tmp_path), "--lang", "sr"]) == 0
+    written = {p.name for p in tmp_path.iterdir()}
+    assert written == {p.name for p in DATA.glob("*.trig")}
     for name in written:
         assert (tmp_path / name).read_bytes() == (DATA / name).read_bytes(), (
-            f"data/tatsuoka-1992/{name} is out of date: python -m ksgraph.qmatrix_package "
-            f"{SOURCE.relative_to(REPO_ROOT).as_posix()}/generated/*-package.json --out-dir data/tatsuoka-1992 --lang sr")
+            f"data/tatsuoka-1992/{name} is out of date; see {SOURCE.relative_to(REPO_ROOT).as_posix()}/README.md")
 
 
 def test_the_store_gives_back_the_packages(select):
-    for n, sid in enumerate((EXPERT, LLM)):
-        assert from_graph(select, sid).same_as(from_package(package(n)))
+    for path in [*PACKAGES, *PILOT_PACKAGES]:
+        matrix = from_package(json.loads(path.read_text(encoding="utf-8")))
+        assert from_graph(select, matrix.structure_id).same_as(matrix)
 
 
 def test_texts_and_labels_reach_the_test_and_the_scheme():

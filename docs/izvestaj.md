@@ -1,7 +1,14 @@
 # Istraživački graf znanja za strukture znanja i kompetencije
 
 Izveštaj, projekat 6 iz predmeta Semantički veb. Radna verzija, stanje
-13. 12. 2026. Delovi koji još nisu urađeni navedeni su u odeljku 8.
+13. 12. 2026.
+
+Graf objedinjuje ekspertsku Q-matricu i Q-matrice jezičkih modela za
+sabiranje razlomaka, odabrane standarde i progresije iz Learning Commons-a
+i strukture izvedene iz odgovora učenika. Poreklo i sadržaj mogu se proveriti
+upitima nad grafom.
+Za završnu demonstraciju još treba uključiti stvarni QUERY primer, potvrditi
+učitavanje izvezenih podataka u odabrane pakete i povezati korake na platformi.
 
 **Sadržaj**
 
@@ -283,38 +290,49 @@ Pored ručno napisanog primera, graf sadrži:
 
 | Podaci | Strukture |
 |---|---|
-| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992) i Q-matrica modela GPT-6 Sol |
+| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), jedno ranije pokretanje GPT-6 Sol i šest pokretanja u pilot poređenju |
 | sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
 
 ### Ekspert naspram LLM-a
 
-GPT-6 Sol je dobio istih 19 zadataka i iste opise atributa kao u objavljenoj
-ekspertskoj matrici. Ekspertska matrica je referenca:
+U pilot poređenju od 13. decembra 2026. korišćena su po tri pokretanja modela
+GPT-6 Sol i Claude Sonnet 5.5. Za oba modela dogovoren je isti prompt sa
+19 zadataka i opisima devet atributa. Objavljena Tatsuoka matrica služi kao
+referenca. Svih 171 ćelija bilo je poznato u svakom pokretanju. U grafu svaka
+matrica ima sopstveni identifikator, oznaku pokretanja i zapis o poreklu.
+Fajlovi beleže oznaku modela, datum i redni broj pokretanja. Član tima je
+proverio da su Claude fajlovi iz tri zasebna razgovora. Tačno vreme i
+postavke modela nisu zabeleženi. [Ulazi i postupak provere](../examples/ingest/qmatrix/tatsuoka-1992/README.md#pilot-poređenje)
 
-| Mera | Vrednost |
-|---|---:|
-| Tačnost po ćelijama | 0,906 (155 od 171) |
-| Cohenova kapa | 0,805 |
-| Ćelije koje je LLM izostavio | 10 |
-| Ćelije koje je LLM dodao | 6 |
-| Zadaci sa potpuno istim redom | 9 od 19 |
+| Model | Pokretanje | Poklapanja sa ekspertom | Cohenova kapa | Izostavljene jedinice | Dodate jedinice | Potpuno isti redovi |
+|---|---:|---:|---:|---:|---:|---:|
+| GPT-6 Sol | 1 | 149/171 | 0,734 | 11 | 11 | 8/19 |
+| GPT-6 Sol | 2 | 148/171 | 0,722 | 11 | 12 | 8/19 |
+| GPT-6 Sol | 3 | 148/171 | 0,722 | 11 | 12 | 8/19 |
+| Claude Sonnet 5.5 | 1 | 155/171 | 0,805 | 10 | 6 | 9/19 |
+| Claude Sonnet 5.5 | 2 | 157/171 | 0,830 | 8 | 6 | 10/19 |
+| Claude Sonnet 5.5 | 3 | 155/171 | 0,805 | 10 | 6 | 9/19 |
 
-Slaganje po ćelijama je visoko, ali je ceo red tačan za manje od polovine
-zadataka. Razlike nisu raspoređene nasumično, nego su skoncentrisane na dva
-atributa:
+Fleissova kapa meri slaganje između tri pokretanja **istog modela**. Udeo
+poklapanja i Cohenova kapa u tabeli porede svaki izlaz sa ekspertom.
 
-- **A4**, pretvaranje nepravilnog razlomka pre svođenja: LLM ga izostavlja u
-  svih pet zadataka u kojima se razlikuju.
-- **A6**, pojednostavljivanje rezultata: LLM ga dodaje u četiri zadatka, a
-  izostavlja u jednom.
+| Model | Prosečno slaganje sa ekspertom | Prosečna Cohenova kapa | Ista vrednost u sva tri pokretanja | Fleissova kapa |
+|---|---:|---:|---:|---:|
+| GPT-6 Sol | 86,74% | 0,726 | 168/171 | 0,976 |
+| Claude Sonnet 5.5 | 91,03% | 0,813 | 169/171 | 0,984 |
 
-Ovaj obrazac liči na drugačiji postupak rešavanja: prvo se sabira, pa se
-rezultat sređuje na kraju. Prompt je tražio da se konačan rezultat
-pojednostavi kada je potrebno. Pošto graf čuva prompt kao plan, ovo može da
-se proveri, a ne samo da se nagađa. Rezultat važi za jedno pokretanje jednog
-modela na jednom testu.
+Na ovom testu Claude se u proseku bolje slaže sa ekspertom za 4,29
+procentnih poena. Oba modela su kroz tri pokretanja dosledno kodirala skoro
+sve ćelije, iako su svakoj matrici ostale razlike u odnosu na ekspertsku.
+
+Ranije pokretanje GPT-6 Sol (`tatsuoka-1992-q-llm-r1`) sa 155/171 poklapanja
+i Cohenovom kapom 0,805 sačuvano je zasebno i izostavljeno iz proseka pilot
+serije. Ta matrica se u svih 171 ćelija poklapa sa prvim i trećim Claude
+pokretanjem. Rezultati opisuju šest pokretanja nad jednim testom.
+Izračunavanje po pokretanju može se ponoviti pomoću CQ2, a Fleissova kapa
+pomoću `tools/compare.py --fleiss`. [Upit CQ2](../queries/cq2-qmatrix-agreement.rq)
 
 ### Learning Commons za sabiranje razlomaka
 
@@ -341,7 +359,7 @@ i šest direktnih progresija u isečku. Među njima je veza od ekvivalentnosti
 razlomaka (`4.NF.A.1`) do računanja sa različitim imeniocima (`5.NF.A.1`),
 pa dalje ka primeni u tekstualnim zadacima (`5.NF.A.2`). [Uvezeni RDF](../data/learning-commons/fraction-addition.trig) · [Upit CQ6](../queries/cq6-learning-commons.rq)
 
-### Dve verzije IITA nad istim podacima
+### Tri verzije IITA nad istim podacima
 
 Na simuliranim podacima sve tri verzije vraćaju lanac iz kog su odgovori
 simulirani (a → b → c, d nezavisan).
@@ -361,8 +379,7 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ## 7. Provera ispravnosti
 
-- **Testovi.** Ima ih 193 i ne traže ni Docker ni Virtuoso. Proveravaju
-  sledeće:
+- **Testovi modela i upita** rade bez Dockera i Virtuosa. Proveravaju sledeće:
   - svako pravilo modela se aktivira na namerno pokvarenom primeru;
   - generisani fajlovi se ponovo prave bajt za bajt isti;
   - kružni put kroz graf čuva hash;
@@ -372,23 +389,33 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
   grešku: stari CQ3 je u grani `UNION`-a koristio promenljivu vezanu van te
   grane. Virtuoso to prihvata, a standardni SPARQL ne, pa bi isti upit na
   drugom skladištu tiho vratio prazan rezultat.
+- **Pilot sa šest AI Q-matrica.** Testovi ponovo generišu RDF i proveravaju
+  da se iz njega vraćaju iste oznake i svih 1.026 vrednosti. Lokalni testovi
+  sa rdflib-om proveravaju da CQ1 vraća poreklo šest pokretanja, a CQ2
+  slaganje sa ekspertom za svako od njih. Provera tih novih redova u Virtuosu
+  ostaje korak za demonstraciju.
 
 ---
 
 ## 8. Šta još nije urađeno
 
-- **QUERY strukture.** Model ih podržava (`ks:QueryProcedure`), ali pravih
-  podataka još nema.
-- **Platforma i demonstracija.** Ugovor između grafa i platforme je definisan
-  i proveren testom, ali sve još ne radi kroz platformu. Demonstracija na
-  jednom mestu još ne postoji.
-- **Izvoz za CDM pakete.** Izvoz postoji, ali učitavanje u konkretan paket
-  nije provereno, jer ciljni paketi još nisu izabrani.
-- **Mere.** Nedostaju Krippendorffova alfa, konsenzus struktura, intervali
-  poverenja i poređenje na različitim nivoima (zadaci naspram standarda). Za
-  poređenje na različitim nivoima potrebna su preslikavanja.
-- **Ekspert naspram LLM-a.** Za opštiji zaključak treba više pokretanja i više
-  modela. Graf to već podržava (`ks:runLabel`, Fleissova kapa).
+| Za završetak projekta | Trenutno stanje | Šta nedostaje |
+|---|---|---|
+| Stvarni QUERY podaci (T8) | Ontologija opisuje QUERY postupak, a CQ3 ga pokriva na ručnom primeru. | Uvesti graf dobijen QUERY postupkom sa poreklom. Za poređenje preko CQ3 potreban je i drugi skup preduslova nad istim zadacima. |
+| Strukture izvedene iz odgovora (T9) | Za svaki skup odgovora imamo tri verzije IITA i prostor znanja iz relacije IITA v2. | Plan predviđa dve metode nad istim odgovorima. Za poređenje dve različite metode izvođenja preduslova treba dodati i rezultat druge metode nad istim odgovorima. |
+| Učitavanje izvoza u R i Python (T11) | Izvoz daje CSV za Q-matrice i JSON koji čita KST platforma. Test potvrđuje da se kontrolni zbir sadržaja relacije zadržava pri prolazu iz platforme u graf i nazad. | Izabrati ciljne pakete i pokazati učitavanje u R-u i Pythonu. Kod Q-matrice proveriti oznake zadataka i atributa i svih 171 vrednosti. |
+| Povezivanje i demonstracija na platformi (T12–T13) | Uvoz, upiti, poređenje i izvoz rade kao zasebni koraci. | Povezati korake na platformi i prikazati ih od uvoza do rezultata i izvoza. |
+
+Za demonstraciju sabiranja razlomaka treba učitati graf u Virtuoso, prikazati
+poreklo i slaganje matrica upitima CQ1 i CQ2 i pokazati gde se lokalni atribut
+`A3` povezuje sa standardom i progresijama u CQ6. Ista ekspertska matrica
+može poslužiti za proveru učitavanja izvoza. PISA podaci daju zaseban primer
+poređenja relacija preduslova izvedenih iz odgovora učenika. [Plan zadataka i kriterijumi završetka](../README.md#definition-of-done)
+
+Šira evaluacija može da obuhvati druge testove i predmetne oblasti uz
+zabeležene postavke modela. Dodatne planirane mere uključuju Krippendorffovu
+alfu, konsenzus struktura, intervale poverenja i poređenja kojima su potrebna
+preslikavanja između različitih nivoa opisa, poput zadataka i standarda.
 
 ---
 
