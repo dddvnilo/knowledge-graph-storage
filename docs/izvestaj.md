@@ -1,7 +1,14 @@
 # Istraživački graf znanja za strukture znanja i kompetencije
 
 Izveštaj, projekat 6 iz predmeta Semantički veb. Radna verzija, stanje
-13. 12. 2026. Delovi koji još nisu urađeni navedeni su u odeljku 8.
+13. 12. 2026.
+
+Graf objedinjuje ekspertsku Q-matricu i Q-matrice jezičkih modela za
+sabiranje razlomaka, odabrane standarde i progresije iz Learning Commons-a
+i strukture izvedene iz odgovora učenika. Poreklo i sadržaj mogu se proveriti
+upitima nad grafom.
+Za završnu demonstraciju još treba uključiti stvarni QUERY primer, potvrditi
+učitavanje izvezenih podataka u odabrane pakete i povezati korake na platformi.
 
 **Sadržaj**
 
@@ -352,7 +359,7 @@ i šest direktnih progresija u isečku. Među njima je veza od ekvivalentnosti
 razlomaka (`4.NF.A.1`) do računanja sa različitim imeniocima (`5.NF.A.1`),
 pa dalje ka primeni u tekstualnim zadacima (`5.NF.A.2`). [Uvezeni RDF](../data/learning-commons/fraction-addition.trig) · [Upit CQ6](../queries/cq6-learning-commons.rq)
 
-### Dve verzije IITA nad istim podacima
+### Tri verzije IITA nad istim podacima
 
 Na simuliranim podacima sve tri verzije vraćaju lanac iz kog su odgovori
 simulirani (a → b → c, d nezavisan).
@@ -382,24 +389,33 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
   grešku: stari CQ3 je u grani `UNION`-a koristio promenljivu vezanu van te
   grane. Virtuoso to prihvata, a standardni SPARQL ne, pa bi isti upit na
   drugom skladištu tiho vratio prazan rezultat.
+- **Pilot sa šest AI Q-matrica.** Testovi ponovo generišu RDF i proveravaju
+  da se iz njega vraćaju iste oznake i svih 1.026 vrednosti. Lokalni testovi
+  sa rdflib-om proveravaju da CQ1 vraća poreklo šest pokretanja, a CQ2
+  slaganje sa ekspertom za svako od njih. Provera tih novih redova u Virtuosu
+  ostaje korak za demonstraciju.
 
 ---
 
 ## 8. Šta još nije urađeno
 
-- **QUERY strukture.** Model ih podržava (`ks:QueryProcedure`), ali pravih
-  podataka još nema.
-- **Platforma i demonstracija.** Ugovor između grafa i platforme je definisan
-  i proveren testom, ali sve još ne radi kroz platformu. Demonstracija na
-  jednom mestu još ne postoji.
-- **Izvoz za CDM pakete.** Izvoz postoji, ali učitavanje u konkretan paket
-  nije provereno, jer ciljni paketi još nisu izabrani.
-- **Mere.** Nedostaju Krippendorffova alfa, konsenzus struktura, intervali
-  poverenja i poređenje na različitim nivoima (zadaci naspram standarda). Za
-  poređenje na različitim nivoima potrebna su preslikavanja.
-- **Šira evaluacija LLM-a.** Pilot obuhvata dva modela i jedan test sabiranja
-  razlomaka. Za opštiji zaključak poređenje treba ponoviti na drugim testovima
-  i predmetnim oblastima uz zabeležene postavke pokretanja.
+| Za završetak projekta | Trenutno stanje | Šta nedostaje |
+|---|---|---|
+| Stvarni QUERY podaci (T8) | Ontologija opisuje QUERY postupak, a CQ3 ga pokriva na ručnom primeru. | Uvesti graf dobijen QUERY postupkom sa poreklom. Za poređenje preko CQ3 potreban je i drugi skup preduslova nad istim zadacima. |
+| Strukture izvedene iz odgovora (T9) | Za svaki skup odgovora imamo tri verzije IITA i prostor znanja iz relacije IITA v2. | Plan predviđa dve metode nad istim odgovorima. Za poređenje dve različite metode izvođenja preduslova treba dodati i rezultat druge metode nad istim odgovorima. |
+| Učitavanje izvoza u R i Python (T11) | Izvoz daje CSV za Q-matrice i JSON koji čita KST platforma. Test potvrđuje da se kontrolni zbir sadržaja relacije zadržava pri prolazu iz platforme u graf i nazad. | Izabrati ciljne pakete i pokazati učitavanje u R-u i Pythonu. Kod Q-matrice proveriti oznake zadataka i atributa i svih 171 vrednosti. |
+| Povezivanje i demonstracija na platformi (T12–T13) | Uvoz, upiti, poređenje i izvoz rade kao zasebni koraci. | Povezati korake na platformi i prikazati ih od uvoza do rezultata i izvoza. |
+
+Za demonstraciju sabiranja razlomaka treba učitati graf u Virtuoso, prikazati
+poreklo i slaganje matrica upitima CQ1 i CQ2 i pokazati gde se lokalni atribut
+`A3` povezuje sa standardom i progresijama u CQ6. Ista ekspertska matrica
+može poslužiti za proveru učitavanja izvoza. PISA podaci daju zaseban primer
+poređenja relacija preduslova izvedenih iz odgovora učenika. [Plan zadataka i kriterijumi završetka](../README.md#definition-of-done)
+
+Šira evaluacija može da obuhvati druge testove i predmetne oblasti uz
+zabeležene postavke modela. Dodatne planirane mere uključuju Krippendorffovu
+alfu, konsenzus struktura, intervale poverenja i poređenja kojima su potrebna
+preslikavanja između različitih nivoa opisa, poput zadataka i standarda.
 
 ---
 
