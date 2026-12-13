@@ -37,6 +37,7 @@ Cilj je jedan zajednički graf u kome:
 |---|---|
 | Q-matrica | tabela zadaci × kompetencije: 1 ako zadatak traži kompetenciju |
 | Relacija preduslova | a → b: ko zna b, zna i a |
+| Progresija učenja | a → b: savladavanje a pomaže savladavanju b |
 | Prostor znanja | skup dozvoljenih stanja znanja |
 | Poreklo | zapis o tome ko je nešto napravio, od čega, kako i kada |
 
@@ -182,6 +183,13 @@ WHERE {
 }
 ```
 
+### Progresije iz Learning Commons
+
+Standardi imaju zasebnu šemu kompetencija i zadržavaju izvorne identifikatore.
+`ks:LearningProgression` čuva direktne veze `ks:buildsTowards` u smeru iz
+izvora. Preslikavanja između Tatsuoka atributa i standarda čuvaju se u
+`ks:CompetencyMapping` uz SKOS tip veze, status i obrazloženje.
+
 ### IRI-ji
 
 IRI-ji su hijerarhijski, npr. `…/test/{test}/item/{zadatak}`. Lokalni
@@ -193,15 +201,17 @@ isti IRI. Osnova `https://example.org/` je privremena.
 ## 4. Ulaz u graf i izlaz iz njega
 
 ```text
- ekspert, LLM ──► paket Q-matrice ───┐
-                                     ├──► provera pravila modela ──► data/*.trig ──► Virtuoso
- KST platforma ──► zapis pokretanja ─┘
+ ekspert, LLM ─────► paket Q-matrice ──┐
+ KST platforma ───► zapis pokretanja ─┼──► provera modela ──► data/*.trig ──► Virtuoso
+ Learning Commons ► CSV i TOML ───────┘
 ```
 
-Za sada podaci stižu na dva načina. Q-matrice eksperata i LLM-ova dolaze kao provereni
-paketi (CSV sa matricom i JSON sa opisom i poreklom). Strukture izvedene iz
-odgovora dolaze kao zapisi pokretanja KST platforme, koja iz Pythona poziva R
-pakete DAKS, kst i pks. Na strani grafa ih čita Python paket `ksgraph`.
+Q-matrice eksperata i LLM-ova dolaze kao provereni paketi (CSV sa matricom i
+JSON sa opisom i poreklom). Strukture izvedene iz odgovora dolaze kao zapisi
+pokretanja KST platforme, koja iz Pythona poziva R pakete DAKS, kst i pks.
+Learning Commons ulaz čine tri CSV tabele sa standardima, vezama i
+mapiranjima i TOML fajl sa podacima o izvoru. Formate čitaju odgovarajući
+adapteri u Python paketu `ksgraph`. [Learning Commons paket](../examples/ingest/learning-commons/fraction-addition/README.md)
 
 Principi:
 
@@ -209,7 +219,8 @@ Principi:
   graf. Graf čita njihove izlaze preko adaptera na svojoj strani. Ako se format
   izlaza promeni, menja se jedan adapter, a testovi pokazuju koja pretpostavka
   više ne važi.
-- **Ništa se ne uzima na veru.** Pre upisa adapter proverava tri stvari:
+- **Ništa se ne uzima na veru.** Za zapise pokretanja KST platforme adapter
+  pre upisa proverava sledeće:
   - fajl sa odgovorima ima SHA-256 zapisan pri pokretanju;
   - ulazna relacija je u grafu, sa hash-om zapisanim pri pokretanju;
   - novi podaci, zajedno sa postojećim, poštuju pravila modela.
@@ -273,6 +284,7 @@ Pored ručno napisanog primera, graf sadrži:
 | Podaci | Strukture |
 |---|---|
 | sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992) i Q-matrica modela GPT-6 Sol |
+| sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
 
@@ -304,6 +316,31 @@ pojednostavi kada je potrebno. Pošto graf čuva prompt kao plan, ovo može da
 se proveri, a ne samo da se nagađa. Rezultat važi za jedno pokretanje jednog
 modela na jednom testu.
 
+### Learning Commons za sabiranje razlomaka
+
+Sadržajna provera zasniva se na poređenju definicija devet atributa iz Tabele 2
+i opisa sedam uvezenih Common Core standarda. Oznaka `broadMatch` označava
+širi ciljni standard, a `relatedMatch` sadržajnu povezanost između atributa i
+standarda. Oznaka `no_match` važi za odabrani isečak. [Tabela 2](https://files.eric.ed.gov/fulltext/ED352386.pdf#page=32) · [Standardi četvrtog razreda](https://www.thecorestandards.org/Math/Content/4/NF/) · [Standard 5.NF.A.1](https://www.thecorestandards.org/Math/Content/5/NF/A/1/)
+
+| Atribut | Predložena veza | Obrazloženje |
+|---|---|---|
+| A1, A2 | `relatedMatch` → `4.NF.B.3.c` | Izdvajanje celog i razlomačkog dela je strategija za računanje sa mešovitim brojevima. Standard obuhvata računanje sa jednakim imeniocima. |
+| A3 | `broadMatch` → `5.NF.A.1` | Svođenje na zajednički imenilac je korak u širem postupku sabiranja i oduzimanja sa različitim imeniocima. |
+| A4 | `relatedMatch` → `4.NF.B.3.b` | Razlaganje razlomka na sabirke istog imenioca povezano je sa izdvajanjem njegovog celog dela. A4 određuje i redosled tog koraka. |
+| A5 | `relatedMatch` → `4.NF.A.1` | Skraćivanje koristi ekvivalentnost razlomaka. A5 vezuje skraćivanje za korak pre svođenja na zajednički imenilac. |
+| A7 | `relatedMatch` → `4.NF.B.3.a` | Sabiranje brojilaca posle izjednačavanja imenilaca predstavlja sabiranje jednakih delova iste celine. |
+| A9 | `relatedMatch` → `5.NF.A.1` | U oba opisa se pojavljuje računanje sa mešovitim brojevima različitih imenilaca. A9 označava kombinaciju uslova u testu. |
+| A6, A8 | `no_match` | Opisi standarda u isečku ne izdvajaju sređivanje konačnog rezultata i prilagođavanje njegovog celog dela. |
+
+Sedam veza ima status `proposed`. Njihova obrazloženja zasnovana su na
+objavljenim opisima. [Tabela mapiranja](../examples/ingest/learning-commons/fraction-addition/mappings.csv)
+
+CQ6 je proveren nad stvarnim podacima u Virtuosu. Za `A3` daje `5.NF.A.1`
+i šest direktnih progresija u isečku. Među njima je veza od ekvivalentnosti
+razlomaka (`4.NF.A.1`) do računanja sa različitim imeniocima (`5.NF.A.1`),
+pa dalje ka primeni u tekstualnim zadacima (`5.NF.A.2`). [Uvezeni RDF](../data/learning-commons/fraction-addition.trig) · [Upit CQ6](../queries/cq6-learning-commons.rq)
+
 ### Dve verzije IITA nad istim podacima
 
 Na simuliranim podacima sve tri verzije vraćaju lanac iz kog su odgovori
@@ -324,7 +361,7 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ## 7. Provera ispravnosti
 
-- **Testovi.** Ima ih 187 i ne traže ni Docker ni Virtuoso. Proveravaju
+- **Testovi.** Ima ih 193 i ne traže ni Docker ni Virtuoso. Proveravaju
   sledeće:
   - svako pravilo modela se aktivira na namerno pokvarenom primeru;
   - generisani fajlovi se ponovo prave bajt za bajt isti;
@@ -340,8 +377,6 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ## 8. Šta još nije urađeno
 
-- **Learning Commons.** Priprema podataka je u toku, a u grafu ih još nema.
-  CQ6 zato radi samo na ručno napisanom primeru.
 - **QUERY strukture.** Model ih podržava (`ks:QueryProcedure`), ali pravih
   podataka još nema.
 - **Platforma i demonstracija.** Ugovor između grafa i platforme je definisan
@@ -373,3 +408,5 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 - W3C (2014). *RDF 1.1 TriG*. <https://www.w3.org/TR/trig/>
 - W3C (2013). *SPARQL 1.1 Query Language*.
   <https://www.w3.org/TR/sparql11-query/>
+- Learning Commons. *Math Coherence Map* (izvoz grafa v1.17.0).
+  <https://docs.learningcommons.org/knowledge-graph/datasets/learning-progressions/math-coherence-map>
