@@ -1,0 +1,10 @@
+competency_id,standard_id,standard_code,match,status,rationale
+A1,a65d0bd0-f7c2-52da-b2db-3a29816bd244,4.NF.B.3.c,relatedMatch,proposed,"Oba opisa obuhvataju postupke sa mešovitim brojevima. Standard opisuje sabiranje i oduzimanje pri jednakim imeniocima, dok A1 označava izdvajanje delova kada bar jedan sabirak ima ceo deo."
+A2,a65d0bd0-f7c2-52da-b2db-3a29816bd244,4.NF.B.3.c,relatedMatch,proposed,"Standard opisuje računanje sa mešovitim brojevima. A2 izdvaja poseban korak kada oba sabirka imaju ceo deo."
+A3,d968d12f-9a8c-5cd8-aee3-f87f496b49cd,5.NF.A.1,broadMatch,proposed,"Svođenje na zajednički imenilac je korak u računanju sa različitim imeniocima koje standard pokriva."
+A4,9ea3d69d-56ed-5685-a4d0-e93262f46423,4.NF.B.3.b,relatedMatch,proposed,"Razlaganje razlomka sa istim imeniocem povezano je sa izdvajanjem celog dela. A4 dodatno određuje kada se to radi u postupku sabiranja."
+A5,6189b37a-9eff-5aed-bad5-9e59619fd396,4.NF.A.1,relatedMatch,proposed,"Skraćivanje koristi ekvivalentnost razlomaka. A5 određuje i mesto skraćivanja u postupku, pre svođenja na zajednički imenilac."
+A6,,,,no_match,"Atribut spaja pretvaranje konačnog rezultata u mešoviti broj i skraćivanje. U isečku nema standarda koji pokriva taj završni korak u celini."
+A7,eb63f464-897f-53b3-8ea5-bd965e4a7da6,4.NF.B.3.a,relatedMatch,proposed,"Sabiranje brojilaca je računski korak koji se nadovezuje na sabiranje delova iste celine opisano standardom."
+A8,,,,no_match,"U isečku nema standarda koji posebno obuhvata prilagođavanje celog dela posle pretvaranja razlomačkog dela rezultata."
+A9,d968d12f-9a8c-5cd8-aee3-f87f496b49cd,5.NF.A.1,relatedMatch,proposed,"Standard eksplicitno uključuje mešovite brojeve sa različitim imeniocima. A9 je kombinovani atribut testa sa sopstvenim uslovima."

@@ -2,7 +2,7 @@
  
 A shared knowledge graph for a research group working on Knowledge Space Theory (KST) and Cognitive Diagnostic Models (CDM). It stores knowledge structures (Q-matrices, prerequisite relations, knowledge spaces) from many sources. For each structure it records where the structure came from, so that versions from different sources can be compared and exported for analysis.
  
-> **Status: data model v0.1 and tooling in place.** The data model, the Virtuoso store, the CQ1–CQ7 queries, ingest of Q-matrix packages and KST platform runs, comparison measures and export are implemented and tested (see *Repository contents* and [docs/decisions.md](docs/decisions.md)). The store holds the first real data: published expert and LLM Q-matrices, and IITA structures derived from response data. Not done yet: the Learning Commons baseline (T7), end-to-end integration with the platform (T12) and the demonstration (T13); the write-up (T14) is a draft in [docs/izvestaj.md](docs/izvestaj.md). The sections below describe the project as planned. What is implemented is described in the section *Implemented* and in the folder READMEs.
+> **Status: data model v0.1 and tooling in place.** The data model, the Virtuoso store, the CQ1–CQ7 queries, ingest of Q-matrix packages and KST platform runs, comparison measures and export are implemented and tested (see *Repository contents* and [docs/decisions.md](docs/decisions.md)). The store holds published expert and LLM Q-matrices, IITA structures derived from response data and a Learning Commons fraction-addition excerpt with proposed competency mappings (T7). End-to-end integration with the platform (T12) and the demonstration (T13) are pending. The write-up (T14) is a draft in [docs/izvestaj.md](docs/izvestaj.md). The section *Implemented* and the folder READMEs describe the current implementation.
  
 ---
  
@@ -141,7 +141,7 @@ This also gives a way to compare sources without ground truth: whichever structu
  
 ### Comparing across levels
  
-The Math Coherence Map links **Common Core standards** (`buildsTowards` = prerequisite → successor), while data-driven methods such as IITA produce links between **items**. To compare them, one side must be translated to the other's level:
+The Math Coherence Map links **Common Core standards** (`buildsTowards` runs from a supporting standard to a later standard), while data-driven methods such as IITA produce links between **items**. A comparison needs a common level and an explicit interpretation of both kinds of relation.
  
 - items → competencies through a Q-matrix, and competencies → standards through mappings;
 - or the other way: an item-level relation derived from a competency-level relation and a Q-matrix (competence-based KST).
@@ -255,6 +255,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data; `ingest/`: Q-matrix sources and packages; [`platform/`](examples/platform/README.md): KST platform runs over simulated and PISA 2003 response data |
 | `data/` | data loaded into the store, as TriG generated from its sources ([data/README.md](data/README.md)): `tatsuoka-1992/`, a published expert Q-matrix for fraction addition and a GPT-6 Sol Q-matrix for the same items; `chain-sim/` and `pisa/`, IITA relations (versions 1–3) and knowledge spaces from KST platform runs over simulated and PISA 2003 response data |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
+| [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
 | `docs/decisions.md` | design decisions and why they were made |
 | `docs/izvestaj.md` | the project report (in Serbian), draft |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |

@@ -5,7 +5,7 @@ A structure is a named graph `{DATA}structure/{id}`; its metadata graph is `{DAT
 
   closure     every closure graph (ks:closureGraph) is exactly the transitive closure,
               without reflexive links, of the prerequisite links in the structure's content graph
-  scope       every ks:requires / ks:prerequisiteOf link and every ks:QEntry in a content graph
+  scope       every requirement, prerequisite, progression link and ks:QEntry in a content graph
               stays inside the scope the structure declares (ks:coversItem, ks:coversCompetency)
   metadata    every structure has its metadata graph, which states exactly one structure type
               and one typed activity (prov:wasGeneratedBy); a prerequisite relation also names its
@@ -32,7 +32,8 @@ from rdflib.namespace import PROV, RDF, RDFS, SKOS
 from . import iris
 from .iris import KS
 
-STRUCTURE_CLASSES = {KS.QMatrix, KS.PrerequisiteRelation, KS.KnowledgeSpace, KS.CompetencyMapping}
+STRUCTURE_CLASSES = {KS.QMatrix, KS.PrerequisiteRelation, KS.KnowledgeSpace,
+                     KS.CompetencyMapping, KS.LearningProgression}
 CELL_VALUES = {KS.Required, KS.NotRequired, KS.Unknown}
 
 # Namespaces whose resources several graphs describe, and the properties that must have
@@ -108,7 +109,11 @@ def _scopes(ds: Dataset, graphs: dict) -> list[str]:
     for structure in structures:
         g = graphs.get(structure, Graph())
         scope = set(g.objects(structure, KS.coversItem)) | set(g.objects(structure, KS.coversCompetency))
-        links = [(s, p, o) for p in (KS.requires, KS.prerequisiteOf) for s, o in g.subject_objects(p)]
+        scoped_links = (KS.requires, KS.prerequisiteOf, KS.buildsTowards)
+        sid = iris.local_id(structure, "structure")
+        if sid and KS.LearningProgression in _types(_meta(graphs, sid), structure):
+            scoped_links += (SKOS.related,)
+        links = [(s, p, o) for p in scoped_links for s, o in g.subject_objects(p)]
         for s, p, o in links:
             outside = [x for x in (s, o) if x not in scope]
             if outside:

@@ -11,6 +11,7 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `content.py` | content graphs: a test with its items (and their texts), a competency scheme (labels, definitions), a Q-matrix (with unknown cells, notes and source labels), a prerequisite relation with its closure graph, a knowledge space with its states |
 | `qmatrix.py` | one shape for Q-matrices, made from a package v0.1 (`from_package`), from the graph (`from_graph`, with the CQ7 query) or from CSV; `to_csv` writes the wide CSV CDM packages read |
 | `qmatrix_package.py` | converts Q-matrix packages v0.1 (from `ingest/`) into TriG: checks each package with its contract's validator and the new graphs together with the store, then writes one file per structure |
+| `learning_commons.py` | converts the [Learning Commons CSV package](../examples/ingest/learning-commons/fraction-addition/README.md) into a checked TriG bundle with a competency scheme, learning progressions and mappings |
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
 | `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
 | `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
