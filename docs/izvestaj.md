@@ -1,0 +1,375 @@
+# Istraživački graf znanja za strukture znanja i kompetencije
+
+Izveštaj, projekat 6 iz predmeta Semantički veb. Radna verzija, stanje
+13. 12. 2026. Delovi koji još nisu urađeni navedeni su u odeljku 8.
+
+**Sadržaj**
+
+1. [Problem i cilj](#1-problem-i-cilj)
+2. [Pitanja na koja graf odgovara](#2-pitanja-na-koja-graf-odgovara)
+3. [Model podataka](#3-model-podataka)
+4. [Ulaz u graf i izlaz iz njega](#4-ulaz-u-graf-i-izlaz-iz-njega)
+5. [Poređenje struktura](#5-poređenje-struktura)
+6. [Prvi rezultati](#6-prvi-rezultati)
+7. [Provera ispravnosti](#7-provera-ispravnosti)
+8. [Šta još nije urađeno](#8-šta-još-nije-urađeno)
+
+---
+
+## 1. Problem i cilj
+
+Istraživačka grupa radi sa teorijom prostora znanja (KST) i kognitivno
+dijagnostičkim modelima (CDM). Iste vrste struktura dobija iz više izvora: od
+eksperata, od velikih jezičkih modela (LLM), iz odgovora učenika i iz otvorenog
+grafa Learning Commons. Te strukture su bile u odvojenim fajlovima, u
+različitim formatima i bez zapisa o tome kako su nastale. Zato ih je bilo
+teško porediti.
+
+Cilj je jedan zajednički graf u kome:
+
+- su sve strukture zapisane po istom modelu, za bilo koju predmetnu oblast;
+- svaka struktura nosi svoje poreklo: ko ili šta ju je napravilo, iz kojih
+  podataka, kojom metodom i kada;
+- više verzija iste strukture postoji jedna pored druge i porede se upitima;
+- se svaka struktura može izvesti za R i Python pakete.
+
+| Pojam | Značenje |
+|---|---|
+| Q-matrica | tabela zadaci × kompetencije: 1 ako zadatak traži kompetenciju |
+| Relacija preduslova | a → b: ko zna b, zna i a |
+| Prostor znanja | skup dozvoljenih stanja znanja |
+| Poreklo | zapis o tome ko je nešto napravio, od čega, kako i kada |
+
+---
+
+## 2. Pitanja na koja graf odgovara
+
+Model je projektovan prema sedam pitanja. Smatra se dovoljnim kada na svako
+od njih odgovara jedan upit.
+
+| | Pitanje |
+|---|---|
+| CQ1 | Koje verzije Q-matrice postoje za test, ko ih je napravio, kada i kako? |
+| CQ2 | Koliko se slažu dve Q-matrice za isti test, npr. ekspertska i LLM? |
+| CQ3 | Koje veze preduslova navodi izvor A, a ne navodi izvor B, i obrnuto? |
+| CQ4 | Iz čega je struktura nastala, direktno i posredno? |
+| CQ5 | Koje strukture su izvedene iz istih odgovora? |
+| CQ6 | Koje kompetencije grupe imaju par u Learning Commons i kako su tamo povezane? |
+| CQ7 | Izvoz strukture za R ili Python paket, zajedno sa poreklom. |
+
+Svako pitanje ima SPARQL upit u `queries/`, uz ručno izračunate očekivane
+rezultate.
+
+---
+
+## 3. Model podataka
+
+### Rečnici
+
+Model koristi standardne rečnike i dodaje samo ono što u njima ne postoji:
+
+- **PROV-O** za poreklo. Struktura je `prov:Entity`, njen nastanak je
+  `prov:Activity`, a ekspert, LLM ili program je `prov:Agent`.
+- **SKOS** za kompetencije i veze između različitih lista kompetencija
+  (`skos:exactMatch`, `skos:closeMatch`).
+- **OWL** samo za deklaracije klasa i svojstava. Zaključivanje se ne koristi.
+  Podaci eksplicitno sadrže sve što upitima treba, pa upiti ne zavise od toga
+  šta skladište ume da zaključi.
+
+Sopstveni rečnik `ks:` dodaje vrste struktura (`ks:QMatrix`,
+`ks:PrerequisiteRelation`, `ks:KnowledgeSpace`), vrste nastanka
+(`ks:ExpertElicitation`, `ks:LLMElicitation`, `ks:DataDrivenDerivation`,
+`ks:Transformation`, `ks:Import`) i nekoliko svojstava.
+
+### Jedna struktura, više imenovanih grafova
+
+Ovo je glavna odluka modela. Svaka struktura S ima svoje imenovane grafove:
+
+| Graf | Sadržaj |
+|---|---|
+| `struct:S` | sama struktura i njen opseg: koje zadatke i kompetencije pokriva |
+| `meta:S` | opis i poreklo |
+| `closure:S` | samo za relacije preduslova: tranzitivno zatvorenje |
+
+Test sa zadacima i lista kompetencija imaju svoje grafove, zajedničke za sve
+strukture nad njima.
+
+Posledice:
+
+- Verzije iste strukture (ekspert v1 i v2, više LLM pokretanja, više verzija
+  IITA) stoje jedna pored druge i ne mešaju se.
+- Sadržaj se poredi i izvozi odvojeno od opisa.
+- Struktura se uklanja brisanjem njenih grafova, bez izmene ičeg drugog.
+
+Primer iz grafa: relacija preduslova koju je IITA (verzija 3) izvela iz
+odgovora na PISA 2003 zadatke, skraćeno:
+
+```trig
+struct:pr-pisa-iita-v3 {                                  # sadržaj
+    struct:pr-pisa-iita-v3 ks:coversItem t:a, t:b, t:c, t:d, t:e .
+    t:a ks:prerequisiteOf t:d, t:e .
+    t:b ks:prerequisiteOf t:d, t:e .
+}
+
+meta:pr-pisa-iita-v3 {                                    # poreklo
+    struct:pr-pisa-iita-v3 a ks:PrerequisiteRelation ;
+        ks:forTest test:pisa-2003-daks ;
+        ks:closureGraph closure:pr-pisa-iita-v3 ;
+        prov:wasGeneratedBy activity:pr-pisa-iita-v3 ;
+        prov:wasAttributedTo agent:r-daks-2.1.3 ;
+        prov:wasDerivedFrom source:responses-pisa-2003-daks ;
+        prov:generatedAtTime "2026-12-06T20:16:33+00:00"^^xsd:dateTime .
+
+    activity:pr-pisa-iita-v3 a ks:DataDrivenDerivation ;
+        prov:qualifiedAssociation [ prov:agent agent:r-daks-2.1.3 ; prov:hadPlan plan:daks.iita ] ;
+        ks:hasParameter [ ks:parameterName "version" ; ks:parameterValue 3 ] .
+
+    source:responses-pisa-2003-daks a ks:ResponseDataset ;
+        ks:location "examples/platform/data/pisa.csv" ;
+        ks:sha256 "7102de99…" ;
+        ks:respondentCount 340 .
+}
+```
+
+Poreklo se za svaki izvor zapisuje na isti način. Razlikuju se samo klasa
+aktivnosti, agent i plan:
+
+- kod LLM-a je agent model sa tačnom verzijom, a plan je ceo tekst prompta;
+- kod eksperta je agent osoba;
+- kod metode nad podacima je agent program sa verzijom, a plan je metoda.
+
+Odgovori učenika se ne čuvaju u grafu, nego samo putanja do fajla i njegov
+SHA-256. Tako se tačno zna iz kojih podataka je struktura izvedena.
+
+### Q-matrica
+
+Ćelija Q-matrice ima tri moguće vrednosti:
+
+- **1** je trojka `zadatak ks:requires kompetencija`;
+- **0** je odsustvo te trojke unutar deklarisanog opsega (`ks:coversItem`,
+  `ks:coversCompetency`);
+- **nepoznato** je poseban čvor (`ks:QEntry` sa vrednošću `ks:Unknown`) i nikad
+  se ne čita kao 0.
+
+Opseg daje smisao nuli. Bez njega se „ne traži“ ne bi razlikovalo od „nije
+razmatrano“, pa se ne bi mogla brojati slaganja na nulama. Ta slaganja su
+potrebna za Cohenovu kapu.
+
+### Relacije preduslova
+
+Izvori istu relaciju zapisuju različito. Neki navode samo direktne veze, a
+neki i veze koje iz njih slede. Da se to ne bi brojalo kao razlika, pri upisu
+se računa tranzitivno zatvorenje i čuva u `closure:S`. Veze onako kako ih je
+izvor naveo ostaju u `struct:S`.
+
+Zatvorenje se čuva, a ne računa u upitu, i zbog skladišta: Virtuoso 7.2.17 ne
+može da uporedi dva tranzitivna zatvorenja u jednom upitu. Sa sačuvanim
+zatvorenjima CQ3 postaje običan `FILTER NOT EXISTS`:
+
+```sparql
+SELECT ?a ?b ?onlyIn ?from ?to
+WHERE {
+  VALUES (?a ?b) { (struct:pr-pisa-iita-v1 struct:pr-pisa-iita-v3) }
+  {
+    GRAPH ?metaA { ?a ks:closureGraph ?closureA }
+    GRAPH ?metaB { ?b ks:closureGraph ?closureB }
+    GRAPH ?closureA { ?from ks:prerequisiteOf ?to }
+    FILTER NOT EXISTS { GRAPH ?closureB { ?from ks:prerequisiteOf ?to } }
+    BIND("A" AS ?onlyIn)
+  }
+  UNION
+  { … isto, sa zamenjenim A i B … }
+}
+```
+
+### IRI-ji
+
+IRI-ji su hijerarhijski, npr. `…/test/{test}/item/{zadatak}`. Lokalni
+identifikatori ne smeju da sadrže `/`, pa dve različite stvari ne mogu dobiti
+isti IRI. Osnova `https://example.org/` je privremena.
+
+---
+
+## 4. Ulaz u graf i izlaz iz njega
+
+```text
+ ekspert, LLM ──► paket Q-matrice ───┐
+                                     ├──► provera pravila modela ──► data/*.trig ──► Virtuoso
+ KST platforma ──► zapis pokretanja ─┘
+```
+
+Za sada podaci stižu na dva načina. Q-matrice eksperata i LLM-ova dolaze kao provereni
+paketi (CSV sa matricom i JSON sa opisom i poreklom). Strukture izvedene iz
+odgovora dolaze kao zapisi pokretanja KST platforme, koja iz Pythona poziva R
+pakete DAKS, kst i pks. Na strani grafa ih čita Python paket `ksgraph`.
+
+Principi:
+
+- **Izvori ostaju nezavisni.** Priprema Q-matrica i platforma ne znaju za
+  graf. Graf čita njihove izlaze preko adaptera na svojoj strani. Ako se format
+  izlaza promeni, menja se jedan adapter, a testovi pokazuju koja pretpostavka
+  više ne važi.
+- **Ništa se ne uzima na veru.** Pre upisa adapter proverava tri stvari:
+  - fajl sa odgovorima ima SHA-256 zapisan pri pokretanju;
+  - ulazna relacija je u grafu, sa hash-om zapisanim pri pokretanju;
+  - novi podaci, zajedno sa postojećim, poštuju pravila modela.
+
+  Ako bilo šta ne prođe, ništa se ne upisuje.
+- **Pravila modela se proveravaju van skladišta.** Virtuoso prihvata bilo koji
+  ispravan RDF. Zato se posebno proverava sedam pravila. Primeri: zatvorenja
+  su tačna, veze ostaju u opsegu, svaka struktura ima poreklo, isti IRI svuda
+  znači isto.
+- **Skladište se pravi iz repozitorijuma.** Fajl `store.toml` navodi sve što
+  čini skladište, a jedna komanda prazni Virtuoso i ponovo ga puni. Isti ulaz
+  uvek daje isti TriG, bajt za bajt. Zato generisani fajlovi stoje u
+  repozitorijumu, a testovi ih ponovo prave i porede.
+
+Izvoz:
+
+| Struktura | Oblik | Za koga |
+|---|---|---|
+| Q-matrica | široki CSV sa 0 i 1, uz poreklo u Turtle fajlu | CDM paketi u R-u i Pythonu |
+| relacija preduslova, prostor znanja | JSON, uz hash sadržaja | KST platforma |
+
+Hash sadržaja proverava kružni put. Relacija izvezena iz grafa ima isti hash
+koji je platforma izračunala kada ju je napravila. To pokazuje da struktura
+prolazi kroz uvoz i izvoz bez promene.
+
+---
+
+## 5. Poređenje struktura
+
+| Pristup | Pitanje | Gde se računa |
+|---|---|---|
+| A. Prema referenci | Koliko je struktura blizu referentne? | u grafu: SPARQL i `ksgraph` |
+| B. Slaganje izvora | Koliko su slične strukture iz različitih izvora? | u grafu: SPARQL i `ksgraph` |
+| C. Slaganje sa odgovorima | Koliko dobro struktura objašnjava odgovore učenika? | na KST platformi |
+
+Mere za pristupe A i B:
+
+- **Relacije preduslova:** preciznost, odziv, F1, Hammingova udaljenost,
+  Jaccard i SHD. Porede se zatvorenja (podrazumevano) ili samo direktne veze.
+  Postoji i blaži način, kao u modelu kst-transformer.
+- **Q-matrice:** tačnost po ćelijama, udeo dodatih i izostavljenih ćelija,
+  udeo zadataka sa potpuno tačnim redom, Cohenova kapa za dva izvora i
+  Fleissova kapa za više izvora.
+- **Prostori znanja:** preciznost i odziv po stanjima i simetrična razlika.
+
+Osnovne mere su i u SPARQL-u (CQ2 i CQ3) i daju iste brojeve kao Python.
+
+Rezultati pristupa C ne čuvaju se u grafu. Da bi se izračunali, potrebni su
+sami odgovori, koje graf ne čuva, i statistički modeli, koji nisu posao
+upita. Platforma ih računa kada su potrebni. Poreklo čuva hash svakog ulaza,
+pa se zna tačno nad čim je rezultat izračunat. Cena ove odluke: pitanje
+„koji izvor najbolje objašnjava odgovore“ traži dva koraka (izvoz iz grafa,
+pa platforma) umesto jednog upita.
+
+---
+
+## 6. Prvi rezultati
+
+Pored ručno napisanog primera, graf sadrži:
+
+| Podaci | Strukture |
+|---|---|
+| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992) i Q-matrica modela GPT-6 Sol |
+| PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
+| simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
+
+### Ekspert naspram LLM-a
+
+GPT-6 Sol je dobio istih 19 zadataka i iste opise atributa kao u objavljenoj
+ekspertskoj matrici. Ekspertska matrica je referenca:
+
+| Mera | Vrednost |
+|---|---:|
+| Tačnost po ćelijama | 0,906 (155 od 171) |
+| Cohenova kapa | 0,805 |
+| Ćelije koje je LLM izostavio | 10 |
+| Ćelije koje je LLM dodao | 6 |
+| Zadaci sa potpuno istim redom | 9 od 19 |
+
+Slaganje po ćelijama je visoko, ali je ceo red tačan za manje od polovine
+zadataka. Razlike nisu raspoređene nasumično, nego su skoncentrisane na dva
+atributa:
+
+- **A4**, pretvaranje nepravilnog razlomka pre svođenja: LLM ga izostavlja u
+  svih pet zadataka u kojima se razlikuju.
+- **A6**, pojednostavljivanje rezultata: LLM ga dodaje u četiri zadatka, a
+  izostavlja u jednom.
+
+Ovaj obrazac liči na drugačiji postupak rešavanja: prvo se sabira, pa se
+rezultat sređuje na kraju. Prompt je tražio da se konačan rezultat
+pojednostavi kada je potrebno. Pošto graf čuva prompt kao plan, ovo može da
+se proveri, a ne samo da se nagađa. Rezultat važi za jedno pokretanje jednog
+modela na jednom testu.
+
+### Dve verzije IITA nad istim podacima
+
+Na simuliranim podacima sve tri verzije vraćaju lanac iz kog su odgovori
+simulirani (a → b → c, d nezavisan).
+
+Na PISA podacima verzije 1 i 2 daju istu relaciju, sa 9 veza u zatvorenju
+(a → b → c, pa c → d i c → e). Verzija 3 zadržava 4 od tih veza i ne dodaje
+nijednu novu. CQ3, sa verzijom 1 kao referencom:
+
+| Preciznost | Odziv | F1 | SHD |
+|---:|---:|---:|---:|
+| 1,0 | 0,444 | 0,615 | 5 |
+
+CQ5 grupiše sve četiri strukture po istim odgovorima. Koja verzija bolje
+objašnjava odgovore pitanje je za pristup C, na platformi.
+
+---
+
+## 7. Provera ispravnosti
+
+- **Testovi.** Ima ih 187 i ne traže ni Docker ni Virtuoso. Proveravaju
+  sledeće:
+  - svako pravilo modela se aktivira na namerno pokvarenom primeru;
+  - generisani fajlovi se ponovo prave bajt za bajt isti;
+  - kružni put kroz graf čuva hash;
+  - mere daju ručno izračunate rezultate.
+- **Dva SPARQL engine-a.** Očekivani rezultati upita proveravaju se na
+  Virtuosu, a u testovima i preko biblioteke rdflib. Drugi engine je pronašao
+  grešku: stari CQ3 je u grani `UNION`-a koristio promenljivu vezanu van te
+  grane. Virtuoso to prihvata, a standardni SPARQL ne, pa bi isti upit na
+  drugom skladištu tiho vratio prazan rezultat.
+
+---
+
+## 8. Šta još nije urađeno
+
+- **Learning Commons.** Priprema podataka je u toku, a u grafu ih još nema.
+  CQ6 zato radi samo na ručno napisanom primeru.
+- **QUERY strukture.** Model ih podržava (`ks:QueryProcedure`), ali pravih
+  podataka još nema.
+- **Platforma i demonstracija.** Ugovor između grafa i platforme je definisan
+  i proveren testom, ali sve još ne radi kroz platformu. Demonstracija na
+  jednom mestu još ne postoji.
+- **Izvoz za CDM pakete.** Izvoz postoji, ali učitavanje u konkretan paket
+  nije provereno, jer ciljni paketi još nisu izabrani.
+- **Mere.** Nedostaju Krippendorffova alfa, konsenzus struktura, intervali
+  poverenja i poređenje na različitim nivoima (zadaci naspram standarda). Za
+  poređenje na različitim nivoima potrebna su preslikavanja.
+- **Ekspert naspram LLM-a.** Za opštiji zaključak treba više pokretanja i više
+  modela. Graf to već podržava (`ks:runLabel`, Fleissova kapa).
+
+---
+
+## Izvori
+
+- Doignon, J.-P., Falmagne, J.-C. (1999). *Knowledge Spaces*. Springer.
+- Tatsuoka, K. K., Tatsuoka, M. M. (1992). *A Psychometrically Sound
+  Cognitive Diagnostic Model: Effect of Remediation as Empirical Validity*
+  (RR-92-38). Educational Testing Service. ERIC ED352386.
+  <https://files.eric.ed.gov/fulltext/ED352386.pdf>
+- Ünlü, A., Sargin, A. (2010). DAKS: An R package for data analysis methods
+  in knowledge space theory. *Journal of Statistical Software*, 37(2), 1–31.
+  <https://doi.org/10.18637/jss.v037.i02>
+- W3C (2013). *PROV-O: The PROV Ontology*. <https://www.w3.org/TR/prov-o/>
+- W3C (2009). *SKOS Simple Knowledge Organization System Reference*.
+  <https://www.w3.org/TR/skos-reference/>
+- W3C (2014). *RDF 1.1 TriG*. <https://www.w3.org/TR/trig/>
+- W3C (2013). *SPARQL 1.1 Query Language*.
+  <https://www.w3.org/TR/sparql11-query/>
