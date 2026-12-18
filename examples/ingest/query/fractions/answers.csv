@@ -1,0 +1,13 @@
+failed,target,answer
+item-02,item-03,no
+item-02,item-08,no
+item-02,item-10,no
+item-03,item-02,yes
+item-03,item-08,no
+item-03,item-10,no
+item-08,item-02,yes
+item-08,item-03,no
+item-08,item-10,no
+item-10,item-02,yes
+item-10,item-03,yes
+item-10,item-08,yes

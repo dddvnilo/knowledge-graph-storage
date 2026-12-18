@@ -19,6 +19,7 @@ WHERE {
     (struct:pr-query-T1 struct:pr-iita-T1)          # expert (QUERY) vs. IITA
     (struct:pr-iita-T1  struct:pr-transformer-T1)   # two methods over the same data
     (struct:pr-pisa-iita-v1 struct:pr-pisa-iita-v3) # two IITA versions over PISA 2003 data (data/pisa/)
+    (struct:query-falmagne-1990-figure-1-relation struct:query-falmagne-1990-relation)
   }
   {
     GRAPH ?metaA { ?a ks:closureGraph ?closureA }
