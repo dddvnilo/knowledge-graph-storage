@@ -4,6 +4,8 @@ examples/ingest/qmatrix/tatsuoka-1992/*.csv text eol=lf
 examples/ingest/qmatrix/tatsuoka-1992/ai-qmatrica-provenijencija.json text eol=lf
 examples/ingest/qmatrix/tatsuoka-1992/runs/*.csv text eol=lf
 examples/ingest/qmatrix/tatsuoka-1992/runs/source/*.csv -text whitespace=cr-at-eol
+examples/ingest/query/**/*.csv text eol=lf
+examples/ingest/query/**/*.json text eol=lf
 
 # Response files whose SHA-256 is recorded in platform runs and checked when they are converted.
 examples/platform/data/*.csv text eol=lf

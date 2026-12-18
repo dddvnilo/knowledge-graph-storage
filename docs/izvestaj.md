@@ -1,14 +1,15 @@
 # Istraživački graf znanja za strukture znanja i kompetencije
 
 Izveštaj, projekat 6 iz predmeta Semantički veb. Radna verzija, stanje
-13. 12. 2026.
+18. 12. 2026.
 
 Graf objedinjuje ekspertsku Q-matricu i Q-matrice jezičkih modela za
 sabiranje razlomaka, odabrane standarde i progresije iz Learning Commons-a
 i strukture izvedene iz odgovora učenika. Poreklo i sadržaj mogu se proveriti
 upitima nad grafom.
-Za završnu demonstraciju još treba uključiti stvarni QUERY primer, potvrditi
-učitavanje izvezenih podataka u odabrane pakete i povezati korake na platformi.
+Za završnu demonstraciju još treba potvrditi učitavanje izvezenih podataka u
+odabrane pakete i povezati korake na platformi. QUERY tok ima reprodukciju
+objavljenog primera i pilot sa odgovorima modela nad zadacima sa razlomcima.
 
 **Sadržaj**
 
@@ -292,6 +293,7 @@ Pored ručno napisanog primera, graf sadrži:
 |---|---|
 | sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), jedno ranije pokretanje GPT-6 Sol i šest pokretanja u pilot poređenju |
 | sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
+| QUERY | relacija i prostor znanja iz objavljenog primera i pilot relacija modela nad četiri Tatsuoka zadatka |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
 
@@ -359,6 +361,22 @@ i šest direktnih progresija u isečku. Među njima je veza od ekvivalentnosti
 razlomaka (`4.NF.A.1`) do računanja sa različitim imeniocima (`5.NF.A.1`),
 pa dalje ka primeni u tekstualnim zadacima (`5.NF.A.2`). [Uvezeni RDF](../data/learning-commons/fraction-addition.trig) · [Upit CQ6](../queries/cq6-learning-commons.rq)
 
+### Formiranje i uvoz QUERY grafova
+
+QUERY ispituje da li neuspeh na jednom zadatku ili skupu zadataka
+podrazumeva neuspeh na drugom zadatku. Alat iz liste odgovora izvodi
+preduslove između pojedinačnih zadataka. U režimu sa pitanjima o skupovima
+izvodi i dozvoljena stanja znanja. Proverava protivrečne i neodlučene
+odgovore pre upisa i čuva ime izvora odgovora, ulazne fajlove i njihove
+kontrolne zbirove. [Uputstvo za QUERY alat](../examples/ingest/query/README.md)
+
+Iz Tabele 3 rada Falmagnea i saradnika ponovili smo postupak na pet zadataka.
+Dobijene su tri veze preduslova ka zadatku 5 i 15 stanja iz jednačine (4).
+CQ3 poredi taj rezultat sa početnom relacijom sa Slike 1 nad istih pet
+zadataka. Tri veze su zajedničke, a tri pripadaju samo početnoj relaciji.
+Pilot nad četiri Tatsuoka zadatka ima pet veza i zapis da je procene dao
+model Codex. [Objavljeni primer](https://www.stat.cmu.edu/~brian/nynke/726-2021/project%20HCI%20Prereqs%20%28Elaine%2C%20Smeet%20%26%20Zhou%29/2021-02-23/Falmagne90.pdf#page=9)
+
 ### Tri verzije IITA nad istim podacima
 
 Na simuliranim podacima sve tri verzije vraćaju lanac iz kog su odgovori
@@ -392,8 +410,11 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 - **Pilot sa šest AI Q-matrica.** Testovi ponovo generišu RDF i proveravaju
   da se iz njega vraćaju iste oznake i svih 1.026 vrednosti. Lokalni testovi
   sa rdflib-om proveravaju da CQ1 vraća poreklo šest pokretanja, a CQ2
-  slaganje sa ekspertom za svako od njih. Provera tih novih redova u Virtuosu
-  ostaje korak za demonstraciju.
+  slaganje sa ekspertom za svako od njih. CQ1 i CQ2 sa tim redovima prošli su
+  i nakon učitavanja podataka u probni Virtuoso.
+- **QUERY.** U probnom Virtuosu oba upita CQ3 daju očekivano poređenje
+  objavljenih struktura. Sve četiri QUERY strukture daju isti izvoz iz
+  Virtuosa i iz projektnih RDF fajlova.
 
 ---
 
@@ -401,7 +422,7 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 | Za završetak projekta | Trenutno stanje | Šta nedostaje |
 |---|---|---|
-| Stvarni QUERY podaci (T8) | Ontologija opisuje QUERY postupak, a CQ3 ga pokriva na ručnom primeru. | Uvesti graf dobijen QUERY postupkom sa poreklom. Za poređenje preko CQ3 potreban je i drugi skup preduslova nad istim zadacima. |
+| QUERY podaci (T8) | Uvezeni su reprodukovan objavljeni primer i pilot modela. Alat podržava unos odgovora eksperta uz poreklo. CQ3 poredi dve relacije nad pet zadataka iz rada Falmagnea i saradnika. | Prikupiti odgovore ljudskog eksperta ako je potrebna i zasebna ljudska procena nad Tatsuoka zadacima. |
 | Strukture izvedene iz odgovora (T9) | Za svaki skup odgovora imamo tri verzije IITA i prostor znanja iz relacije IITA v2. | Plan predviđa dve metode nad istim odgovorima. Za poređenje dve različite metode izvođenja preduslova treba dodati i rezultat druge metode nad istim odgovorima. |
 | Učitavanje izvoza u R i Python (T11) | Izvoz daje CSV za Q-matrice i JSON koji čita KST platforma. Test potvrđuje da se kontrolni zbir sadržaja relacije zadržava pri prolazu iz platforme u graf i nazad. | Izabrati ciljne pakete i pokazati učitavanje u R-u i Pythonu. Kod Q-matrice proveriti oznake zadataka i atributa i svih 171 vrednosti. |
 | Povezivanje i demonstracija na platformi (T12–T13) | Uvoz, upiti, poređenje i izvoz rade kao zasebni koraci. | Povezati korake na platformi i prikazati ih od uvoza do rezultata i izvoza. |

@@ -1,0 +1,18 @@
+{
+  "id": "query-tatsuoka-codex-r1",
+  "test": "tatsuoka-1992-fraction-addition-items01-19",
+  "label": "Codex QUERY pilot, four Tatsuoka items",
+  "items": {
+    "item-02": "2/5 + 12/8 = ?",
+    "item-03": "8/5 + 6/5 = ?",
+    "item-08": "1/3 + 1/2 = ?",
+    "item-10": "3/5 + 1/5 = ?"
+  },
+  "mode": "pairs",
+  "lang": "sr",
+  "agent": {
+    "id": "openai-codex-query-llm",
+    "kind": "software",
+    "name": "OpenAI Codex (LLM)"
+  }
+}
