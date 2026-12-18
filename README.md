@@ -237,7 +237,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
  
 ## Open questions
  
-- Which R and Python packages are the export targets?
+- Which additional R and Python packages are needed beyond the verified Q-matrix export to CDM and flexpydcm?
 - Are separate human QUERY judgements needed for the Tatsuoka items in the final demonstration?
 - Which second method for deriving prerequisite relations should be run over the same response data as IITA?
 - How should the KST platform expose graph ingestion, comparison and export to its users?
@@ -256,6 +256,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
 | [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
 | [`examples/ingest/query/`](examples/ingest/query/README.md) | published QUERY replay, its reference relation, LLM pilot on four Tatsuoka tasks, and commands for forming and importing a session |
+| [`examples/export/qmatrix/`](examples/export/qmatrix/README.md) | reference check for the expert Q-matrix exported from Virtuoso and loaded into R CDM and Python flexpydcm |
 | `docs/decisions.md` | design decisions and why they were made |
 | `docs/izvestaj.md` | the project report (in Serbian), draft |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |

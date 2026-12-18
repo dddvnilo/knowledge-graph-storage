@@ -7,9 +7,10 @@ Graf objedinjuje ekspertsku Q-matricu i Q-matrice jezičkih modela za
 sabiranje razlomaka, odabrane standarde i progresije iz Learning Commons-a
 i strukture izvedene iz odgovora učenika. Poreklo i sadržaj mogu se proveriti
 upitima nad grafom.
-Za završnu demonstraciju još treba potvrditi učitavanje izvezenih podataka u
-odabrane pakete i povezati korake na platformi. QUERY tok ima reprodukciju
-objavljenog primera i pilot sa odgovorima modela nad zadacima sa razlomcima.
+Izvoz ekspertske Q-matrice iz Virtuosa proveren je u paketima CDM i
+flexpydcm. Za završnu demonstraciju još treba povezati korake na platformi.
+QUERY tok ima reprodukciju objavljenog primera i pilot sa odgovorima modela
+nad zadacima sa razlomcima.
 
 **Sadržaj**
 
@@ -420,6 +421,11 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
   svih osam SPARQL upita, uključujući oba CQ3 upita nad objavljenim
   strukturama. Sve četiri QUERY strukture daju isti izvoz iz Virtuosa i iz
   projektnih RDF fajlova.
+- **Izvoz ekspertske Q-matrice (T11).** CSV je izvezen iz probnog Virtuosa
+  7.2.17 i učitan u CDM 8.3-14 u R-u i flexpydcm 0.0.1 u Pythonu.
+  Matrice koje paketi koriste imaju svih 19 oznaka zadataka, 9 oznaka
+  atributa i 171 vrednost u istom redosledu kao izvorna ekspertska matrica
+  sa primenjenim mapiranjem oznaka iz metapodataka. [Postupak i rezultati](../examples/export/qmatrix/README.md)
 
 ---
 
@@ -429,13 +435,12 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 |---|---|---|
 | QUERY podaci (T8) | Uvezeni su reprodukovan objavljeni primer i pilot modela. Alat podržava unos odgovora eksperta uz poreklo. CQ3 poredi dve relacije nad pet zadataka iz rada Falmagnea i saradnika. | Prikupiti odgovore ljudskog eksperta ako je potrebna i zasebna ljudska procena nad Tatsuoka zadacima. |
 | Strukture izvedene iz odgovora (T9) | Za svaki skup odgovora imamo tri verzije IITA i prostor znanja iz relacije IITA v2. | Plan predviđa dve metode nad istim odgovorima. Za poređenje dve različite metode izvođenja preduslova treba dodati i rezultat druge metode nad istim odgovorima. |
-| Učitavanje izvoza u R i Python (T11) | Izvoz daje CSV za Q-matrice i JSON koji čita KST platforma. Test potvrđuje da se kontrolni zbir sadržaja relacije zadržava pri prolazu iz platforme u graf i nazad. | Izabrati ciljne pakete i pokazati učitavanje u R-u i Pythonu. Kod Q-matrice proveriti oznake zadataka i atributa i svih 171 vrednosti. |
 | Povezivanje i demonstracija na platformi (T12–T13) | Uvoz, upiti, poređenje i izvoz rade kao zasebni koraci. | Povezati korake na platformi i prikazati ih od uvoza do rezultata i izvoza. |
 
 Za demonstraciju sabiranja razlomaka treba učitati graf u Virtuoso, prikazati
 poreklo i slaganje matrica upitima CQ1 i CQ2 i pokazati gde se lokalni atribut
-`A3` povezuje sa standardom i progresijama u CQ6. Ista ekspertska matrica
-može poslužiti za proveru učitavanja izvoza. Za QUERY demonstraciju možete
+`A3` povezuje sa standardom i progresijama u CQ6. Na istoj matrici može se
+ponoviti provera izvoza u CDM i flexpydcm. Za QUERY demonstraciju možete
 ponoviti formiranje grafa iz objavljenih odgovora, prikazati razlike koje
 vraća CQ3 i izvesti sačuvani prostor znanja. PISA podaci daju zaseban primer
 poređenja relacija preduslova izvedenih iz odgovora učenika. [Plan zadataka i kriterijumi završetka](../README.md#definition-of-done)
