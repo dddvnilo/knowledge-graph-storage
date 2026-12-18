@@ -210,8 +210,9 @@ isti IRI. Osnova `https://example.org/` je privremena.
 
 ```text
  ekspert, LLM ─────► paket Q-matrice ──┐
- KST platforma ───► zapis pokretanja ─┼──► provera modela ──► data/*.trig ──► Virtuoso
- Learning Commons ► CSV i TOML ───────┘
+ KST platforma ───► zapis pokretanja ─┤
+ Learning Commons ► CSV i TOML ───────┼──► provera modela ──► data/*.trig ──► Virtuoso
+ QUERY ───────────► opis i odgovori ──┘
 ```
 
 Q-matrice eksperata i LLM-ova dolaze kao provereni paketi (CSV sa matricom i
@@ -219,7 +220,10 @@ JSON sa opisom i poreklom). Strukture izvedene iz odgovora dolaze kao zapisi
 pokretanja KST platforme, koja iz Pythona poziva R pakete DAKS, kst i pks.
 Learning Commons ulaz čine tri CSV tabele sa standardima, vezama i
 mapiranjima i TOML fajl sa podacima o izvoru. Formate čitaju odgovarajući
-adapteri u Python paketu `ksgraph`. [Learning Commons paket](../examples/ingest/learning-commons/fraction-addition/README.md)
+adapteri u Python paketu `ksgraph`. QUERY alat prima JSON sa opisom zadataka
+i poreklom procene, a iz CSV odgovora izvodi relaciju i, u režimu sa pitanjima
+o skupovima, prostor znanja. Formirane strukture prolaze istu proveru modela
+pre učitavanja u Virtuoso. [Learning Commons paket](../examples/ingest/learning-commons/fraction-addition/README.md) · [QUERY ulazi i komande](../examples/ingest/query/README.md)
 
 Principi:
 
@@ -293,7 +297,7 @@ Pored ručno napisanog primera, graf sadrži:
 |---|---|
 | sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), jedno ranije pokretanje GPT-6 Sol i šest pokretanja u pilot poređenju |
 | sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
-| QUERY | relacija i prostor znanja iz objavljenog primera i pilot relacija modela nad četiri Tatsuoka zadatka |
+| QUERY | dve relacije nad pet zadataka iz objavljenog rada, prostor od 15 stanja iz ponovljenog postupka i pilot relacija modela nad četiri Tatsuoka zadatka |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
 
@@ -412,9 +416,10 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
   sa rdflib-om proveravaju da CQ1 vraća poreklo šest pokretanja, a CQ2
   slaganje sa ekspertom za svako od njih. CQ1 i CQ2 sa tim redovima prošli su
   i nakon učitavanja podataka u probni Virtuoso.
-- **QUERY.** U probnom Virtuosu oba upita CQ3 daju očekivano poređenje
-  objavljenih struktura. Sve četiri QUERY strukture daju isti izvoz iz
-  Virtuosa i iz projektnih RDF fajlova.
+- **QUERY.** Prošao je 181 automatizovani test. U probnom Virtuosu prošlo je
+  svih osam SPARQL upita, uključujući oba CQ3 upita nad objavljenim
+  strukturama. Sve četiri QUERY strukture daju isti izvoz iz Virtuosa i iz
+  projektnih RDF fajlova.
 
 ---
 
@@ -430,7 +435,9 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 Za demonstraciju sabiranja razlomaka treba učitati graf u Virtuoso, prikazati
 poreklo i slaganje matrica upitima CQ1 i CQ2 i pokazati gde se lokalni atribut
 `A3` povezuje sa standardom i progresijama u CQ6. Ista ekspertska matrica
-može poslužiti za proveru učitavanja izvoza. PISA podaci daju zaseban primer
+može poslužiti za proveru učitavanja izvoza. Za QUERY demonstraciju možete
+ponoviti formiranje grafa iz objavljenih odgovora, prikazati razlike koje
+vraća CQ3 i izvesti sačuvani prostor znanja. PISA podaci daju zaseban primer
 poređenja relacija preduslova izvedenih iz odgovora učenika. [Plan zadataka i kriterijumi završetka](../README.md#definition-of-done)
 
 Šira evaluacija može da obuhvati druge testove i predmetne oblasti uz

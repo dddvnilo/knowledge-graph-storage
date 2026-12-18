@@ -2,17 +2,17 @@
  
 A shared knowledge graph for a research group working on Knowledge Space Theory (KST) and Cognitive Diagnostic Models (CDM). It stores knowledge structures (Q-matrices, prerequisite relations, knowledge spaces) from many sources. For each structure it records where the structure came from, so that versions from different sources can be compared and exported for analysis.
  
-> **Status: data model v0.1 and tooling in place.** The data model, the Virtuoso store, the CQ1–CQ7 queries, ingest of Q-matrix packages and KST platform runs, comparison measures and export are implemented and tested (see *Repository contents* and [docs/decisions.md](docs/decisions.md)). The store holds published expert and LLM Q-matrices, IITA structures derived from response data and a Learning Commons fraction-addition excerpt with proposed competency mappings (T7). End-to-end integration with the platform (T12) and the demonstration (T13) are pending. The write-up (T14) is a draft in [docs/izvestaj.md](docs/izvestaj.md). The section *Implemented* and the folder READMEs describe the current implementation.
+> **Status: version 0.1 of the graph and its command-line tools.** The store includes the expert Q-matrix and seven LLM runs for fraction addition, mapped Learning Commons progressions, IITA structures from PISA and simulated responses, and QUERY structures from a published replay and a four-item LLM pilot. The CQ1–CQ7 queries and QUERY import and export were verified on Virtuoso. Platform integration and the end-to-end demonstration (T12–T13) are pending. [Project report](docs/izvestaj.md)
  
 ---
  
 ## Quick orientation
  
-- **What this is:** a shared data foundation for the group: a data model and the tooling to ingest, store, compare and export knowledge structures, integrated into a working platform.
+- The shared data model and tools ingest, store, compare and export knowledge structures. The KST platform runs analyses, and integration with the graph is planned.
 - **What it stores:** items, competencies, Q-matrices, prerequisite relations and knowledge spaces. They come from experts, LLMs, data-driven methods (e.g. IITA), the QUERY procedure, and the open Learning Commons knowledge graph.
 - **Key property:** provenance for every structure: who or what produced it, from which data, by which method, and when. Several versions of the "same" structure coexist and can be compared directly.
 - **Not domain-specific:** the model must work for any subject domain. Concrete domains are only used to populate and demonstrate it.
-- **Technologies named by the task:** OWL, SKOS, PROV-O, named graphs, Virtuoso, SPARQL. How exactly they are used is still open.
+- The ontology uses OWL, SKOS and PROV-O. Virtuoso stores the named graphs and answers SPARQL queries. [Data model](ontology/README.md)
 ---
  
 ## Original task description
@@ -74,17 +74,17 @@ These questions drive the design. The model is adequate when every one of them c
  
 ## Evaluating and comparing structures
  
-> **Working assumption (not confirmed):** a Learning Commons graph, e.g. the [Math Coherence Map](https://docs.learningcommons.org/knowledge-graph/datasets/math-coherence-map.md), serves as the **baseline** and is treated as **ground truth**. All other structures are evaluated against it. This may change, so the approaches below also cover the case with no ground truth.
+The fraction-addition pilot uses the published Tatsuoka Q-matrix as the reference for LLM agreement. The Learning Commons excerpt uses the Math Coherence Map to connect the test's competencies to external standards and learning progressions. The QUERY replay compares two published relations over the same five tasks. [Project results](docs/izvestaj.md#6-prvi-rezultati)
  
 Structures can be evaluated in three ways. They answer different questions and complement each other.
  
 | Approach | Question it answers | Needs |
 |---|---|---|
-| **A. Against a reference** | How close is a structure to the baseline (ground truth)? | a reference structure |
+| **A. Against a reference** | How close is a structure to the chosen reference? | a reference structure |
 | **B. Agreement between sources** | How similar are structures from different sources (expert, LLM, data-driven methods) to each other? | nothing beyond the structures |
 | **C. Fit to response data** | How well does a structure explain how students actually responded? | response data for the test |
  
-### A. Against a reference (baseline as ground truth)
+### A. Against a reference
  
 Each structure is treated as a set of decisions (links or cells) and compared with the reference. This works like evaluating a binary classifier.
  
@@ -161,9 +161,10 @@ Approaches A and B are implemented for structures over the same items or compete
 - [`ksgraph/compare.py`](ksgraph/compare.py) computes every measure in the tables above for prerequisite relations (closure, Hasse and lenient modes, plus SHD), Q-matrices (with Cohen's kappa) and knowledge spaces. It also computes Fleiss' kappa for several Q-matrices and a source × source matrix of any measure.
 - [`tools/compare.py`](tools/compare.py) runs them from the command line, on the files or on Virtuoso.
 - In SPARQL, CQ2 computes Q-matrix agreement with Cohen's kappa, and [`cq3-prerequisite-agreement.rq`](queries/cq3-prerequisite-agreement.rq) computes the closure-mode counts and rates for prerequisite relations. Both give the same numbers as `ksgraph/compare.py`.
-- The first comparison on real data is a published expert Q-matrix for fraction addition against GPT-6 Sol: Cohen's kappa 0.805, and 9 of 19 items with the whole row equal ([data/README.md](data/README.md)).
+- The fraction-addition comparison includes one historical GPT-6 Sol run and a later series of three GPT-6 Sol runs and three Claude Sonnet 5.5 runs. CQ2 compares each matrix with the published expert Q-matrix. The report also gives Fleiss' kappa for repeated runs of each model. [Q-matrix data and commands](examples/ingest/qmatrix/tatsuoka-1992/README.md)
+- CQ3 compares the QUERY replay against the initial relation in Falmagne et al. (1990). Three links agree and three appear only in the initial relation. [QUERY workflow](examples/ingest/query/README.md)
 
-Not implemented yet: Krippendorff's alpha, consensus structures, confidence intervals, comparison across levels (it needs mappings), and fit to response data (approach C), which the KST platform computes (`kst.validate`, `pks.blim`).
+The KST platform computes fit to response data using `kst.validate` and `pks.blim`. Further work on comparisons includes Krippendorff's alpha, consensus structures, confidence intervals and cross-level comparisons.
 ---
  
 ## Architecture
@@ -172,7 +173,7 @@ Not implemented yet: Krippendorff's alpha, consensus structures, confidence inte
  SOURCES                        INGEST                   STORAGE                USE
  expert Q-matrices ─────┐
  LLM Q-matrices ────────┤
- QUERY structures ──────┤                                                   ┌─► comparison queries
+ QUERY answers/records ─┤                                                   ┌─► comparison queries
  data-driven methods ───┼─► packages ─► validation ─► shared graph  ────────┤
  (IITA, ML models, …)   │   (+ provenance)            (one place,           └─► export for R / Python
  Learning Commons ──────┘                              common model)            KST and CDM packages
@@ -236,12 +237,10 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
  
 ## Open questions
  
-- Which domain(s) does the group have data for?
 - Which R and Python packages are the export targets?
-- Are LLM Q-matrices produced over a given starting list of competencies, or does the LLM come up with the competencies itself?
-- Which Learning Commons graph (e.g. the Math Coherence Map) serves as the baseline that other structures are compared against, and can it be treated as ground truth?
-- Which of the evaluation approaches and measures (see *Evaluating and comparing structures*) are adopted?
-- Which platform is the graph integrated into, and through what interface?
+- Are separate human QUERY judgements needed for the Tatsuoka items in the final demonstration?
+- Which second method for deriving prerequisite relations should be run over the same response data as IITA?
+- How should the KST platform expose graph ingestion, comparison and export to its users?
 ---
  
 ## Repository contents
@@ -253,9 +252,10 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `ontology/` | the ontology [`ks.ttl`](ontology/ks.ttl) and how the data model uses named graphs: [ontology/README.md](ontology/README.md) |
 | `queries/` | a SPARQL query for each question CQ1–CQ7, plus agreement measures for prerequisite relations (`cq3-prerequisite-agreement.rq`), with expected results in `queries/expected/` (on the example and on the data in `data/`); `queries/export/`: export of a structure in the form the KST platform reads |
 | `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data; `ingest/`: Q-matrix sources and packages; [`platform/`](examples/platform/README.md): KST platform runs over simulated and PISA 2003 response data |
-| `data/` | data loaded into the store, as TriG generated from its sources ([data/README.md](data/README.md)): `tatsuoka-1992/`, a published expert Q-matrix for fraction addition and a GPT-6 Sol Q-matrix for the same items; `chain-sim/` and `pisa/`, IITA relations (versions 1–3) and knowledge spaces from KST platform runs over simulated and PISA 2003 response data |
+| `data/` | generated TriG for the Tatsuoka Q-matrices, Learning Commons progressions and mappings, QUERY sessions, and IITA relations and knowledge spaces over simulated and PISA 2003 responses |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
 | [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
+| [`examples/ingest/query/`](examples/ingest/query/README.md) | published QUERY replay, its reference relation, LLM pilot on four Tatsuoka tasks, and commands for forming and importing a session |
 | `docs/decisions.md` | design decisions and why they were made |
 | `docs/izvestaj.md` | the project report (in Serbian), draft |
 | `tools/kg.py` | command-line tool: load RDF, list graphs, run queries, rebuild and self-test the store |
@@ -265,7 +265,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `tools/compare.py` | compares structures of one kind from the files or from Virtuoso: each candidate against a reference, a source × source matrix of one measure (`--pairwise`), or Fleiss' kappa of several Q-matrices (`--fleiss`) |
 | `tools/platform_run.py` | runs one KST platform analysis in the platform's Docker image and saves the run as JSON, the input of `python -m ksgraph.platform_run` |
 | `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs and Q-matrix packages v0.1 into structures, holds Q-matrices in one shape whatever their source, exports structures and compares them; tests run with `pytest`, and also check every CQ query with rdflib, without Docker ([ksgraph/README.md](ksgraph/README.md)) |
-| `platform/` | a separate KST analysis platform (R packages called from Python); its role in this project is not settled |
+| `platform/` | KST analysis platform that calls R packages from Python, with graph integration planned |
 
 ---
 
