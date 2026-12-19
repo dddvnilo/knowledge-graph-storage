@@ -15,6 +15,8 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
 | `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
 | `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
+| `reader.py` | reads the graph from the files or from Virtuoso behind one interface: rows of a query, or one named graph |
+| `catalog.py` | what is in the graph as plain dicts: structures with provenance, their content, lineage, comparison and counterparts in other schemes; the [HTTP API](../api/README.md) adds URLs to it |
 | `compare.py` | measures for comparing two structures of one kind (prerequisite relations in closure, Hasse or lenient mode; Q-matrices; knowledge spaces), Fleiss' kappa, and a source × source matrix of any measure; definitions in the module docstring |
 
 Errors in the manifest or in an RDF file raise `StoreFileError`, whose message names the file. The tools print that message and exit with code 1. Incomplete or ambiguous provenance raises `ProvenanceError`, a structure its type does not allow `ContentError`, a run that cannot be converted `RunError`, a Q-matrix package that is not valid or cannot be written `PackageError`, a structure that cannot be exported `ExportError`, a matrix that is not a Q-matrix `QMatrixError`, two structures that cannot be compared as they are `CompareError`, and an id that cannot be part of an IRI `IdError`.

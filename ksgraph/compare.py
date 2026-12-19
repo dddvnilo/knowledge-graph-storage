@@ -46,7 +46,9 @@ from typing import TypeVar
 
 from . import iris
 from .checks import closure
+from .export import space_payload
 from .iris import KS
+from .qmatrix import QMatrixError, from_graph
 
 MODES = ("closure", "hasse", "lenient")
 Link = tuple[str, str]
@@ -145,6 +147,19 @@ def compare_relations(reference: Iterable[Link], candidate: Iterable[Link], node
         precision=_ratio(tp, tp + fp), recall=_ratio(tp, tp + fn),
         f1=1.0 if 2 * tp + fp + fn == 0 else 2 * tp / (2 * tp + fp + fn),
         hamming=fp + fn, hamming_normalised=hamming_normalised, jaccard=jaccard, shd=shd)
+
+
+def relation_differences(reference: Iterable[Link], candidate: Iterable[Link],
+                         mode: str = "closure") -> tuple[set[Link], set[Link]]:
+    """(links only in the reference, links only in the candidate): the fn and fp of `compare_relations`."""
+    if mode not in MODES:
+        raise CompareError(f"unknown mode {mode!r} (known: {', '.join(MODES)})")
+    reference, candidate = set(map(tuple, reference)), set(map(tuple, candidate))
+    if mode == "closure":
+        candidate = closure(candidate)
+    wanted = closure(reference) if mode == "closure" else hasse(reference)
+    allowed = wanted if mode == "hasse" else closure(reference)
+    return wanted - candidate, candidate - allowed
 
 
 # --------------------------------------------------------------------------- Q-matrices
@@ -285,6 +300,36 @@ def short(iri: str) -> str:
     """An item or competency IRI as its local id, other IRIs unchanged."""
     parsed = iris.parse_item(iri) or iris.parse_competency(iri)
     return parsed[1] if parsed else iri
+
+
+COMPARABLE = ("q_matrix", "prerequisite_relation", "knowledge_space")
+
+
+def load_comparable(select, structure_id: str, what: str):
+    """A structure of kind `what` (one of COMPARABLE) in the form `compare_loaded` takes."""
+    if what == "prerequisite_relation":
+        return relation_from_graph(select, structure_id)
+    if what == "knowledge_space":
+        payload = space_payload(select, structure_id)
+        return payload["items"], [{i for i, v in zip(payload["items"], row) if v} for row in payload["states"]]
+    try:
+        return cells_of(from_graph(select, structure_id))
+    except QMatrixError as e:
+        raise CompareError(str(e)) from e
+
+
+def compare_loaded(what: str, reference, candidate, mode: str = "closure"):
+    """Compare two structures of kind `what`, both from `load_comparable`."""
+    if what == "q_matrix":
+        return compare_qmatrices(reference, candidate)
+    if what == "knowledge_space":
+        if reference[0] != candidate[0]:
+            raise CompareError("the knowledge spaces cover different items; map them first")
+        return compare_spaces(reference[1], candidate[1])
+    (ref_nodes, ref_links), (cand_nodes, cand_links) = reference, candidate
+    if ref_nodes != cand_nodes:
+        raise CompareError("the relations cover different items or competencies; map them first")
+    return compare_relations(ref_links, cand_links, ref_nodes, mode)
 
 
 # --------------------------------------------------------------------------- several sources

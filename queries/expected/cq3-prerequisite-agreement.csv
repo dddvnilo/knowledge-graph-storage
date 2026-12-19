@@ -3,4 +3,5 @@ struct:pr-iita-T1,struct:pr-transformer-T1,4,4,6,4,0.6667,1.0000,0.8000,0.6667,2
 struct:pr-query-T1,struct:pr-derived-T1,4,5,5,5,1.0000,1.0000,1.0000,1.0000,0,0.0000
 struct:pr-query-T1,struct:pr-iita-T1,4,5,4,4,1.0000,0.8000,0.8889,0.8000,1,0.0833
 struct:pr-pisa-iita-v1,struct:pr-pisa-iita-v3,5,9,4,4,1.0000,0.4444,0.6154,0.4444,5,0.2500
+struct:pr-pisa-iita-v2,struct:pr-pisa-ita,5,9,5,5,1.0000,0.5556,0.7143,0.5556,4,0.2000
 struct:query-falmagne-1990-figure-1-relation,struct:query-falmagne-1990-relation,5,6,3,3,1.0000,0.5000,0.6667,0.5000,3,0.1500

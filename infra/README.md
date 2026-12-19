@@ -110,6 +110,8 @@ Two closures in one query (closure of A `MINUS` closure of B) fail in every form
 
 **A `UNION` branch sees variables bound outside it.** In standard SPARQL each branch is evaluated on its own, so `FILTER NOT EXISTS { GRAPH ?g { … } }` inside a branch, with `?g` bound outside the `UNION`, looks in every graph. Virtuoso uses the outer binding instead. A query written that way gives different answers on Virtuoso and on other engines. Bind such variables inside each branch, as CQ3 does. `ksgraph/tests/test_cq_offline.py` runs all CQ queries with rdflib, so a query that depends on this shows up there.
 
+**Turtle output loses the type of whole decimals.** `0.0` (`xsd:decimal`) comes back from a `CONSTRUCT` as `0`, which is an `xsd:integer`; the JSON results of a `SELECT` keep the type. The value is the same, but the RDF terms differ.
+
 **`EXISTS` used as a value gives `1` / `0`**, not `true` / `false`. Wrap it in `IF(EXISTS {…}, "…", "…")` for readable output.
 
 **Queries without `GRAPH` see every graph.** A query with no `FROM` or `GRAPH` clause runs over the union of all graphs, including Virtuoso's own system graphs. Comparison queries should always name their graphs.

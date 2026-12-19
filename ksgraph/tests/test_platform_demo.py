@@ -1,10 +1,11 @@
 """The demo runs of the KST platform (examples/platform/) and the graphs made from them (data/).
 
-The runs were made with the platform's Docker image (tools/platform_run.py): IITA v1, v2, v3
-and the knowledge space of v2, over two response files. These tests need neither Docker nor R:
+The runs were made with the platform's Docker image (tools/platform_run.py): IITA v1, v2, v3,
+the knowledge space of v2, and ITA, over two response files. These tests need neither Docker nor R:
 they regenerate the TriG files from the saved runs and check what the graph gives back.
 """
 
+import csv
 import json
 
 import pytest
@@ -30,7 +31,7 @@ def select():
 @pytest.mark.parametrize("folder, name", DATASETS.items())
 def test_the_files_in_data_are_regenerated_unchanged(tmp_path, folder, name):
     runs = sorted(RUNS.glob(f"*-{name}-*.run.json"))
-    assert len(runs) == 4
+    assert len(runs) == 5
     assert main([*map(str, runs), "--out-dir", str(tmp_path)]) == 0
     data = REPO_ROOT / "data" / folder
     written = sorted(p.name for p in tmp_path.iterdir())
@@ -48,9 +49,9 @@ def test_the_graph_gives_back_what_the_platform_computed(select, name):
     # The relation the platform built the space from, recorded by its hash in the space run.
     assert relation_hash(export(select, f"pr-{name}-iita-v2")) == space["input_hashes"]["relation"]
     assert structure_hash(export(select, f"ks-{name}-iita-v2")) == structure_hash(space["result"])
-    for version in (1, 2, 3):
-        result = run(f"pr-{name}-iita-v{version}")["result"]
-        assert relation_hash(export(select, f"pr-{name}-iita-v{version}")) == relation_hash(result)
+    for relation in ("iita-v1", "iita-v2", "iita-v3", "ita"):
+        result = run(f"pr-{name}-{relation}")["result"]
+        assert relation_hash(export(select, f"pr-{name}-{relation}")) == relation_hash(result)
 
 
 def test_iita_versions_differ_on_the_pisa_data(select):
@@ -61,3 +62,23 @@ def test_iita_versions_differ_on_the_pisa_data(select):
     r = compare_relations(v1, v3, nodes)                  # v3 keeps only {a, b} -> {d, e}
     assert (r.tp, r.fp, r.fn, r.shd) == (4, 0, 5, 5)
     assert r.f1 == pytest.approx(8 / 13)
+
+
+def test_two_methods_over_the_same_responses(select):
+    """T9: ITA accepts a link with at most L counterexamples, so its links can be counted from the responses."""
+    for name in DATASETS.values():
+        ita, iita = run(f"pr-{name}-ita"), run(f"pr-{name}-iita-v2")
+        assert ita["input_hashes"] == iita["input_hashes"]
+        with (REPO_ROOT / "examples" / "platform" / "data" / f"{name}.csv").open(encoding="utf-8", newline="") as f:
+            items, *rows = list(csv.reader(f))
+        limit = ita["result"]["threshold"]
+        counted = {(a, b) for i, a in enumerate(items) for j, b in enumerate(items)
+                   if i != j and sum(row[i] == "0" and row[j] == "1" for row in rows) <= limit}
+        assert {tuple(p) for p in ita["result"]["pairs"]} == counted
+
+    nodes, iita = relation_from_graph(select, "pr-pisa-iita-v2")
+    _, ita = relation_from_graph(select, "pr-pisa-ita")
+    assert ita < iita                                     # every ITA link is also an IITA link
+    r = compare_relations(iita, ita, nodes)
+    assert (r.tp, r.fp, r.fn) == (5, 0, 4)
+    assert relation_from_graph(select, "pr-chain-ita") == relation_from_graph(select, "pr-chain-iita-v2")

@@ -63,7 +63,8 @@ def query(name: str, structure_id: str, folder=QUERIES) -> str:
 
 
 KINDS = {"q_matrix": KS.QMatrix, "prerequisite_relation": KS.PrerequisiteRelation,
-         "knowledge_space": KS.KnowledgeSpace, "competency_mapping": KS.CompetencyMapping}
+         "knowledge_space": KS.KnowledgeSpace, "learning_progression": KS.LearningProgression,
+         "competency_mapping": KS.CompetencyMapping}
 PLATFORM_KINDS = ("prerequisite_relation", "knowledge_space")
 
 

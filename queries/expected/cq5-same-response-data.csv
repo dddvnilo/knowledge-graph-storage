@@ -6,7 +6,9 @@ source:responses-chain-sim,struct:ks-chain-iita-v2,ks:KnowledgeSpace,indirect
 source:responses-chain-sim,struct:pr-chain-iita-v1,ks:PrerequisiteRelation,direct
 source:responses-chain-sim,struct:pr-chain-iita-v2,ks:PrerequisiteRelation,direct
 source:responses-chain-sim,struct:pr-chain-iita-v3,ks:PrerequisiteRelation,direct
+source:responses-chain-sim,struct:pr-chain-ita,ks:PrerequisiteRelation,direct
 source:responses-pisa-2003-daks,struct:ks-pisa-iita-v2,ks:KnowledgeSpace,indirect
 source:responses-pisa-2003-daks,struct:pr-pisa-iita-v1,ks:PrerequisiteRelation,direct
 source:responses-pisa-2003-daks,struct:pr-pisa-iita-v2,ks:PrerequisiteRelation,direct
 source:responses-pisa-2003-daks,struct:pr-pisa-iita-v3,ks:PrerequisiteRelation,direct
+source:responses-pisa-2003-daks,struct:pr-pisa-ita,ks:PrerequisiteRelation,direct

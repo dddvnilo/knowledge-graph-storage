@@ -1,0 +1,16 @@
+{
+  "lang": "en",
+  "structure": {
+    "id": "pr-chain-ita",
+    "label": "ITA, threshold chosen by the method (pks ita), simulated chain"
+  },
+  "test": {
+    "id": "chain-sim",
+    "label": "Simulated test: chain a → b → c, item d independent"
+  },
+  "responses": {
+    "id": "responses-chain-sim",
+    "file": "examples/platform/data/chain.csv",
+    "label": "Simulated responses of 200 respondents (the KST platform's chain_example.csv)"
+  }
+}

@@ -1,4 +1,6 @@
-# Dependencies for tools and graph tests, including the CSV handoff test.
+# Dependencies for tools, the HTTP API and the tests, including the CSV handoff test.
 -r tools/requirements.txt
 -r ingest/requirements.txt
+-r api/requirements.txt
 pytest>=8
+httpx2>=2          # FastAPI's test client
