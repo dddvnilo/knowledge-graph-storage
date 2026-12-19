@@ -239,7 +239,6 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
  
 - Which additional R and Python packages are needed beyond the verified Q-matrix export to CDM and flexpydcm?
 - Are separate human QUERY judgements needed for the Tatsuoka items in the final demonstration?
-- Which second method for deriving prerequisite relations should be run over the same response data as IITA?
 - How should the KST platform expose graph ingestion, comparison and export to its users?
 ---
  
@@ -252,7 +251,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `ontology/` | the ontology [`ks.ttl`](ontology/ks.ttl) and how the data model uses named graphs: [ontology/README.md](ontology/README.md) |
 | `queries/` | a SPARQL query for each question CQ1–CQ7, plus agreement measures for prerequisite relations (`cq3-prerequisite-agreement.rq`), with expected results in `queries/expected/` (on the example and on the data in `data/`); `queries/export/`: export of a structure in the form the KST platform reads |
 | `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data; `ingest/`: Q-matrix sources and packages; [`platform/`](examples/platform/README.md): KST platform runs over simulated and PISA 2003 response data |
-| `data/` | generated TriG for the Tatsuoka Q-matrices, Learning Commons progressions and mappings, QUERY sessions, and IITA relations and knowledge spaces over simulated and PISA 2003 responses |
+| `data/` | generated TriG for the Tatsuoka Q-matrices, Learning Commons progressions and mappings, QUERY sessions, and IITA and ITA relations and knowledge spaces over simulated and PISA 2003 responses |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
 | [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
 | [`examples/ingest/query/`](examples/ingest/query/README.md) | published QUERY replay, its reference relation, LLM pilot on four Tatsuoka tasks, and commands for forming and importing a session |
@@ -265,6 +264,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `tools/export.py` | exports a structure from the files or from Virtuoso, with its provenance: a Q-matrix as CSV for CDM packages, a prerequisite relation or knowledge space as JSON for the KST platform (or its content hash) |
 | `tools/compare.py` | compares structures of one kind from the files or from Virtuoso: each candidate against a reference, a source × source matrix of one measure (`--pairwise`), or Fleiss' kappa of several Q-matrices (`--fleiss`) |
 | `tools/platform_run.py` | runs one KST platform analysis in the platform's Docker image and saves the run as JSON, the input of `python -m ksgraph.platform_run` |
+| [`api/`](api/README.md) | read-only HTTP API of the graph for the web interface and other services: structures, provenance, comparison, Learning Commons links and export, from Virtuoso or from the files |
 | `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs and Q-matrix packages v0.1 into structures, holds Q-matrices in one shape whatever their source, exports structures and compares them; tests run with `pytest`, and also check every CQ query with rdflib, without Docker ([ksgraph/README.md](ksgraph/README.md)) |
 | `platform/` | KST analysis platform that calls R packages from Python, with graph integration planned |
 

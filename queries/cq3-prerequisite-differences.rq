@@ -19,6 +19,7 @@ WHERE {
     (struct:pr-query-T1 struct:pr-iita-T1)          # expert (QUERY) vs. IITA
     (struct:pr-iita-T1  struct:pr-transformer-T1)   # two methods over the same data
     (struct:pr-pisa-iita-v1 struct:pr-pisa-iita-v3) # two IITA versions over PISA 2003 data (data/pisa/)
+    (struct:pr-pisa-iita-v2 struct:pr-pisa-ita)     # two methods over the same PISA data: IITA (DAKS) vs. ITA (pks)
     (struct:query-falmagne-1990-figure-1-relation struct:query-falmagne-1990-relation)
   }
   {

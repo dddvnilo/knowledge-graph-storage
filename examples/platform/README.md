@@ -9,7 +9,7 @@ Analyses run with the KST platform over two response files, saved as runs (`Anal
 | `runs/<structure id>.run.json` | a platform run: analysis, parameters, hashes of the inputs, times, R and package versions, result |
 | `runs/<structure id>.spec.json` | what the run does not know: the structure id and label, the test, and the response file or the input relation |
 
-For each response file there are four runs: `daks.iita` with `version` 1 (minimized corrected), 2 (corrected) and 3 (original), and `kst.space` over the relation of version 2. They were run in the platform's Docker image with R 4.4.2, DAKS 2.1.3 and kst 0.5.4. `pisa.csv` was written from DAKS with `write.csv(pisa, row.names = FALSE, quote = FALSE)`.
+For each response file there are five runs: `daks.iita` with `version` 1 (minimized corrected), 2 (corrected) and 3 (original), `kst.space` over the relation of version 2, and `pks.ita`, a second method for deriving a relation. They were run in the platform's Docker image with R 4.4.2, DAKS 2.1.3, kst 0.5.4 and pks 0.8.0. `pisa.csv` was written from DAKS with `write.csv(pisa, row.names = FALSE, quote = FALSE)`.
 
 | Run | chain | pisa |
 |---|---|---|
@@ -17,6 +17,9 @@ For each response file there are four runs: `daks.iita` with `version` 1 (minimi
 | IITA v2 | as v1 | as v1 |
 | IITA v3 | as v1 | 4 links: a → d, a → e, b → d, b → e |
 | knowledge space of v2 | 8 states | 7 states |
+| ITA | as IITA v1 (threshold L = 3) | 5 links: a → d, a → e, b → d, b → e, c → e (L = 15) |
+
+ITA accepts a → b when at most L respondents solved b without solving a, and chooses L itself. Unlike IITA, it does not model careless errors and lucky guesses.
 
 The response files' bytes are fixed (`.gitattributes`), because every run records their SHA-256 and the conversion checks it.
 
@@ -41,3 +44,13 @@ docker compose -f platform/docker-compose.yml run --rm --no-deps -v "$PWD:/repo"
 ```
 
 `kst.space` takes the relation as JSON: `python tools/export.py pr-pisa-iita-v2 --out relation.json` gives the relation from the graph, with the same content hash as the IITA run's result. Here the IITA result was passed directly, before the relation was in the graph. A new run has new times, so its TriG changes too.
+
+`pks.ita` is not in the copy in `platform/`, only in the platform's own repository, [andro02/kst-platform](https://github.com/andro02/kst-platform). Its runs were made with an image built from commit `c6c856f`:
+
+```bash
+git clone https://github.com/andro02/kst-platform ../kst-platform
+docker build -t kst-platform ../kst-platform
+docker run --rm -v "$PWD:/repo" -w /repo kst-platform \
+    python tools/platform_run.py pks.ita --responses examples/platform/data/pisa.csv \
+        --out examples/platform/runs/pr-pisa-ita.run.json
+```

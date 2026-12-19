@@ -33,8 +33,14 @@ def test_content_hashes_are_the_platforms():
     assert structure_hash(structure.to_payload()) == structure.content_hash
 
 
+# Analyses of the platform's own repository (github.com/andro02/kst-platform) that the copy in platform/ lacks.
+NOT_IN_THE_COPY = {"pks.ita"}
+
+
 @pytest.mark.parametrize("analysis_id", sorted(ANALYSES))
 def test_supported_analyses_exist_with_the_expected_input_and_output(analysis_id):
+    if analysis_id in NOT_IN_THE_COPY and analysis_id not in {a.id for a in ksplatform.list_analyses()}:
+        pytest.skip(f"the copy in platform/ is older than {analysis_id}")
     analysis = ksplatform.get_analysis(analysis_id)
     assert list(analysis.inputs) == [ANALYSES[analysis_id].input]
     assert analysis.output_kind == OUTPUT_KINDS[ANALYSES[analysis_id].kind]

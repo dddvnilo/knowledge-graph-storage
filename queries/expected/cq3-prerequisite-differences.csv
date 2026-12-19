@@ -7,6 +7,10 @@ struct:pr-pisa-iita-v1,struct:pr-pisa-iita-v3,A,pisa:a,pisa:c
 struct:pr-pisa-iita-v1,struct:pr-pisa-iita-v3,A,pisa:b,pisa:c
 struct:pr-pisa-iita-v1,struct:pr-pisa-iita-v3,A,pisa:c,pisa:d
 struct:pr-pisa-iita-v1,struct:pr-pisa-iita-v3,A,pisa:c,pisa:e
+struct:pr-pisa-iita-v2,struct:pr-pisa-ita,A,pisa:a,pisa:b
+struct:pr-pisa-iita-v2,struct:pr-pisa-ita,A,pisa:a,pisa:c
+struct:pr-pisa-iita-v2,struct:pr-pisa-ita,A,pisa:b,pisa:c
+struct:pr-pisa-iita-v2,struct:pr-pisa-ita,A,pisa:c,pisa:d
 struct:query-falmagne-1990-figure-1-relation,struct:query-falmagne-1990-relation,A,falmagne:1,falmagne:2
 struct:query-falmagne-1990-figure-1-relation,struct:query-falmagne-1990-relation,A,falmagne:1,falmagne:4
 struct:query-falmagne-1990-figure-1-relation,struct:query-falmagne-1990-relation,A,falmagne:2,falmagne:4

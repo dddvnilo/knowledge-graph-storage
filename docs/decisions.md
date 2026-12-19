@@ -2,6 +2,24 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
+## 2026-12-19: An HTTP API for reading the graph
+
+The KST platform became a service of its own, in its own repository, and one web interface will use both. A web page cannot call the command-line tools, so the graph gets an HTTP API ([api/README.md](../api/README.md)).
+
+- **The logic is in `ksgraph`, the API only adds URLs.** [`ksgraph/catalog.py`](../ksgraph/catalog.py) returns plain dicts and knows nothing about HTTP. Its answers are tested against the same expected results as the CQ queries, so the two cannot drift apart.
+- **Virtuoso or the files, with the same answers.** `python -m api --files` needs no Docker, which makes it easy to develop the web interface against. A test compares both at every address.
+- **Simple queries, joined in Python.** Virtuoso limits paths and `BIND` ([infra/README.md](../infra/README.md#known-virtuoso-behaviour)), so lineage and counterparts are read with plain patterns and put together in Python.
+- **Ids, not IRIs.** The namespace is still a placeholder, and clients should not depend on it.
+- **Comparisons check the test and the scheme.** Item ids are local to their test, so item `a` of two tests is not the same item. `tools/compare.py` now also refuses knowledge spaces over different items, which it used to compare without a warning.
+- **Read-only for now.** Importing needs a decision on where new structures are kept: `rebuild` loads only the files in `store.toml`, so a structure written only to Virtuoso would be lost.
+
+## 2026-12-19: ITA is the second method over the same responses (task T9)
+
+`pks.ita` joins `daks.iita` in the adapter for platform runs, with runs over the PISA 2003 and the simulated responses. IITA versions 1-3 are variants of one method; ITA (R package pks) is a different one, so the graph now compares two methods over the same data. kst-transformer can be added the same way when it is ready.
+
+- **The runs come from the platform's own repository.** [andro02/kst-platform](https://github.com/andro02/kst-platform) is where the platform is developed now, and the copy in `platform/` is older and has no `pks.ita`. The contract test skips that one analysis until the copy is replaced; how the platform is included here is still open.
+- **The threshold is not a parameter in the graph.** The method chose it from the data, so the graph records how (`search`), and the saved run holds the value.
+
 ## 2026-12-13: Fit to data and assessment stay with the platform
 
 The KST platform also computes how well a structure fits response data (`kst.validate`: gamma, VC, DI, DA; `pks.blim`: BLIM fit) and assesses respondents (`kst.assess`, `pks.assess`: each respondent's state and fringes). These results are not stored in the graph:

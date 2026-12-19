@@ -65,6 +65,8 @@ class Analysis:
 ANALYSES = {
     "daks.iita": Analysis("prerequisite_relation", "data_driven",
                           "DAKS iita(): inductive item tree analysis", "responses", True),
+    "pks.ita": Analysis("prerequisite_relation", "data_driven",
+                        "pks ita(): item tree analysis", "responses", True),
     "kst.space": Analysis("knowledge_space", "transformation",
                           "kst kspace(): knowledge space spanned by a prerequisite relation", "relation", False),
 }

@@ -14,7 +14,7 @@ import sys
 import pytest
 
 from ksgraph.compare import (CompareError, cells_of, compare_qmatrices, compare_relations, compare_spaces,
-                             fleiss_kappa, hasse, pairwise, relation_from_graph, short)
+                             fleiss_kappa, hasse, pairwise, relation_differences, relation_from_graph, short)
 from ksgraph.export import dataset_select
 from ksgraph.qmatrix import from_graph
 from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
@@ -135,6 +135,15 @@ class TestQMatrices:
             compare_qmatrices(Q["qm-expert-T1-v2"], smaller)
 
 
+@pytest.mark.parametrize("mode", ["closure", "hasse", "lenient"])
+@pytest.mark.parametrize("candidate", [IITA, TRANSFORMER, {(b, a) for a, b in QUERY}, set()],
+                         ids=["iita", "transformer", "reversed", "empty"])
+def test_relation_differences_are_the_links_counted_as_errors(candidate, mode):
+    r = compare_relations(QUERY, candidate, ITEMS, mode=mode)
+    only_reference, only_candidate = relation_differences(QUERY, candidate, mode)
+    assert (len(only_reference), len(only_candidate)) == (r.fn, r.fp)
+
+
 class TestSpaces:
     def test_states_and_distances(self):
         r = compare_spaces([set(), {"a"}, {"a", "b"}], [set(), {"a"}, {"b"}, {"a", "b"}])
@@ -177,6 +186,8 @@ class TestFromTheGraph:
         matrix = command("qm-expert-T1-v2", "qm-llm-T1-r1", "qm-llm-T1-r2", "--pairwise", "kappa", "--csv")
         assert matrix.stdout.splitlines()[2] == "qm-llm-T1-r1,0.8235,,0.6571"
         assert command("qm-llm-T1-r1", "qm-llm-T1-r2", "--fleiss").stdout.strip() == "0.6571"
+        spaces = command("ks-pisa-iita-v2", "ks-chain-iita-v2")
+        assert spaces.returncode != 0 and "different items" in spaces.stderr
         mixed = command("qm-expert-T1-v2", "pr-query-T1")
         assert mixed.returncode != 0 and "one kind" in mixed.stderr
         relations = command("pr-query-T1", "pr-iita-T1", "--fleiss")

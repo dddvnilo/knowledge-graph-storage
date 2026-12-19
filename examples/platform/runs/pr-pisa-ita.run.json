@@ -1,0 +1,77 @@
+{
+  "analysis_id": "pks.ita",
+  "package": "pks",
+  "function": "ita",
+  "output_kind": "prerequisite_relation",
+  "params": {
+    "search": "local"
+  },
+  "input_hashes": {
+    "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+  },
+  "started_at": "2026-12-19T12:39:27+00:00",
+  "finished_at": "2026-12-19T12:39:27+00:00",
+  "environment": {
+    "platform_python": "3.12.3",
+    "r_version": "4.4.2",
+    "packages": {
+      "pks": "0.8.0"
+    }
+  },
+  "result": {
+    "items": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "pairs": [
+      [
+        "a",
+        "d"
+      ],
+      [
+        "a",
+        "e"
+      ],
+      [
+        "b",
+        "d"
+      ],
+      [
+        "b",
+        "e"
+      ],
+      [
+        "c",
+        "e"
+      ]
+    ],
+    "relation_form": "transitive_closure",
+    "threshold": 15,
+    "threshold_search": "local",
+    "candidate_thresholds": [
+      0,
+      3,
+      4,
+      5,
+      8,
+      15,
+      16,
+      19,
+      25,
+      26,
+      34,
+      66,
+      245
+    ],
+    "counterexamples": [
+      4,
+      3,
+      8,
+      5,
+      15
+    ]
+  }
+}

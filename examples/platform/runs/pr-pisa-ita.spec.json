@@ -1,0 +1,16 @@
+{
+  "lang": "en",
+  "structure": {
+    "id": "pr-pisa-ita",
+    "label": "ITA, threshold chosen by the method (pks ita), PISA 2003 subset"
+  },
+  "test": {
+    "id": "pisa-2003-daks",
+    "label": "PISA 2003 mathematical literacy, 5 dichotomous items (DAKS data set pisa; item wording not public)"
+  },
+  "responses": {
+    "id": "responses-pisa-2003-daks",
+    "file": "examples/platform/data/pisa.csv",
+    "label": "Responses of 340 German students in PISA 2003 (DAKS data set pisa)"
+  }
+}

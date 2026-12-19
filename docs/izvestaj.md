@@ -299,7 +299,7 @@ Pored ručno napisanog primera, graf sadrži:
 | sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), jedno ranije pokretanje GPT-6 Sol i šest pokretanja u pilot poređenju |
 | sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
 | QUERY | dve relacije nad pet zadataka iz objavljenog rada, prostor od 15 stanja iz ponovljenog postupka i pilot relacija modela nad četiri Tatsuoka zadatka |
-| PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3 i prostor znanja verzije 2 |
+| PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3, ITA i prostor znanja IITA verzije 2 |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
 
 ### Ekspert naspram LLM-a
@@ -382,20 +382,30 @@ zadataka. Tri veze su zajedničke, a tri pripadaju samo početnoj relaciji.
 Pilot nad četiri Tatsuoka zadatka ima pet veza i zapis da je procene dao
 model Codex. [Objavljeni primer](https://www.stat.cmu.edu/~brian/nynke/726-2021/project%20HCI%20Prereqs%20%28Elaine%2C%20Smeet%20%26%20Zhou%29/2021-02-23/Falmagne90.pdf#page=9)
 
-### Tri verzije IITA nad istim podacima
+### Dve metode nad istim odgovorima: IITA i ITA
 
-Na simuliranim podacima sve tri verzije vraćaju lanac iz kog su odgovori
-simulirani (a → b → c, d nezavisan).
+IITA je pokrenuta u tri verzije (paket DAKS), a ITA kao druga metoda (paket
+pks). ITA prihvata vezu a → b ako je najviše L učenika rešilo b, a nije
+rešilo a. Prag L bira sama metoda. Za razliku od IITA, ne modeluje slučajne
+greške i pogađanje.
 
-Na PISA podacima verzije 1 i 2 daju istu relaciju, sa 9 veza u zatvorenju
-(a → b → c, pa c → d i c → e). Verzija 3 zadržava 4 od tih veza i ne dodaje
-nijednu novu. CQ3, sa verzijom 1 kao referencom:
+Na simuliranim podacima sve tri verzije IITA i ITA vraćaju lanac iz kog su
+odgovori simulirani (a → b → c, d nezavisan).
 
-| Preciznost | Odziv | F1 | SHD |
-|---:|---:|---:|---:|
-| 1,0 | 0,444 | 0,615 | 5 |
+Na PISA podacima IITA verzije 1 i 2 daju istu relaciju, sa 9 veza u
+zatvorenju (a → b → c, pa c → d i c → e). IITA verzija 3 zadržava 4 od tih
+veza, a ITA (L = 15) 5. Nijedna ne dodaje novu vezu. CQ3:
 
-CQ5 grupiše sve četiri strukture po istim odgovorima. Koja verzija bolje
+| Referenca | Poredi se | Preciznost | Odziv | F1 | SHD |
+|---|---|---:|---:|---:|---:|
+| IITA v1 | IITA v3 | 1,0 | 0,444 | 0,615 | 5 |
+| IITA v2 | ITA | 1,0 | 0,556 | 0,714 | 4 |
+
+ITA ne navodi veze a → b, a → c, b → c i c → d. Metode se dakle slažu oko
+toga koji zadaci prethode zadacima d i e, osim za vezu c → d, a razlikuju se
+kod redosleda zadataka a, b i c.
+
+CQ5 grupiše svih pet struktura po istim odgovorima. Koja relacija bolje
 objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ---
@@ -434,7 +444,6 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 | Za završetak projekta | Trenutno stanje | Šta nedostaje |
 |---|---|---|
 | QUERY podaci (T8) | Uvezeni su reprodukovan objavljeni primer i pilot modela. Alat podržava unos odgovora eksperta uz poreklo. CQ3 poredi dve relacije nad pet zadataka iz rada Falmagnea i saradnika. | Prikupiti odgovore ljudskog eksperta ako je potrebna i zasebna ljudska procena nad Tatsuoka zadacima. |
-| Strukture izvedene iz odgovora (T9) | Za svaki skup odgovora imamo tri verzije IITA i prostor znanja iz relacije IITA v2. | Plan predviđa dve metode nad istim odgovorima. Za poređenje dve različite metode izvođenja preduslova treba dodati i rezultat druge metode nad istim odgovorima. |
 | Povezivanje i demonstracija na platformi (T12–T13) | Uvoz, upiti, poređenje i izvoz rade kao zasebni koraci. | Povezati korake na platformi i prikazati ih od uvoza do rezultata i izvoza. |
 
 Za demonstraciju sabiranja razlomaka treba učitati graf u Virtuoso, prikazati

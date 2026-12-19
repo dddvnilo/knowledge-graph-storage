@@ -26,37 +26,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kg  # noqa: E402
-from ksgraph.compare import (MODES, CompareError, cells_of, compare_qmatrices,  # noqa: E402
-                             compare_relations, compare_spaces, fleiss_kappa, pairwise, relation_from_graph)
-from ksgraph.export import ExportError, dataset_select, kind, space_payload, sparql_json_rows  # noqa: E402
+from ksgraph.compare import (COMPARABLE, MODES, CompareError, compare_loaded, fleiss_kappa,  # noqa: E402
+                             load_comparable, pairwise)
+from ksgraph.export import ExportError, dataset_select, kind, sparql_json_rows  # noqa: E402
 from ksgraph.iris import IdError  # noqa: E402
 from ksgraph.store import StoreFileError, load_dataset  # noqa: E402
-
-KINDS = ("q_matrix", "prerequisite_relation", "knowledge_space")
-
-
-def load(select, structure_id: str, what: str):
-    if what == "prerequisite_relation":
-        return relation_from_graph(select, structure_id)
-    if what == "knowledge_space":
-        payload = space_payload(select, structure_id)
-        return [{i for i, v in zip(payload["items"], row) if v} for row in payload["states"]]
-    from ksgraph.qmatrix import QMatrixError, from_graph       # needs the Q-matrix shape (ksgraph/qmatrix.py)
-    try:
-        return cells_of(from_graph(select, structure_id))
-    except QMatrixError as e:
-        raise CompareError(str(e)) from e
-
-
-def measure(what: str, reference, candidate, mode: str):
-    if what == "q_matrix":
-        return compare_qmatrices(reference, candidate)
-    if what == "knowledge_space":
-        return compare_spaces(reference, candidate)
-    (ref_nodes, ref_links), (cand_nodes, cand_links) = reference, candidate
-    if ref_nodes != cand_nodes:
-        raise CompareError("the relations cover different items or competencies; map them first")
-    return compare_relations(ref_links, cand_links, ref_nodes, mode)
 
 
 def text(value) -> str:
@@ -98,17 +72,17 @@ def main(argv=None) -> None:
             select = dataset_select(load_dataset())
         kinds = {s: kind(select, s) for s in args.structures}
         what = kinds[args.structures[0]]
-        if what not in KINDS or set(kinds.values()) != {what}:
+        if what not in COMPARABLE or set(kinds.values()) != {what}:
             raise CompareError("give structures of one kind: Q-matrices, prerequisite relations or knowledge "
                                "spaces; got " + ", ".join(f"{s} ({k})" for s, k in kinds.items()))
-        loaded = {s: load(select, s, what) for s in args.structures}
+        loaded = {s: load_comparable(select, s, what) for s in args.structures}
 
         if args.fleiss:
             if what != "q_matrix":
                 raise CompareError("Fleiss' kappa is for Q-matrices")
             print(text(fleiss_kappa(list(loaded.values()))))
         elif args.pairwise:
-            matrix = pairwise(loaded, lambda a, b: measure(what, a, b, args.mode).as_dict())
+            matrix = pairwise(loaded, lambda a, b: compare_loaded(what, a, b, args.mode).as_dict())
             if args.pairwise not in next(iter(matrix.values())):
                 raise CompareError(f"unknown measure {args.pairwise!r}; "
                                    f"known: {', '.join(next(iter(matrix.values())))}")
@@ -117,7 +91,7 @@ def main(argv=None) -> None:
                   for a in args.structures], args.csv)
         else:
             reference, *candidates = args.structures
-            results = [measure(what, loaded[reference], loaded[c], args.mode).as_dict() for c in candidates]
+            results = [compare_loaded(what, loaded[reference], loaded[c], args.mode).as_dict() for c in candidates]
             columns = [k for k in results[0] if k != "mode"]
             title = f"reference: {reference} ({what.replace('_', ' ')}"
             title += f", mode {args.mode})" if what == "prerequisite_relation" else ")"
