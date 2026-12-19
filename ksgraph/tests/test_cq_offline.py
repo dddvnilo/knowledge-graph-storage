@@ -17,7 +17,7 @@ import pytest
 from rdflib import BNode, URIRef
 
 from ksgraph import iris
-from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
+from ksgraph.store import IMPORTED, MANIFEST, REPO_ROOT, load_dataset
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 import cq  # noqa: E402
@@ -27,7 +27,7 @@ QUERIES = sorted((REPO_ROOT / "queries").glob("*.rq"))
 
 @pytest.fixture(scope="module")
 def dataset():
-    ds = load_dataset(MANIFEST)
+    ds = load_dataset(MANIFEST, exclude=IMPORTED.glob("*.trig"))   # local imports are not in the expected results
     ds.default_union = True        # a pattern outside GRAPH sees every graph, as on Virtuoso
     return ds
 

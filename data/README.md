@@ -4,6 +4,8 @@ RDF that goes into the store, as TriG (`.trig`): each structure in its own named
 
 Each file is generated from its source by a command, so do not edit the files by hand: change the source and regenerate. The tests regenerate the files and compare them byte for byte.
 
+`imported/` is different: the [HTTP API](../api/README.md#importing-a-result-from-the-kst-platform) writes there what users import from the KST platform. The header of each file names the run. These files are loaded by `rebuild` like the others, but the expected results of the queries do not include them, so `python tools/cq.py` reports their rows in CQ5 as unexpected.
+
 ## `chain-sim/` and `pisa/`: structures derived from response data
 
 Prerequisite relations derived with IITA (DAKS `iita`, versions 1, 2 and 3) and with ITA (pks `ita`), and the knowledge space of the IITA version 2 relation (kst `kspace`), computed by the KST platform:

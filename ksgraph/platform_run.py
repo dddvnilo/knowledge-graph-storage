@@ -79,10 +79,12 @@ class RunError(ValueError):
     """The run cannot be converted without guessing."""
 
 
-def convert(run: dict, spec: dict, store: Dataset, *, root: Path = REPO_ROOT) -> list[Graph]:
+def convert(run: dict, spec: dict, store: Dataset, *, root: Path = REPO_ROOT,
+            responses: bytes | None = None) -> list[Graph]:
     """Graphs of one run: the test with its items, the content (and closure), the metadata.
 
-    `store` holds the graph as it is, to find relations the run used.
+    `store` holds the graph as it is, to find relations the run used. `responses` is the content
+    of the response file when it is not under `root`; the spec's `file` is then only recorded.
     """
     missing = [f for f in RUN_FIELDS if f not in run]
     if missing:
@@ -102,7 +104,7 @@ def convert(run: dict, spec: dict, store: Dataset, *, root: Path = REPO_ROOT) ->
 
     inputs, derived_from = (), ()
     if analysis.input == "responses":
-        inputs = (_responses(spec["responses"], used_hash, items, sid, root),)
+        inputs = (_responses(spec["responses"], used_hash, items, sid, root, responses),)
     else:
         derived_from = (_relation(spec["relation"], used_hash, items, test_id, sid, store),)
     agents = _agents(run, sid)
@@ -159,13 +161,13 @@ def _check_spec(spec: dict, analysis_id: str, analysis: Analysis) -> None:
         raise RunError("spec field 'responses' needs 'file', the response file the run used")
 
 
-def _responses(desc: dict, used_hash: str, items: list[str], sid: str, root: Path) -> Input:
+def _responses(desc: dict, used_hash: str, items: list[str], sid: str, root: Path, data: bytes | None) -> Input:
     """The response file, checked against what the run recorded."""
-    path = root / desc["file"]
-    try:
-        data = path.read_bytes()
-    except OSError as e:
-        raise RunError(f"{sid}: cannot read the response file {desc['file']}: {e}") from e
+    if data is None:
+        try:
+            data = (root / desc["file"]).read_bytes()
+        except OSError as e:
+            raise RunError(f"{sid}: cannot read the response file {desc['file']}: {e}") from e
     actual = hashlib.sha256(data).hexdigest()
     if actual != used_hash:
         raise RunError(f"{sid}: {desc['file']} has SHA-256 {actual[:12]}…, but the run used a file with "

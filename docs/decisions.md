@@ -2,6 +2,16 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
+## 2026-12-19: Imports through the API are fetched from the platform and kept twice
+
+`POST /api/imports/platform-step` brings a result of the KST platform into the graph ([api/README.md](../api/README.md#importing-a-result-from-the-kst-platform)). It uses the same adapter and the same checks as the saved runs in `examples/platform/`.
+
+- **The graph fetches, the client only points.** The client names the run and the step, and the API takes the result and the response file from the platform itself. The web interface does not carry data between the two services, and a result cannot be changed on the way.
+- **Kept as a file and in Virtuoso.** `rebuild` empties Virtuoso and loads only files, so each import is also written to `data/imported/`. Whether it becomes part of the shared data is decided by committing the file.
+- **All or nothing.** The file is written first and the metadata graph last, because a structure is visible through its metadata. If Virtuoso fails in between, the file and the new graphs are removed.
+- **Inputs are recognised by hash, nothing is guessed.** Known responses keep their id, description and test. The caller is asked only when the graph cannot know: the test of new responses, and which relation was used when several have the same content (IITA versions 1 and 2 on the PISA data do).
+- **A web page must be named to import.** Any page may read, but a page could otherwise write to a service on the visitor's own computer. There are no user accounts, so the API belongs on a network only the group can reach.
+
 ## 2026-12-19: An HTTP API for reading the graph
 
 The KST platform became a service of its own, in its own repository, and one web interface will use both. A web page cannot call the command-line tools, so the graph gets an HTTP API ([api/README.md](../api/README.md)).
@@ -11,7 +21,6 @@ The KST platform became a service of its own, in its own repository, and one web
 - **Simple queries, joined in Python.** Virtuoso limits paths and `BIND` ([infra/README.md](../infra/README.md#known-virtuoso-behaviour)), so lineage and counterparts are read with plain patterns and put together in Python.
 - **Ids, not IRIs.** The namespace is still a placeholder, and clients should not depend on it.
 - **Comparisons check the test and the scheme.** Item ids are local to their test, so item `a` of two tests is not the same item. `tools/compare.py` now also refuses knowledge spaces over different items, which it used to compare without a warning.
-- **Read-only for now.** Importing needs a decision on where new structures are kept: `rebuild` loads only the files in `store.toml`, so a structure written only to Virtuoso would be lost.
 
 ## 2026-12-19: ITA is the second method over the same responses (task T9)
 

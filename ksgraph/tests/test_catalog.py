@@ -13,7 +13,7 @@ from ksgraph import catalog
 from ksgraph.compare import CompareError
 from ksgraph.provenance import STRUCTURE_CLASSES
 from ksgraph.reader import FileReader
-from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
+from ksgraph.store import IMPORTED, MANIFEST, REPO_ROOT, load_dataset
 
 TATSUOKA = "tatsuoka-1992-fraction-addition-items01-19"
 TATSUOKA_SCHEME = "tatsuoka-1992-fraction-addition-table2"
@@ -22,7 +22,7 @@ EXPERT = "tatsuoka-1992-q-table2-items01-19"
 
 @pytest.fixture(scope="module")
 def reader():
-    return FileReader(load_dataset(MANIFEST))
+    return FileReader(load_dataset(MANIFEST, exclude=IMPORTED.glob("*.trig")))   # as in test_cq_offline.py
 
 
 def expected(name: str) -> list[dict]:

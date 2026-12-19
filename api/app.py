@@ -1,8 +1,10 @@
-"""HTTP API of the knowledge graph: URLs for ksgraph/catalog.py and ksgraph/export.py, read-only.
+"""HTTP API of the knowledge graph: URLs for ksgraph/catalog.py, ksgraph/export.py and, for
+imports from the KST platform, ksgraph/platform_import.py.
 
 Every answer is JSON except the two downloads (`/export`, `/provenance`). Errors are
 {"error": "..."}, as in the KST platform's API: 400 for a request that makes no sense,
-404 for an id that is not in the graph, 503 when Virtuoso does not answer.
+404 for an id that is not there, 409 for an id that is taken, 502 when the KST platform does
+not answer and 503 when Virtuoso does not.
 
 `create_app` takes a reader (ksgraph/reader.py), so the same API runs on Virtuoso and on
 the files in store.toml. `python -m api` starts it; api/README.md describes the endpoints.
@@ -17,13 +19,18 @@ from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException
 
 from ksgraph import catalog, iris
 from ksgraph.compare import CompareError
 from ksgraph.export import ExportError, export, turtle
+from ksgraph.platform_import import AlreadyExists, Importer, PlatformError
+from ksgraph.platform_import import Request as ImportRequest
+from ksgraph.platform_run import RunError
 from ksgraph.qmatrix import QMatrixError, from_graph, to_csv
 from ksgraph.reader import Reader, StoreUnavailable
+from ksgraph.store import StoreFileError
 
 STATUS = {
     catalog.NotFound: 404,
@@ -32,16 +39,46 @@ STATUS = {
     ExportError: 400,
     QMatrixError: 400,
     iris.IdError: 400,
+    RunError: 400,
+    AlreadyExists: 409,
+    StoreFileError: 500,
+    PlatformError: 502,
     StoreUnavailable: 503,
 }
 
 
-def create_app(reader: Reader, *, source: str, origins: list[str] | None = None) -> FastAPI:
-    """The API over `reader`. `source` says where it reads from; `origins` are the web pages
-    (scheme://host:port) whose scripts may call it, every page by default, because it is read-only."""
+class Named(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    label: str | None = None
+
+
+class PlatformStep(BaseModel):
+    """A finished step of a run on the KST platform, and what to call it in the graph."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    run: str
+    step: str
+    structure: Named
+    test: Named | None = None
+    relation: str | None = None
+    lang: str = "en"
+
+
+def create_app(reader: Reader, *, source: str, origins: list[str] | None = None,
+               importer: Importer | None = None) -> FastAPI:
+    """The API over `reader`. `source` says where it reads from. Without an `importer` the API only reads.
+
+    `origins` are the web pages (scheme://host:port) whose scripts may call the API. By
+    default every page may read, but only the pages named here may import.
+    """
     app = FastAPI(title="Knowledge graph API", version="0.1.0",
-                  description="Read access to knowledge structures, their provenance and their comparison.")
-    app.add_middleware(CORSMiddleware, allow_origins=origins or ["*"], allow_methods=["GET"])
+                  description="Knowledge structures, their provenance and their comparison.")
+    app.add_middleware(CORSMiddleware, allow_origins=origins or ["*"],
+                       allow_methods=["GET", "POST"] if origins and importer else ["GET"],
+                       allow_headers=["Content-Type"])
 
     for error, status in STATUS.items():
         app.add_exception_handler(error, lambda request, e, status=status: _error(str(e), status))
@@ -51,7 +88,8 @@ def create_app(reader: Reader, *, source: str, origins: list[str] | None = None)
     @app.get("/api/health")
     def health() -> dict:
         """Whether the graph can be read, and where it is read from."""
-        return {"status": "ok", "source": source, "structures": len(catalog.structures(reader))}
+        return {"status": "ok", "source": source, "structures": len(catalog.structures(reader)),
+                "imports": importer is not None}
 
     @app.get("/api/structures")
     def structures(kind: str | None = None, test: str | None = None, scheme: str | None = None) -> dict:
@@ -123,6 +161,21 @@ def create_app(reader: Reader, *, source: str, origins: list[str] | None = None)
     def counterparts(scheme_id: str) -> dict:
         """The scheme's competencies in other schemes, e.g. Learning Commons, and their links there (CQ6)."""
         return catalog.counterparts(reader, scheme_id)
+
+    @app.post("/api/imports/platform-step", status_code=201)
+    def import_platform_step(body: PlatformStep, response: Response) -> dict:
+        """Import one finished step of a KST platform run. Answers as GET /api/structures/{id} does.
+
+        `test` is needed only for responses the graph does not know yet, and `relation` only
+        when several relations in the graph are equal to the one the step used."""
+        if importer is None:
+            raise HTTPException(503, "imports are off: start the API with --platform or KG_PLATFORM_URL")
+        structure_id = importer.platform_step(ImportRequest(
+            run=body.run, step=body.step, structure_id=body.structure.id, label=body.structure.label,
+            test_id=body.test.id if body.test else None, test_label=body.test.label if body.test else None,
+            relation=body.relation, lang=body.lang))
+        response.headers["Location"] = f"/api/structures/{structure_id}"
+        return catalog.structure(reader, structure_id)
 
     return app
 

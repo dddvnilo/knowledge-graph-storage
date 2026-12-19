@@ -36,9 +36,9 @@ from requests.auth import HTTPDigestAuth
 from rdflib import Dataset, Graph
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from ksgraph.store import REPO_ROOT, StoreFileError, parse_rdf_file, read_manifest  # noqa: E402
+from ksgraph.store import (ENV_FILE, REPO_ROOT, StoreFileError, parse_rdf_file, read_env_file,  # noqa: E402
+                           read_manifest)
 
-ENV_FILE = REPO_ROOT / "infra" / ".env"
 
 # Graphs that Virtuoso creates for itself; hidden by `graphs` and never touched by `reset`.
 SYSTEM_GRAPH_PREFIXES = (
@@ -50,19 +50,6 @@ SYSTEM_GRAPH_PREFIXES = (
     "urn:rdf12:",          # Virtuoso 7.2.17
     "virtrdf",
 )
-
-
-# --------------------------------------------------------------------------- config
-
-def read_env_file(path: Path) -> dict[str, str]:
-    values: dict[str, str] = {}
-    if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, _, value = line.partition("=")
-                values[key.strip()] = value.strip().strip('"').strip("'")
-    return values
 
 
 class Store:

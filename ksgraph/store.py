@@ -16,6 +16,8 @@ from rdflib import Dataset, Graph, URIRef
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = REPO_ROOT / "store.toml"
+ENV_FILE = REPO_ROOT / "infra" / ".env"
+IMPORTED = REPO_ROOT / "data" / "imported"      # written by the HTTP API (ksgraph/platform_import.py)
 
 RDF_FORMATS = {
     ".trig": "trig",
@@ -31,6 +33,18 @@ QUAD_FORMATS = {"trig", "nquads"}
 
 class StoreFileError(Exception):
     """The manifest or a file it lists cannot be read. The message names the file."""
+
+
+def read_env_file(path: Path = ENV_FILE) -> dict[str, str]:
+    """The settings in infra/.env (e.g. DBA_PASSWORD); empty if there is no such file."""
+    values: dict[str, str] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
 
 
 def parse_rdf_file(path: Path, graph: str | None = None) -> list[tuple[str, Graph]]:
