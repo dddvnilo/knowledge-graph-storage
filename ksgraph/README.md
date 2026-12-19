@@ -14,8 +14,9 @@ Python package with the code the knowledge graph tools share. The command-line t
 | `learning_commons.py` | converts the [Learning Commons CSV package](../examples/ingest/learning-commons/fraction-addition/README.md) into a checked TriG bundle with a competency scheme, learning progressions and mappings |
 | `trig.py` | writes named graphs as TriG that is byte-for-byte the same when regenerated, replacing a file only once it is complete |
 | `platform_run.py` | converts runs of the KST platform (`AnalysisRun.to_dict()` as JSON, plus a spec file) into TriG |
+| `platform_import.py` | imports a step of a run straight from the KST platform's API: finds its inputs in the graph by hash, converts it with `platform_run.py`, and writes it to `data/imported/` and to the running store |
 | `export.py` | exports a prerequisite relation or knowledge space in the form the KST platform reads, from the files or from Virtuoso, with the platform's content hash |
-| `reader.py` | reads the graph from the files or from Virtuoso behind one interface: rows of a query, or one named graph |
+| `reader.py` | the graph in the files or in Virtuoso behind one interface: rows of a query, one named graph, and for imports adding and dropping a graph |
 | `catalog.py` | what is in the graph as plain dicts: structures with provenance, their content, lineage, comparison and counterparts in other schemes; the [HTTP API](../api/README.md) adds URLs to it |
 | `compare.py` | measures for comparing two structures of one kind (prerequisite relations in closure, Hasse or lenient mode; Q-matrices; knowledge spaces), Fleiss' kappa, and a source × source matrix of any measure; definitions in the module docstring |
 

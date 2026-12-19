@@ -1,6 +1,6 @@
 # HTTP API of the knowledge graph
 
-Read access to the graph for the web interface and for other services, as JSON. A client needs neither SPARQL nor the ontology: structures, tests, items and competencies are named by their ids.
+The graph for the web interface and for other services, as JSON: reading everything in it, and importing results from the KST platform. A client needs neither SPARQL nor the ontology: structures, tests, items and competencies are named by their ids.
 
 ## Start it
 
@@ -10,6 +10,7 @@ From the repository root, with Python 3.11+:
 pip install -r api/requirements.txt
 python -m api --files      # reads the files in store.toml; no Docker or Virtuoso needed
 python -m api              # reads Virtuoso, filled by `python tools/kg.py rebuild --yes`
+python -m api --platform http://localhost:8000      # also imports results from the KST platform
 ```
 
 The API is at `http://127.0.0.1:8001/api/`, and `http://127.0.0.1:8001/docs` lists every endpoint and lets you try it. Both ways give the same answers.
@@ -18,7 +19,10 @@ The API is at `http://127.0.0.1:8001/api/`, and `http://127.0.0.1:8001/docs` lis
 |---|---|---|
 | `KG_ENDPOINT` | base URL of Virtuoso | `http://localhost:8890` |
 | `KG_API_HOST`, `KG_API_PORT` | where the API listens | `127.0.0.1`, `8001` |
-| `KG_API_ORIGINS` | web origins whose pages may call it, comma-separated | every origin |
+| `KG_API_ORIGINS` | web origins whose pages may call it, comma-separated | every page may read, none may import |
+| `KG_PLATFORM_URL` | base URL of the KST platform; without it the API only reads | |
+| `KG_PLATFORM_PUBLIC_URL` | the platform's address as users see it, recorded in the graph; needed when it differs, as in Docker | `KG_PLATFORM_URL` |
+| `KG_USER`, `KG_PASSWORD` | Virtuoso user for imports; the password can also be `DBA_PASSWORD` in `infra/.env` | `dba` |
 
 ## Endpoints
 
@@ -36,10 +40,11 @@ The API is at `http://127.0.0.1:8001/api/`, and `http://127.0.0.1:8001/docs` lis
 | `GET /api/tests`, `/api/tests/{id}` | tests; one test with the texts of its items | |
 | `GET /api/schemes`, `/api/schemes/{id}` | competency schemes; one scheme with its competencies | |
 | `GET /api/schemes/{id}/counterparts` | its competencies in other schemes, e.g. Learning Commons, and how they are linked there | CQ6 |
+| `POST /api/imports/platform-step` | import one step of a run on the KST platform | |
 
 Kinds of structure are `q_matrix`, `prerequisite_relation`, `knowledge_space`, `learning_progression` and `competency_mapping`.
 
-An error is `{"error": "..."}` with status 400 (the request makes no sense, e.g. structures over different tests are compared), 404 (no such id) or 503 (Virtuoso does not answer).
+An error is `{"error": "..."}` with status 400 (the request makes no sense, e.g. structures over different tests are compared), 404 (no such id), 409 (the id is taken), 502 (the KST platform does not answer) or 503 (Virtuoso does not answer, or imports are off).
 
 ## What the content looks like
 
@@ -83,14 +88,44 @@ curl "http://127.0.0.1:8001/api/compare?reference=pr-pisa-iita-v1&candidate=pr-p
 - **A relation or knowledge space goes to the platform unchanged.** The file from `/api/structures/{id}/export` can be uploaded to the platform's `POST /api/datasets` as it is.
 - The response files must keep their bytes: a CSV whose line endings Git changed on Windows has another hash.
 
-The API only reads. New structures still enter the graph with the tools in [`ingest/`](../ingest/README.md) and [`ksgraph/`](../ksgraph/README.md).
+## Importing a result from the KST platform
+
+The platform runs an analysis and keeps the result; the graph fetches it from there. The client sends only which step it is and what the structure should be called:
+
+```bash
+curl -X POST http://127.0.0.1:8001/api/imports/platform-step -H "Content-Type: application/json" -d '{
+  "run": "3843f20a-c1ab-4ee8-881c-4714fcc1e03e",
+  "step": "derive",
+  "structure": {"id": "pr-pisa-iita-2", "label": "IITA, second run"}
+}'
+```
+
+The answer is 201 with the new structure, the same as `GET /api/structures/{id}`. It can be compared and exported at once.
+
+| Field | Meaning |
+|---|---|
+| `run`, `step` | id of the run on the platform (`POST /api/runs` returns it) and id of the step in its pipeline |
+| `structure` | `id` (letters, digits, `.`, `_`, `-`) and optionally `label` |
+| `test` | `id` and optionally `label`; needed only for responses the graph does not know yet |
+| `relation` | id of the relation a knowledge space was made from; needed only when several relations in the graph are equal to it |
+| `lang` | language of the labels, `en` by default |
+
+- **What can be imported:** steps of `daks.iita`, `pks.ita` and `kst.space`. Fit and assessment stay on the platform.
+- **The order matters:** import the relation before the knowledge space made from it, so that the graph can link them.
+- **Everything is checked first:** the response file must have the hash the run recorded, and the new structure must follow the rules of the data model. If anything fails, nothing is kept, and `error` says why.
+
+An imported structure is also written to `data/imported/<id>.trig`, so `tools/kg.py rebuild` loads it again. Git shows it as a new file: commit it if the group should have it. To remove a structure, delete its file and rebuild.
+
+The API has no users or passwords. Run it where only the group can reach it, and set `KG_API_ORIGINS` to the address of the web interface.
+
+Q-matrices, QUERY sessions and Learning Commons data still enter the graph with the tools in [`ingest/`](../ingest/README.md) and [`ksgraph/`](../ksgraph/README.md).
 
 ## Code and tests
 
-`api/app.py` holds only addresses and status codes. The answers come from [`ksgraph/catalog.py`](../ksgraph/catalog.py), which reads the graph through [`ksgraph/reader.py`](../ksgraph/reader.py).
+`api/app.py` holds only addresses and status codes. The answers come from [`ksgraph/catalog.py`](../ksgraph/catalog.py), imports from [`ksgraph/platform_import.py`](../ksgraph/platform_import.py), and both use the graph through [`ksgraph/reader.py`](../ksgraph/reader.py).
 
 ```bash
-python -m pytest api/tests ksgraph/tests/test_catalog.py
+python -m pytest api/tests ksgraph/tests/test_catalog.py ksgraph/tests/test_platform_import.py
 ```
 
 Set `KG_TEST_ENDPOINT=http://localhost:8890` to also check that a loaded Virtuoso gives the same answer as the files at every address.

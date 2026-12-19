@@ -5,6 +5,7 @@ With KG_TEST_ENDPOINT set to a Virtuoso loaded by `tools/kg.py rebuild`, every a
 also asked there and must give the same answer as the files.
 """
 
+import json
 import os
 import subprocess
 import sys
@@ -17,7 +18,10 @@ from rdflib.compare import isomorphic
 
 from api.app import create_app
 from ksgraph import catalog
-from ksgraph.reader import FileReader, VirtuosoReader
+from ksgraph.platform_import import AlreadyExists, PlatformError
+from ksgraph.platform_import import Request as ImportRequest
+from ksgraph.platform_run import RunError
+from ksgraph.reader import FileReader, StoreUnavailable, VirtuosoReader
 from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
 
 EXPERT = "tatsuoka-1992-q-table2-items01-19"
@@ -75,9 +79,68 @@ def test_errors_are_json_with_a_message(client, url, status, message):
     assert list(response.json()) == ["error"] and message in response.json()["error"]
 
 
-def test_the_api_is_read_only(client):
+def test_structures_cannot_be_written_directly(client):
     assert client.post("/api/structures", json={}).status_code == 405
     assert client.delete(f"/api/structures/{EXPERT}").status_code == 405
+
+
+# --- imports: what is imported and refused is tested in ksgraph/tests/test_platform_import.py ---
+
+STEP = {"run": "3843f20a-c1ab-4ee8-881c-4714fcc1e03e", "step": "derive", "structure": {"id": "pr-new"}}
+
+
+class StandIn:
+    """An importer that records the request and answers with a structure the graph has, or an error."""
+
+    def __init__(self, answer):
+        self.answer, self.request = answer, None
+
+    def platform_step(self, request):
+        self.request = request
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return self.answer
+
+
+def test_an_import_answers_with_the_new_structure(reader, client):
+    importer = StandIn("pr-pisa-ita")
+    api = TestClient(create_app(reader, source="files", importer=importer))
+    assert api.get("/api/health").json()["imports"] is True
+    response = api.post("/api/imports/platform-step", json={
+        **STEP, "structure": {"id": "pr-new", "label": "New"}, "test": {"id": "math-1"}, "relation": "pr-x", "lang": "sr"})
+    assert response.status_code == 201 and response.headers["location"] == "/api/structures/pr-pisa-ita"
+    assert response.json() == client.get("/api/structures/pr-pisa-ita").json()
+    assert importer.request == ImportRequest(run=STEP["run"], step="derive", structure_id="pr-new", label="New",
+                                             test_id="math-1", relation="pr-x", lang="sr")
+
+
+@pytest.mark.parametrize("error, status", [
+    (RunError("cannot be converted"), 400), (catalog.NotFound("no run"), 404), (AlreadyExists("taken"), 409),
+    (PlatformError("platform down"), 502), (StoreUnavailable("Virtuoso down"), 503)])
+def test_import_errors(reader, error, status):
+    response = TestClient(create_app(reader, source="files", importer=StandIn(error))).post(
+        "/api/imports/platform-step", json=STEP)
+    assert (response.status_code, response.json()) == (status, {"error": str(error)})
+
+
+def test_imports_are_off_without_a_platform(client):
+    assert client.get("/api/health").json()["imports"] is False
+    response = client.post("/api/imports/platform-step", json=STEP)
+    assert response.status_code == 503 and "KG_PLATFORM_URL" in response.json()["error"]
+
+
+def test_only_named_web_pages_may_import(reader):
+    """A page needs the browser's permission (a preflight request) to send JSON; other bodies are refused."""
+    ask = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    importer = StandIn("pr-pisa-ita")
+    for origins, origin, allowed in ((None, "http://localhost:5173", False),
+                                     (["http://localhost:5173"], "http://localhost:5173", True),
+                                     (["http://localhost:5173"], "http://other.example", False)):
+        api = TestClient(create_app(reader, source="files", origins=origins, importer=importer))
+        assert (api.options("/api/imports/platform-step", headers={"Origin": origin, **ask}).status_code == 200) is allowed
+        simple = api.post("/api/imports/platform-step", content=json.dumps(STEP), headers={"Content-Type": "text/plain"})
+        assert simple.status_code == 400
+    assert importer.request is None
 
 
 @pytest.mark.parametrize("structure_id, suffix", [(EXPERT, "csv"), ("pr-pisa-iita-v2", "json"),
