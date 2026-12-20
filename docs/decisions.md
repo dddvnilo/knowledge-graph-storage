@@ -1,6 +1,15 @@
 # Design decisions
 
-Short records of decisions about the knowledge graph and why they were made. Newest first. How the model is used in practice: [ontology/README.md](../ontology/README.md).
+Short records of decisions about the knowledge graph and why they were made. Newest first.
+
+## 2026-12-20: The KST platform is a git submodule
+
+The platform is developed in its own repository, [andro02/kst-platform](https://github.com/andro02/kst-platform), which the SOTIS course grades separately; the copy in `platform/` was older and lacked `pks.ita`. `platform/` is now a git submodule pointing to that repository, at a fixed commit, so the path every tool and test here uses stays the same:
+
+- `ksgraph/tests/test_platform_contract.py` checks the fields and hashes the conversion relies on against the platform's real code, and no longer skips `pks.ita`;
+- `tools/platform_run.py` still runs analyses through `platform/docker-compose.yml`.
+
+At run time the graph uses the platform as a service, through its HTTP API (`ksgraph/platform_import.py`). Moving the submodule to a newer platform commit is a deliberate change (`git -C platform pull`, then commit), so the contract test runs against it before it is used. After cloning, `git submodule update --init` fetches the platform. How the model is used in practice: [ontology/README.md](../ontology/README.md).
 
 ## 2026-12-19: Imports through the API are fetched from the platform and kept twice
 

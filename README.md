@@ -266,7 +266,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `tools/platform_run.py` | runs one KST platform analysis in the platform's Docker image and saves the run as JSON, the input of `python -m ksgraph.platform_run` |
 | [`api/`](api/README.md) | HTTP API of the graph for the web interface and other services: structures, provenance, comparison, Learning Commons links and export, from Virtuoso or from the files, and import of results from the KST platform |
 | `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs and Q-matrix packages v0.1 into structures, holds Q-matrices in one shape whatever their source, exports structures and compares them; tests run with `pytest`, and also check every CQ query with rdflib, without Docker ([ksgraph/README.md](ksgraph/README.md)) |
-| `platform/` | KST analysis platform that calls R packages from Python, with graph integration planned |
+| `platform/` | git submodule: the KST analysis platform ([andro02/kst-platform](https://github.com/andro02/kst-platform)), which calls R and Python packages, stores runs and has an HTTP API and web interface. After cloning, `git submodule update --init` fetches it (or clone with `--recurse-submodules`) |
 
 ---
 
