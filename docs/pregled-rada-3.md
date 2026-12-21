@@ -76,7 +76,10 @@ ovim podacima.
 
 Oba modela su vrlo dosledna sama sa sobom, a Claude se na ovom testu bolje
 slaže sa ekspertom. Ranije GPT-6 Sol pokretanje (`tatsuoka-1992-q-llm-r1`,
-kappa 0,805) čuva se zasebno i nije u proseku. Detalji su u
+kappa 0,805) čuva se zasebno, dok prosek obuhvata šest pokretanja iz pilota.
+Stefan je naknadno u projektnoj prepisci potvrdio da je tu matricu
+generisao GPT-6 Sol. Njene vrednosti se u potpunosti poklapaju sa
+vrednostima iz prvog i trećeg Claude pokretanja. Detalji su u
 [izveštaju](izvestaj.md#ekspert-naspram-llm-a).
 
 ---
@@ -260,7 +263,4 @@ Ako je `platform/` ostao od stare kopije, u njemu može biti Python keš
   platformom.
 - **Otvorena pitanja:**
   - ko potvrđuje 7 predloženih Learning Commons mapiranja;
-  - ranije GPT-6 Sol pokretanje se u svih 171 ćeliji poklapa sa dva Claude
-    pokretanja, a model mu je naveden naknadno, pa njegovo poreklo treba
-    potvrditi pre odbrane;
   - konačan namespace umesto privremenog `https://example.org/`.

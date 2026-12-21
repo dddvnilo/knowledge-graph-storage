@@ -336,8 +336,10 @@ sve ćelije, iako su svakoj matrici ostale razlike u odnosu na ekspertsku.
 
 Ranije pokretanje GPT-6 Sol (`tatsuoka-1992-q-llm-r1`) sa 155/171 poklapanja
 i Cohenovom kapom 0,805 sačuvano je zasebno i izostavljeno iz proseka pilot
-serije. Ta matrica se u svih 171 ćelija poklapa sa prvim i trećim Claude
-pokretanjem. Rezultati opisuju šest pokretanja nad jednim testom.
+serije. Stefan je naknadno u projektnoj prepisci potvrdio da je ovu
+matricu generisao GPT-6 Sol. Njene vrednosti se u potpunosti poklapaju sa
+vrednostima iz prvog i trećeg Claude pokretanja. Rezultati pilota opisuju
+šest pokretanja nad jednim testom.
 Izračunavanje po pokretanju može se ponoviti pomoću CQ2, a Fleissova kapa
 pomoću `tools/compare.py --fleiss`. [Upit CQ2](../queries/cq2-qmatrix-agreement.rq)
 

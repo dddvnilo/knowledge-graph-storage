@@ -8,11 +8,11 @@ Poređenje koristi 19 zadataka i devet atributa (`A1`–`A9)) iz istog testa.
   objavljene zadatke 1–19. Izrazi zadataka potiču iz Dodatka I.
   [Tabela 2](https://files.eric.ed.gov/fulltext/ED352386.pdf#page=32) ·
   [Dodatak I](https://files.eric.ed.gov/fulltext/ED352386.pdf#page=49)
-- [AI CSV](llm.csv) je dostavljeni odgovor na prompt sa istim zadacima i
-  opisima atributa. Za ovo pokretanje je korisnik naknadno naveo model
-  **GPT-6 Sol**, sa javnim identifikatorom `gpt-6-sol`. [Izvorni zapis
-  porekla](ai-qmatrica-provenijencija.json) čuva prompt i stanje pre dopune
-  naziva modela. Vreme generisanja i parametri pokretanja su nepoznati.
+- [AI CSV](llm.csv) je odgovor modela **GPT-6 Sol** (`gpt-6-sol`) na prompt
+  sa istim zadacima i opisima atributa. Stefan je naknadno potvrdio model
+  u projektnoj prepisci. [Izvorni zapis porekla](ai-qmatrica-provenijencija.json)
+  čuva prompt i podatke zabeležene pri predaji. Vreme generisanja i
+  parametri pokretanja su nepoznati.
   [OpenAI dokumentacija modela](https://developers.openai.com/api/docs/models/gpt-6-sol)
 
 Obe matrice koriste iste identifikatore testa, zadataka i kompetencija.

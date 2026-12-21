@@ -393,7 +393,7 @@
     "inputs": [
       {
         "id": "fraction-addition-19items-9attrs-llm-record-r1",
-        "description": "Izvorni zapis porekla AI matrice. Korisnik je naknadno naveo GPT-6 Sol kao korišćeni model. Identifikator gpt-6-sol potiče iz javnog OpenAI kataloga modela. Vreme generisanja i parametri nisu dostupni u izvornom zapisu.",
+        "description": "Izvorni zapis porekla AI matrice. Stefan je naknadno u projektnoj prepisci potvrdio da je matricu generisao GPT-6 Sol. Identifikator gpt-6-sol potiče iz javnog OpenAI kataloga modela. Vreme generisanja i parametri pokretanja ostaju nepoznati.",
         "location": "examples/ingest/qmatrix/tatsuoka-1992/ai-qmatrica-provenijencija.json",
         "sha256": "71456fdad81d4f304dec500c9821f7e06630df91205b2fa8a2c50577c31ce3cb"
       }

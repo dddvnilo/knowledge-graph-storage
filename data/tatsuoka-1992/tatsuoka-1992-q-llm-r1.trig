@@ -73,7 +73,7 @@ zadatak,A1,A2,A3,A4,A5,A6,A7,A8,A9
 Ispod zaglavlja napiši tačno 19 redova po redosledu zadataka. U prvu kolonu stavi broj zadatka od 1 do 19, a zatim tačno devet vrednosti, odvojenih zarezom, redom za A1 do A9. Proveri da nijedan zadatak nije preskočen i da se nijedan red ne ponavlja.""" .
 
     source:fraction-addition-19items-9attrs-llm-record-r1 a prov:Entity ;
-        rdfs:label "Izvorni zapis porekla AI matrice. Korisnik je naknadno naveo GPT-6 Sol kao korišćeni model. Identifikator gpt-6-sol potiče iz javnog OpenAI kataloga modela. Vreme generisanja i parametri nisu dostupni u izvornom zapisu."@sr ;
+        rdfs:label "Izvorni zapis porekla AI matrice. Stefan je naknadno u projektnoj prepisci potvrdio da je matricu generisao GPT-6 Sol. Identifikator gpt-6-sol potiče iz javnog OpenAI kataloga modela. Vreme generisanja i parametri pokretanja ostaju nepoznati."@sr ;
         ks:location "examples/ingest/qmatrix/tatsuoka-1992/ai-qmatrica-provenijencija.json" ;
         ks:sha256 "71456fdad81d4f304dec500c9821f7e06630df91205b2fa8a2c50577c31ce3cb" .
 
