@@ -49,16 +49,22 @@ class AlreadyExists(ValueError):
 class Platform:
     """The HTTP API of the KST platform (github.com/andro02/kst-platform)."""
 
-    def __init__(self, url: str, *, public_url: str | None = None, timeout: float = 60) -> None:
+    def __init__(self, url: str, *, token: str | None = None, public_url: str | None = None,
+                 timeout: float = 60) -> None:
         self.url = url.rstrip("/")
         self.public_url = (public_url or url).rstrip("/")   # recorded in the graph; differs inside Docker
         self.timeout = timeout
+        # The platform's key of a service account; every run and dataset there belongs to someone.
+        self._headers = {"Authorization": f"Token {token}"} if token else {}
 
     def _get(self, path: str, what: str) -> requests.Response:
         try:
-            response = requests.get(f"{self.url}{path}", timeout=self.timeout)
+            response = requests.get(f"{self.url}{path}", headers=self._headers, timeout=self.timeout)
         except requests.RequestException as e:
             raise PlatformError(f"the KST platform does not answer at {self.url}") from e
+        if response.status_code == 401:
+            reason = "refused the key in" if self._headers else "needs a key: set"
+            raise PlatformError(f"the KST platform {reason} KG_PLATFORM_TOKEN (see api/README.md)")
         if response.status_code == 404:
             raise catalog.NotFound(f"the KST platform has no {what}")
         if response.status_code >= 400:

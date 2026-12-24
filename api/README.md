@@ -21,6 +21,7 @@ The API is at `http://127.0.0.1:8001/api/`, and `http://127.0.0.1:8001/docs` lis
 | `KG_API_HOST`, `KG_API_PORT` | where the API listens | `127.0.0.1`, `8001` |
 | `KG_API_ORIGINS` | web origins whose pages may call it, comma-separated | every page may read, none may import |
 | `KG_PLATFORM_URL` | base URL of the KST platform; without it the API only reads | |
+| `KG_PLATFORM_TOKEN` | the platform's service key, needed to import ([below](#importing-a-result-from-the-kst-platform)); can also be in `infra/.env` | |
 | `KG_PLATFORM_PUBLIC_URL` | the platform's address as users see it, recorded in the graph; needed when it differs, as in Docker | `KG_PLATFORM_URL` |
 | `KG_USER`, `KG_PASSWORD` | Virtuoso user for imports; the password can also be `DBA_PASSWORD` in `infra/.env` | `dba` |
 
@@ -101,6 +102,15 @@ curl -X POST http://127.0.0.1:8001/api/imports/platform-step -H "Content-Type: a
 ```
 
 The answer is 201 with the new structure, the same as `GET /api/structures/{id}`. It can be compared and exported at once.
+
+**The platform's key.** Every run and dataset on the platform belongs to someone, so the graph reads them with the key of a service account, which may read any run by its id but cannot change other people's data. Make it once in the platform's repository and put it in `infra/.env`:
+
+```bash
+docker compose run --rm web python web/manage.py service_key      # prints the key
+# infra/.env:  KG_PLATFORM_TOKEN=<the key>
+```
+
+Making a new key stops the old one from working. The key is a password: `infra/.env` is not in Git. Without it, or with a wrong one, an import answers 502 and says so.
 
 | Field | Meaning |
 |---|---|

@@ -5,9 +5,11 @@
   python -m api --platform URL  also import results from the KST platform at URL (or KG_PLATFORM_URL)
 
 Options can also be set in the environment, for running in a container: KG_ENDPOINT,
-KG_API_HOST, KG_API_PORT, KG_PLATFORM_URL, KG_PLATFORM_PUBLIC_URL (the platform's address as
-users see it, if it differs) and KG_API_ORIGINS (comma-separated web origins; by default
-every page may read, and none may import).
+KG_API_HOST, KG_API_PORT, KG_PLATFORM_URL, KG_PLATFORM_TOKEN (the platform's service key,
+needed to import; only from the environment or infra/.env, so that it does not show in the
+list of processes), KG_PLATFORM_PUBLIC_URL (the platform's address as users see it, if it
+differs) and KG_API_ORIGINS (comma-separated web origins; by default every page may read,
+and none may import).
 
 Importing into Virtuoso needs its user and password: KG_USER (default dba) and KG_PASSWORD
 or DBA_PASSWORD, also read from infra/.env, as for tools/kg.py.
@@ -56,7 +58,10 @@ def main(argv: list[str] | None = None) -> int:
         store, source = VirtuosoReader(args.endpoint), "virtuoso"
     importer = None
     if args.platform:
-        importer = Importer(Platform(args.platform, public_url=env.get("KG_PLATFORM_PUBLIC_URL")), store)
+        token = env.get("KG_PLATFORM_TOKEN", "").strip()
+        if not token:
+            print("Warning: KG_PLATFORM_TOKEN is not set, so the KST platform will refuse imports", file=sys.stderr)
+        importer = Importer(Platform(args.platform, token=token, public_url=env.get("KG_PLATFORM_PUBLIC_URL")), store)
 
     print(f"API over {source}: http://{args.host}:{args.port}/api/structures, documentation at /docs; "
           f"imports from {args.platform or 'nowhere'}")
