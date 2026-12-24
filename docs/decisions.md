@@ -2,6 +2,14 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first.
 
+## 2026-12-24: The graph reads the platform with a service key
+
+The platform now has user accounts, and its API answers only for the owner of a run. An import must read a run that any user sent, so the graph has a service account there (permission `runs.read_all`): its key may read any run, step and dataset by id. A user's own key would work only for that user's runs.
+
+- **The key comes from `KG_PLATFORM_TOKEN`,** in the environment or `infra/.env`, and is sent as `Authorization: Token <key>`. There is no command-line option for it, because arguments are visible in the list of processes.
+- **A missing or refused key is an error of its own** (502 with the name of the setting), not a run that "does not exist".
+- **The submodule moved to the platform's version with accounts,** together with this change, because the older import cannot read from it.
+
 ## 2026-12-20: The KST platform is a git submodule
 
 The platform is developed in its own repository, [andro02/kst-platform](https://github.com/andro02/kst-platform), which the SOTIS course grades separately; the copy in `platform/` was older and lacked `pks.ita`. `platform/` is now a git submodule pointing to that repository, at a fixed commit, so the path every tool and test here uses stays the same:

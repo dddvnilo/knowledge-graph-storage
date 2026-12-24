@@ -48,13 +48,16 @@ def detail(dataset: str = "pisa", **changes) -> dict:
 @pytest.fixture
 def platform(monkeypatch):
     """Answers of the platform by path; a test changes them to change what the platform says."""
+    sent = []
     answers = {
+        "headers sent": sent,
         f"/api/runs/{RUN}": detail(),
         f"/api/datasets/{DATASET}": {"id": DATASET, "name": "pisa.csv"},
         f"/api/datasets/{DATASET}/content": (EXAMPLES / "data" / "pisa.csv").read_bytes(),
     }
 
-    def get(url, timeout):
+    def get(url, headers, timeout):
+        sent.append(headers)
         answer = answers.get(url.removeprefix(URL), 404)
         if isinstance(answer, Exception):
             raise answer
@@ -82,6 +85,26 @@ def importer(root, *files: str, store=None) -> Importer:
 
 def request(step="derive", structure_id="pr-new", **more) -> Request:
     return Request(run=RUN, step=step, structure_id=structure_id, **more)
+
+
+# --- the platform's key ----------------------------------------------------------------------
+
+def test_the_key_goes_with_every_request(tmp_path, platform):
+    im = importer(tmp_path, "chain-sim/pr-chain-iita-v1.trig")
+    im.platform = Platform(URL, token="secret")
+    im.platform_step(request(test_id="math-1"))               # reads the run, the dataset and its file
+    assert len(platform["headers sent"]) >= 3
+    assert all(h == {"Authorization": "Token secret"} for h in platform["headers sent"])
+
+
+@pytest.mark.parametrize("token, message", [(None, "needs a key: set KG_PLATFORM_TOKEN"),
+                                            ("wrong", "refused the key in KG_PLATFORM_TOKEN")])
+def test_a_missing_or_wrong_key_is_named(tmp_path, platform, token, message):
+    platform[f"/api/runs/{RUN}"] = 401
+    im = importer(tmp_path, "pisa/pr-pisa-iita-v3.trig")
+    im.platform = Platform(URL, token=token)
+    with pytest.raises(PlatformError, match=message):
+        im.platform_step(request())
 
 
 # --- what is imported ------------------------------------------------------------------------
