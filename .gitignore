@@ -3,6 +3,9 @@ infra/virtuoso-data/
 infra/.env
 .env
 
+# Downloaded literature (PDFs) for the report; not redistributed
+materials/
+
 # Python
 __pycache__/
 *.pyc
