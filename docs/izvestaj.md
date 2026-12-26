@@ -7,8 +7,8 @@ Graf objedinjuje Q-matrice eksperta i jezičkih modela, standarde i progresije
 iz Learning Commons-a, strukture dobijene QUERY postupkom i strukture
 izvedene iz odgovora učenika. Uz svaku strukturu čuva njeno poreklo, pa se
 strukture iz različitih izvora porede upitima i izvoze za R i Python pakete.
-KST platforma koristi graf preko njegovog HTTP API-ja. Nedostaju još
-zajedničko pokretanje sa platformom i demonstracija (odeljak 9).
+Graf, njegov HTTP API i KST platforma pokreću se zajedno, jednom komandom.
+Nedostaje još demonstracija (odeljak 9).
 
 **Sadržaj**
 
@@ -21,6 +21,7 @@ zajedničko pokretanje sa platformom i demonstracija (odeljak 9).
 7. [Rezultati](#7-rezultati)
 8. [Provera ispravnosti](#8-provera-ispravnosti)
 9. [Šta još nije urađeno](#9-šta-još-nije-urađeno)
+10. [Zaključak](#10-zaključak)
 
 ---
 
@@ -406,9 +407,19 @@ platforma razgovaraju preko HTTP API-ja:
   izgubilo. Ako bilo šta ne prođe, ništa se ne čuva. Platforma ima
   korisničke naloge, pa graf čita sa servisnim ključem.
 
-Ceo krug je proban sa pravom platformom: PISA odgovori → IITA, ITA i prostor
-znanja na platformi → uvoz u graf → poređenje i poreklo → izvoz nazad na
-platformu, sa istim hash-om. [Uputstvo za API](../api/README.md)
+**Zajedničko pokretanje.** `docker compose up` u korenu repozitorijuma
+podiže Virtuoso sa učitanim podacima, API grafa i platformu. Platformin
+compose fajl se uključuje iz submodula bez izmena, a razlike su u jednom
+dodatnom fajlu. Servisni ključ se pravi automatski. API radi u Dockeru
+zajedno sa platformom: kada je bio van njega, oko jedan od 200 poziva sa
+platforme je pucao (Docker Desktop na Windows-u), a između kontejnera
+nijedan.
+
+Ceo krug je proban sa pravom platformom, a `tools/e2e.py` ga ponavlja nad
+pokrenutim sistemom: PISA odgovori → IITA, ITA, prostor znanja i njegovo
+slaganje sa odgovorima na platformi → slanje u graf sa stranice platforme →
+poređenje i poreklo → izvoz nazad na platformu, sa istim hash-om.
+[Uputstvo za API](../api/README.md)
 
 ---
 
@@ -447,7 +458,7 @@ Pored ručno napisanog primera, graf sadrži:
 
 | Podaci | Strukture |
 |---|---|
-| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992) i sedam LLM Q-matrica |
+| sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), njena ispravljena verzija i sedam LLM Q-matrica |
 | sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
 | QUERY | dve relacije i prostor znanja nad pet zadataka iz objavljenog rada; pilot relacija modela nad četiri Tatsuoka zadatka |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3, ITA i prostor znanja |
@@ -456,14 +467,14 @@ Pored ručno napisanog primera, graf sadrži:
 ### Ekspert naspram LLM-a
 
 GPT-6 Sol i Claude Sonnet 5.5 pokrenuti su po tri puta, sa istim promptom: 19
-zadataka i opisi devet atributa. Objavljena Tatsuoka matrica je referenca.
-Svih 171 ćelija bilo je poznato u svakom pokretanju. Claude pokretanja su iz
-tri zasebna razgovora.
+zadataka i opisi devet atributa. Referenca je objavljena Tatsuoka matrica,
+kao i njena ispravljena verzija (v. ispod). Svih 171 ćelija bilo je poznato u
+svakom pokretanju. Claude pokretanja su iz tri zasebna razgovora.
 
-| Model | Poklapanja sa ekspertom, po pokretanju (od 171) | Prosečna Cohenova kapa | Fleissova kapa, tri pokretanja |
-|---|---|---:|---:|
-| GPT-6 Sol | 149, 148, 148 | 0,726 | 0,976 |
-| Claude Sonnet 5.5 | 155, 157, 155 | 0,813 | 0,984 |
+| Model | Poklapanja sa objavljenom matricom, po pokretanju (od 171) | Prosečna Cohenova kapa, objavljena | Prosečna Cohenova kapa, ispravljena | Fleissova kapa, tri pokretanja |
+|---|---|---:|---:|---:|
+| GPT-6 Sol | 149, 148, 148 | 0,726 | 0,775 | 0,976 |
+| Claude Sonnet 5.5 | 155, 157, 155 | 0,813 | 0,862 | 0,984 |
 
 Oba modela su vrlo dosledna sama sa sobom: ista vrednost u sva tri
 pokretanja stoji u 168 (GPT-6 Sol), odnosno 169 (Claude) od 171 ćelije.
@@ -471,6 +482,17 @@ Razlike od eksperta se zato ponavljaju iz pokretanja u pokretanje. To je
 način na koji model kodira atribute, a ne slučajnost. Claude se na ovom
 testu u proseku slaže sa ekspertom za 4,3 procentna poena bolje. Rezultat
 važi za jedan test i jedan prompt.
+
+**Ispravka objavljene matrice.** U Tabeli 2 Tatsuoka izveštaja red „bar
+jedan sabirak ima ceo deo“ (A1) ima nulu, a red „oba sabirka imaju ceo deo“
+(A2) jedinicu za zadatke 5 i 16. To je nemoguće, jer drugi uslov povlači
+prvi: nazivi dva reda su zamenjeni. Objavljena matrica ostaje u grafu
+onakva kakva je. Ispravka je nova verzija (`prov:wasRevisionOf`) koja menja
+samo te četiri ćelije, uz obrazloženje za svaku, i pripisana je projektnom
+timu, a ne autorima. Modeli su te ćelije popunili prema opisima atributa,
+pa su četiri njihove „greške“ po pokretanju zapravo greške u tabeli. Sa
+ispravljenom matricom kapa raste za oko 0,05 kod oba modela, a njihov
+poredak ostaje isti.
 
 Ranije pokretanje GPT-6 Sol (`tatsuoka-1992-q-llm-r1`, kapa 0,805) čuva se u
 grafu zasebno i nije uključeno u proseke. Njegova matrica je u svih 171
@@ -558,6 +580,9 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
   drugom skladištu tiho vratio prazan rezultat.
 - **Virtuoso.** Svih osam CQ upita daje očekivane rezultate nad stvarnim
   podacima u Virtuosu 7.2.17. API daje iste odgovore iz Virtuosa i iz fajlova.
+- **Ceo krug.** `tools/e2e.py` nad pokrenutim sistemom prolazi put od
+  odgovora učenika do izvoza nazad na platformu (odeljak 5) i na kraju
+  uklanja strukture koje je uvezao.
 - **Izvoz (T11).** Ekspertska Q-matrica izvezena iz Virtuosa učitana je u R
   paket CDM 8.3-14 i Python paket flexpydcm 0.0.1. Svih 19 zadataka, 9
   atributa i 171 vrednost ostali su isti i u istom redosledu. Relacije i
@@ -570,7 +595,6 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 | | Stanje |
 |---|---|
-| Zajedničko pokretanje (T12) | API grafa i stranice grafa na platformi rade; nedostaju zajedničko pokretanje grafa, API-ja i platforme i test celog kruga |
 | Demonstracija (T13) | nije počela; svih sedam pitanja na jednom mestu, kroz veb platforme |
 | Learning Commons mapiranja | sedam predloga čeka potvrdu |
 | Namespace | `https://example.org/` je privremen |
@@ -579,6 +603,47 @@ Za opštiji zaključak o LLM Q-matricama potrebno je više testova i modela, uz
 zabeležene postavke modela. Od mera nedostaju Krippendorffova alfa,
 konsenzus struktura, intervali poverenja i poređenje na različitim nivoima,
 npr. zadaci naspram standarda, za koje su potrebna preslikavanja.
+
+---
+
+## 10. Zaključak
+
+Projekat je napravio zajednički graf znanja u kome Q-matrice, relacije
+preduslova, prostori znanja i progresije učenja iz pet vrsta izvora stoje
+pod istim modelom: od eksperta, jezičkih modela, QUERY postupka, metoda nad
+odgovorima učenika i Learning Commons-a. Uz svaku strukturu stoji njeno
+poreklo. Na svih sedam pitanja odgovara upit nad stvarnim podacima, izvoz je
+proveren u R i Python paketima, a graf i KST platforma rade zajedno,
+pokrenuti jednom komandom.
+
+Tri odluke su to omogućile:
+
+- **Svaka struktura u svom imenovanom grafu, poreklo u posebnom.** Verzije
+  iste strukture zato stoje jedna pored druge i porede se direktno, a da se
+  nijedna ne menja.
+- **Model ne prepušta ništa zaključivanju.** Q-matrica deklariše opseg, pa
+  nula ima značenje i pod pretpostavkom otvorenog sveta. Zatvorenja
+  relacija čuvaju se pri upisu, pa se strukture porede po onome što
+  impliciraju, a ne po tome kako su zapisane.
+- **Skladište se pravi iz repozitorijuma.** Svaki izvor ulazi preko svog
+  adaptera i istih provera, pa je sadržaj grafa uvek ponovljiv i proveren.
+
+Već prvi podaci pokazuju zašto je takav graf potreban. Jezički modeli su vrlo
+dosledni sami sa sobom, ali se od eksperta razlikuju na isti način u svakom
+pokretanju. Četiri od tih razlika pokazale su se kao greška u samoj
+objavljenoj ekspertskoj matrici. Ispravka je ušla kao nova verzija, a
+original je ostao. Različite metode, pa i različite verzije iste metode,
+daju nad istim odgovorima različite relacije preduslova. Atributi testa se
+preko Learning Commons-a povezuju sa progresijama standarda, ali ta
+preslikavanja su za sada samo predlozi. Nijedna od ovih razlika ne bi bila
+vidljiva bez struktura sačuvanih jedna pored druge, sa poreklom koje kaže
+odakle svaka potiče.
+
+Rezultati su ograničeni: jedan test i jedan prompt za jezičke modele, mali
+PISA skup i nepotvrđena preslikavanja. Zato ih ne treba čitati kao zaključke
+o metodama, nego kao pokazatelj da graf može da ih nosi. Grupa time dobija
+ono što je bio cilj projekta: zajedničku, uporedivu i ponovo upotrebljivu
+osnovu, u koju se novi testovi, modeli i metode dodaju bez izmene modela.
 
 ---
 
