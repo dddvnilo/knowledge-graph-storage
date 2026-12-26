@@ -64,9 +64,12 @@ matricom veće. Poredak modela je isti. Prosek po tri pilot pokretanja:
 
 ```bash
 python -m ingest.qmatrix_csv --input examples/ingest/qmatrix/tatsuoka-1992/expert-v2.csv --metadata examples/ingest/qmatrix/tatsuoka-1992/expert-v2.metadata.json --output examples/ingest/qmatrix/tatsuoka-1992/generated/expert-v2-package.json
-python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/expert-v2-package.json --out-dir data/tatsuoka-1992 --lang sr
+python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/expert-v2-package.json --out-dir data/tatsuoka-1992 --lang sr --labels examples/ingest/qmatrix/tatsuoka-1992/labels.json
 python tools/compare.py tatsuoka-1992-q-table2-items01-19-v2 tatsuoka-1992-q-claude-sonnet-5-5-pilot-r01
 ```
+
+Čitljivi nazivi matrica, testa i šeme atributa su u [labels.json](labels.json).
+Paket v0.1 ih nema, pa ih konverter čita odatle (`--labels`).
 
 ## Paketi za predaju
 
@@ -104,7 +107,7 @@ konverziju i poređenje iz korena repozitorijuma pokreni sledeće komande.
 ```powershell
 $pilotDir = 'examples/ingest/qmatrix/tatsuoka-1992/runs'
 $pilotPackages = @(Get-ChildItem "$pilotDir/generated/*-package.json" | ForEach-Object FullName)
-.\.venv\Scripts\python.exe -m ksgraph.qmatrix_package @pilotPackages --out-dir data/tatsuoka-1992 --lang sr
+.\.venv\Scripts\python.exe -m ksgraph.qmatrix_package @pilotPackages --out-dir data/tatsuoka-1992 --lang sr --labels examples/ingest/qmatrix/tatsuoka-1992/labels.json
 
 $expert = 'tatsuoka-1992-q-table2-items01-19'
 $gpt = 1..3 | ForEach-Object { 'tatsuoka-1992-q-gpt-6-sol-pilot-r{0:D2}' -f $_ }

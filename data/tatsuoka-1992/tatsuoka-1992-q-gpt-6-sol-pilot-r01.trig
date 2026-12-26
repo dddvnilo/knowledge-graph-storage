@@ -18,6 +18,7 @@
 
 meta:tatsuoka-1992-q-gpt-6-sol-pilot-r01 {
     struct:tatsuoka-1992-q-gpt-6-sol-pilot-r01 a ks:QMatrix ;
+        rdfs:label "GPT-6 Sol, pokretanje 1"@sr ;
         prov:wasAttributedTo agent:gpt-6-sol ;
         prov:wasDerivedFrom source:tatsuoka-1992-q-gpt-6-sol-pilot-r01-original-csv,
             source:tatsuoka-1992-q-gpt-6-sol-pilot-r01-prompt-record ;
@@ -130,7 +131,8 @@ scheme:tatsuoka-1992-fraction-addition-table2 {
         skos:inScheme scheme:tatsuoka-1992-fraction-addition-table2 ;
         skos:prefLabel "Mešoviti brojevi sa različitim imeniocima, kombinacija atributa prema Tabeli 2."@sr .
 
-    scheme:tatsuoka-1992-fraction-addition-table2 a ks:CompetencyScheme .
+    scheme:tatsuoka-1992-fraction-addition-table2 a ks:CompetencyScheme ;
+        skos:prefLabel "Atributi za sabiranje razlomaka (Tatsuoka i Tatsuoka, 1992)"@sr .
 }
 
 struct:tatsuoka-1992-q-gpt-6-sol-pilot-r01 {
@@ -292,6 +294,7 @@ struct:tatsuoka-1992-q-gpt-6-sol-pilot-r01 {
 
 test:tatsuoka-1992-fraction-addition-items01-19 {
     test:tatsuoka-1992-fraction-addition-items01-19 a ks:Test ;
+        rdfs:label "Sabiranje razlomaka, 19 zadataka (Tatsuoka i Tatsuoka, 1992)"@sr ;
         ks:hasItem t:item-01,
             t:item-02,
             t:item-03,

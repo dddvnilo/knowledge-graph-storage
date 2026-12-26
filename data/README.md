@@ -31,8 +31,9 @@ Q-matrices over the same 19 items of a fraction addition test and the same nine 
 They come from the packages v0.1 in [`examples/ingest/qmatrix/tatsuoka-1992/`](../examples/ingest/qmatrix/tatsuoka-1992/README.md), which also describes the sources. Each file holds one structure with everything it needs: the test with its items and their texts, the competency scheme, the Q-matrix and its provenance. Regenerate with:
 
 ```bash
-python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/expert-package.json \
-    examples/ingest/qmatrix/tatsuoka-1992/generated/llm-package.json --out-dir data/tatsuoka-1992 --lang sr
+python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/*-package.json \
+    examples/ingest/qmatrix/tatsuoka-1992/runs/generated/*-package.json --out-dir data/tatsuoka-1992 --lang sr \
+    --labels examples/ingest/qmatrix/tatsuoka-1992/labels.json
 ```
 
 Agreement between the published matrix and the first run (`python tools/compare.py tatsuoka-1992-q-table2-items01-19 tatsuoka-1992-q-llm-r1`, and CQ2):

@@ -1,0 +1,19 @@
+{
+  "structures": {
+    "tatsuoka-1992-q-table2-items01-19": "Ekspert: objavljena matrica (Tatsuoka i Tatsuoka, 1992)",
+    "tatsuoka-1992-q-table2-items01-19-v2": "Ekspert: ispravljena matrica (A1 i A2 u zadacima 5 i 16)",
+    "tatsuoka-1992-q-llm-r1": "GPT-6 Sol, ranije pokretanje",
+    "tatsuoka-1992-q-gpt-6-sol-pilot-r01": "GPT-6 Sol, pokretanje 1",
+    "tatsuoka-1992-q-gpt-6-sol-pilot-r02": "GPT-6 Sol, pokretanje 2",
+    "tatsuoka-1992-q-gpt-6-sol-pilot-r03": "GPT-6 Sol, pokretanje 3",
+    "tatsuoka-1992-q-claude-sonnet-5-5-pilot-r01": "Claude Sonnet 5.5, pokretanje 1",
+    "tatsuoka-1992-q-claude-sonnet-5-5-pilot-r02": "Claude Sonnet 5.5, pokretanje 2",
+    "tatsuoka-1992-q-claude-sonnet-5-5-pilot-r03": "Claude Sonnet 5.5, pokretanje 3"
+  },
+  "tests": {
+    "tatsuoka-1992-fraction-addition-items01-19": "Sabiranje razlomaka, 19 zadataka (Tatsuoka i Tatsuoka, 1992)"
+  },
+  "schemes": {
+    "tatsuoka-1992-fraction-addition-table2": "Atributi za sabiranje razlomaka (Tatsuoka i Tatsuoka, 1992)"
+  }
+}
