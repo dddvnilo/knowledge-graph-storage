@@ -2,6 +2,8 @@
 
 A local Virtuoso triple store in Docker, plus `tools/kg.py`, a small command-line tool for loading data, running queries and checking that the store works. All commands below are run from the repository root unless they say `cd infra`.
 
+To run Virtuoso together with the graph's API and the KST platform, use [`docker-compose.yml`](../README.md#run-the-whole-system) in the repository root instead. The two have separate databases and both use port 8890, so stop one before starting the other.
+
 ## Requirements
 
 - Docker (on Windows and macOS: Docker Desktop)

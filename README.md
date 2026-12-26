@@ -2,7 +2,7 @@
  
 A shared knowledge graph for a research group working on Knowledge Space Theory (KST) and Cognitive Diagnostic Models (CDM). It stores knowledge structures (Q-matrices, prerequisite relations, knowledge spaces) from many sources. For each structure it records where the structure came from, so that versions from different sources can be compared and exported for analysis.
  
-> **Status: version 0.1 of the graph and its command-line tools.** The store includes the expert Q-matrix and seven LLM runs for fraction addition, mapped Learning Commons progressions, IITA structures from PISA and simulated responses, and QUERY structures from a published replay and a four-item LLM pilot. The CQ1–CQ7 queries and QUERY import and export were verified on Virtuoso. Platform integration and the end-to-end demonstration (T12–T13) are pending. [Project report](docs/izvestaj.md)
+> **Status: version 0.1 of the graph and its command-line tools.** The store includes the expert Q-matrix and seven LLM runs for fraction addition, mapped Learning Commons progressions, IITA structures from PISA and simulated responses, and QUERY structures from a published replay and a four-item LLM pilot. The CQ1–CQ7 queries and QUERY import and export were verified on Virtuoso. The graph and the KST platform run together with one command (below). The demonstration (T13) is pending. [Project report](docs/izvestaj.md)
  
 ---
  
@@ -15,6 +15,29 @@ A shared knowledge graph for a research group working on Knowledge Space Theory 
 - The ontology uses OWL, SKOS and PROV-O. Virtuoso stores the named graphs and answers SPARQL queries. [Data model](ontology/README.md)
 ---
  
+## Run the whole system
+
+With Docker (Compose 2.24 or newer) and nothing else installed:
+
+```bash
+git submodule update --init          # the KST platform; again after a pull that moves it
+docker compose up --build
+```
+
+The first start builds the images and can take about 20 minutes. Then:
+
+| What | Where |
+|---|---|
+| KST platform: accounts, data, analyses, the graph's pages | http://localhost:8000 |
+| the graph's HTTP API | http://localhost:8001/docs |
+| Virtuoso's SPARQL endpoint | http://localhost:8890/sparql |
+
+`docker compose run --rm e2e` checks the whole circle on the running system. `docker compose down` stops it and keeps accounts and runs; `docker compose down -v` deletes them. Structures sent to the graph are files in `data/imported/`, so they stay in both cases.
+
+Virtuoso is emptied and filled from the files in `store.toml` on every start.
+
+---
+
 ## Original task description
  
 Project 6 of the Semantic Web course (in Serbian, verbatim):
@@ -239,13 +262,13 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
  
 - Which additional R and Python packages are needed beyond the verified Q-matrix export to CDM and flexpydcm?
 - Are separate human QUERY judgements needed for the Tatsuoka items in the final demonstration?
-- How should the KST platform expose graph ingestion, comparison and export to its users?
 ---
  
 ## Repository contents
 
 | Path | What |
 |---|---|
+| [`docker-compose.yml`](docker-compose.yml) | the whole system: Virtuoso with the data loaded, the graph's HTTP API and the KST platform ([Run the whole system](#run-the-whole-system)) |
 | `infra/` | local Virtuoso in Docker; setup and usage in [infra/README.md](infra/README.md) |
 | `store.toml` | the list of files that make up the store; `python tools/kg.py rebuild --yes` loads them into an empty store |
 | `ontology/` | the ontology [`ks.ttl`](ontology/ks.ttl) and how the data model uses named graphs: [ontology/README.md](ontology/README.md) |
@@ -263,6 +286,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `tools/check_rdf.py` | checks the files in `store.toml` for the rules the store does not enforce (closures, scopes, metadata, Q-matrix cells, revisions, consistent descriptions; table in [ontology/README.md](ontology/README.md#named-graphs)) |
 | `tools/export.py` | exports a structure from the files or from Virtuoso, with its provenance: a Q-matrix as CSV for CDM packages, a prerequisite relation or knowledge space as JSON for the KST platform (or its content hash) |
 | `tools/compare.py` | compares structures of one kind from the files or from Virtuoso: each candidate against a reference, a source × source matrix of one measure (`--pairwise`), or Fleiss' kappa of several Q-matrices (`--fleiss`) |
+| `tools/e2e.py` | walks the whole circle on the running system: responses, analyses, import into the graph, comparison, provenance and export back |
 | `tools/platform_run.py` | runs one KST platform analysis in the platform's Docker image and saves the run as JSON, the input of `python -m ksgraph.platform_run` |
 | [`api/`](api/README.md) | HTTP API of the graph for the web interface and other services: structures, provenance, comparison, Learning Commons links and export, from Virtuoso or from the files, and import of results from the KST platform |
 | `ksgraph/` | Python package shared by the tools: reads and checks the files in `store.toml`, builds IRIs, writes content and metadata graphs with provenance and deterministic TriG, converts KST platform runs and Q-matrix packages v0.1 into structures, holds Q-matrices in one shape whatever their source, exports structures and compares them; tests run with `pytest`, and also check every CQ query with rdflib, without Docker ([ksgraph/README.md](ksgraph/README.md)) |

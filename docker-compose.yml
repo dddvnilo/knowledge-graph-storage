@@ -1,0 +1,102 @@
+# The whole system: the graph in Virtuoso, its HTTP API and the KST platform.
+#
+#   git submodule update --init      # once, and after a pull that moves platform/
+#   docker compose up --build
+#
+#   Platform (web):   http://localhost:8000
+#   Graph API:        http://localhost:8001/docs
+#   SPARQL endpoint:  http://localhost:8890/sparql
+#
+#   docker compose run --rm e2e      # checks the whole circle on the running system
+#   docker compose down              # stops it; accounts and runs are kept (-v deletes them)
+#
+# Needs Docker Compose 2.24 or newer. infra/docker-compose.yml runs Virtuoso alone.
+
+name: knowledge-graph
+
+include:
+  - path: [platform/docker-compose.yml, infra/platform.override.yml]
+
+x-graph: &graph
+  image: knowledge-graph-api
+  build: api
+  volumes:
+    - .:/app
+
+x-store: &store
+  KG_ENDPOINT: http://virtuoso:8890
+  KG_PASSWORD: &password ${DBA_PASSWORD:-local-only}      # reachable from this computer only
+
+services:
+  virtuoso:
+    image: openlink/virtuoso-opensource-7:7.2.17
+    environment:
+      DBA_PASSWORD: *password
+      VIRT_SPARQL_ResultSetMaxRows: 100000
+    ports:
+      - "127.0.0.1:8890:8890"
+    volumes:
+      - virtuoso-data:/database
+
+  # Fills Virtuoso from the files in store.toml on every start, imports in data/imported/ included.
+  load:
+    <<: *graph
+    environment: *store
+    command: sh -c "python tools/kg.py status --wait 120 && python tools/kg.py rebuild --yes"
+    depends_on:
+      - virtuoso
+
+  # The key the graph reads the platform with (api/README.md). Made once, because a new key stops the old one.
+  platform-key:
+    build: platform
+    environment:
+      DATABASE_URL: postgresql://ksplatform:ksplatform@db:5432/ksplatform
+    command: sh -c "test -s /keys/platform || python web/manage.py service_key > /keys/platform"
+    volumes:
+      - ./platform:/app
+      - keys:/keys
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    <<: *graph
+    environment:
+      <<: *store
+      KG_API_HOST: 0.0.0.0
+      KG_PLATFORM_URL: http://web:8000
+      KG_PLATFORM_PUBLIC_URL: http://localhost:8000
+    command: sh -c 'KG_PLATFORM_TOKEN="$$(cat /keys/platform)" exec python -m api'
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - .:/app
+      - keys:/keys:ro
+    depends_on:
+      load:
+        condition: service_completed_successfully
+      platform-key:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8001/api/health', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+
+  e2e:
+    <<: *graph
+    profiles: [test]
+    environment:
+      <<: *store
+      PLATFORM_URL: http://web:8000
+      GRAPH_API_URL: http://api:8001
+    command: python tools/e2e.py
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+volumes:
+  virtuoso-data:
+  keys:

@@ -4,6 +4,8 @@ The graph for the web interface and for other services, as JSON: reading everyth
 
 ## Start it
 
+With the KST platform and Virtuoso, everything connected: `docker compose up` in the repository root ([README](../README.md#run-the-whole-system)). The API alone:
+
 From the repository root, with Python 3.11+:
 
 ```bash
@@ -110,7 +112,7 @@ docker compose run --rm web python web/manage.py service_key      # prints the k
 # infra/.env:  KG_PLATFORM_TOKEN=<the key>
 ```
 
-Making a new key stops the old one from working. The key is a password: `infra/.env` is not in Git. Without it, or with a wrong one, an import answers 502 and says so.
+The joint [`docker-compose.yml`](../docker-compose.yml) makes this key itself, so do not run the command there: making a new key stops the old one from working. If that happens, `docker compose down` and `docker volume rm knowledge-graph_keys` make it start with a new one. The key is a password: `infra/.env` is not in Git. Without it, or with a wrong one, an import answers 502 and says so.
 
 | Field | Meaning |
 |---|---|
