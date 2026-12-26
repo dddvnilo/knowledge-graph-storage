@@ -2,6 +2,14 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first.
 
+## 2026-12-26: The published expert matrix is corrected in a new version
+
+In Table 2 of Tatsuoka and Tatsuoka (1992), the values of `A1` (at least one addend has a whole part) and `A2` (both have) contradict their descriptions in items 5 and 16; the names of the two rows were probably swapped. The transcription is faithful: the scanned table was checked.
+
+- **The published matrix stays as it is.** `tatsuoka-1992-q-table2-items01-19-v2` is a revision of it (`prov:wasRevisionOf`) that changes only those four cells, each with its rationale. This is what versions in the graph are for: what was published, what was corrected and why can all be read and compared.
+- **The correction is attributed to the project team,** not to the authors. Its plan states the rule, and a test applies it to the expressions of the items, so nobody has to take it on trust.
+- **CQ2 compares every LLM run with both versions.** The models followed the descriptions, so four cells per run counted as errors: the mean kappa of the pilot runs rises from 0.726 to 0.775 (GPT-6 Sol) and from 0.813 to 0.862 (Claude Sonnet 5.5). Their order does not change.
+
 ## 2026-12-26: The whole system starts with one docker compose
 
 `docker-compose.yml` in the root runs Virtuoso, the graph's API and the KST platform, and `tools/e2e.py` checks the circle between them.

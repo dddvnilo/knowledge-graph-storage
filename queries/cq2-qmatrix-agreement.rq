@@ -29,6 +29,14 @@ WHERE {
         (struct:tatsuoka-1992-q-table2-items01-19 struct:tatsuoka-1992-q-claude-sonnet-5-5-pilot-r01)
         (struct:tatsuoka-1992-q-table2-items01-19 struct:tatsuoka-1992-q-claude-sonnet-5-5-pilot-r02)
         (struct:tatsuoka-1992-q-table2-items01-19 struct:tatsuoka-1992-q-claude-sonnet-5-5-pilot-r03)
+        (struct:tatsuoka-1992-q-table2-items01-19 struct:tatsuoka-1992-q-table2-items01-19-v2)   # published vs. corrected (A1 and A2 in items 5 and 16)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-llm-r1)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-gpt-6-sol-pilot-r01)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-gpt-6-sol-pilot-r02)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-gpt-6-sol-pilot-r03)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-claude-sonnet-5-5-pilot-r01)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-claude-sonnet-5-5-pilot-r02)
+        (struct:tatsuoka-1992-q-table2-items01-19-v2 struct:tatsuoka-1992-q-claude-sonnet-5-5-pilot-r03)
       }
       GRAPH ?a { ?a ks:coversItem ?item ; ks:coversCompetency ?comp }
       GRAPH ?b { ?b ks:coversItem ?item ; ks:coversCompetency ?comp }

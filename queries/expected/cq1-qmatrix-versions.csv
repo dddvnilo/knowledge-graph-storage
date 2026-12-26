@@ -12,3 +12,4 @@ struct:tatsuoka-1992-q-gpt-6-sol-pilot-r03,ks:LLMElicitation,agent:gpt-6-sol,pla
 struct:tatsuoka-1992-q-llm-r1,ks:LLMElicitation,agent:gpt-6-sol,plan:fraction-addition-19items-9attrs-prompt-v1,,r1,,
 struct:tatsuoka-1992-q-table2-items01-19,ks:ExpertElicitation,agent:kikumi-k-tatsuoka,plan:tatsuoka-1992-fraction-addition-task-analysis,,,,
 struct:tatsuoka-1992-q-table2-items01-19,ks:ExpertElicitation,agent:maurice-m-tatsuoka,plan:tatsuoka-1992-fraction-addition-task-analysis,,,,
+struct:tatsuoka-1992-q-table2-items01-19-v2,ks:ExpertElicitation,agent:knowledge-graph-project-team,plan:tatsuoka-1992-table2-a1-a2-correction,v2,,struct:tatsuoka-1992-q-table2-items01-19,2026-12-26T11:45:31Z
