@@ -2,6 +2,16 @@
 
 Short records of decisions about the knowledge graph and why they were made. Newest first.
 
+## 2026-12-26: The whole system starts with one docker compose
+
+`docker-compose.yml` in the root runs Virtuoso, the graph's API and the KST platform, and `tools/e2e.py` checks the circle between them.
+
+- **The API runs inside Docker.** With the platform in Docker and the API outside it, about 1 in 200 calls from the platform hung for 10 seconds and failed (Docker Desktop on Windows; 12 of 5,368 calls in one test, 4 of 830 in another). Between containers, 6,000 of 6,000 succeeded.
+- **The platform's own compose file is included, not copied.** It comes from the submodule, and `infra/platform.override.yml` holds the only differences: the address of the graph's API, no published database port, and no test suite at start.
+- **Virtuoso is filled on every start** from `store.toml`, so it always matches the files. Imports are files too (`data/imported/`), so they come back.
+- **The platform's service key is made automatically,** once, and kept in a volume that only the two services see.
+- **The API and Virtuoso listen on this computer only,** because neither asks who is calling.
+
 ## 2026-12-24: The graph reads the platform with a service key
 
 The platform now has user accounts, and its API answers only for the owner of a run. An import must read a run that any user sent, so the graph has a service account there (permission `runs.read_all`): its key may read any run, step and dataset by id. A user's own key would work only for that user's runs.

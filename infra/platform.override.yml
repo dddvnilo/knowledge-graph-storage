@@ -1,0 +1,14 @@
+# What changes in the KST platform's own docker-compose.yml when ../docker-compose.yml
+# runs it together with the graph.
+services:
+  web:
+    environment:
+      KG_API_URL: http://api:8001      # inside the Docker network, whatever is set outside it
+
+  # Only the platform uses its database, so the port stays free for others.
+  db:
+    ports: !reset []
+
+  # The platform's test suite; it is not part of the running system.
+  app:
+    profiles: [platform-tests]
