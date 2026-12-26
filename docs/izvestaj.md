@@ -8,19 +8,19 @@ iz Learning Commons-a, strukture dobijene QUERY postupkom i strukture
 izvedene iz odgovora učenika. Uz svaku strukturu čuva njeno poreklo, pa se
 strukture iz različitih izvora porede upitima i izvoze za R i Python pakete.
 KST platforma koristi graf preko njegovog HTTP API-ja. Nedostaju još
-teorijski deo, zajedničko pokretanje sa platformom i demonstracija
-(odeljak 8).
+zajedničko pokretanje sa platformom i demonstracija (odeljak 9).
 
 **Sadržaj**
 
 1. [Problem i cilj](#1-problem-i-cilj)
-2. [Pitanja na koja graf odgovara](#2-pitanja-na-koja-graf-odgovara)
-3. [Model podataka](#3-model-podataka)
-4. [Ulaz u graf i izlaz iz njega](#4-ulaz-u-graf-i-izlaz-iz-njega)
-5. [Poređenje struktura](#5-poređenje-struktura)
-6. [Rezultati](#6-rezultati)
-7. [Provera ispravnosti](#7-provera-ispravnosti)
-8. [Šta još nije urađeno](#8-šta-još-nije-urađeno)
+2. [Pozadina](#2-pozadina)
+3. [Pitanja na koja graf odgovara](#3-pitanja-na-koja-graf-odgovara)
+4. [Model podataka](#4-model-podataka)
+5. [Ulaz u graf i izlaz iz njega](#5-ulaz-u-graf-i-izlaz-iz-njega)
+6. [Poređenje struktura](#6-poređenje-struktura)
+7. [Rezultati](#7-rezultati)
+8. [Provera ispravnosti](#8-provera-ispravnosti)
+9. [Šta još nije urađeno](#9-šta-još-nije-urađeno)
 
 ---
 
@@ -51,7 +51,139 @@ Cilj je jedan zajednički graf u kome:
 
 ---
 
-## 2. Pitanja na koja graf odgovara
+## 2. Pozadina
+
+### 2.1 Strukture znanja: KST i CDM
+
+Teorija prostora znanja (Doignon i Falmagne, 1985; 1999) opisuje znanje
+učenika skupom zadataka koje ume da reši. Taj skup je njegovo **stanje
+znanja**, a familija svih mogućih stanja je **struktura znanja**. Ako je
+unija dva stanja uvek ponovo stanje, struktura je **prostor znanja**.
+Relacija preduslova je sažetiji zapis: a je preduslov za b ako svako stanje
+koje sadrži b sadrži i a. Kada je struktura zatvorena i za uniju i za presek,
+relacija i prostor jedno drugo potpuno određuju. U opštem slučaju prostor
+nosi više informacija. Na primer, QUERY sa pitanjima o skupovima zadataka
+daje prostor koji se ne svodi na relaciju. Zato graf čuva obe vrste
+struktura, a prostor izračunat iz relacije beleži kao transformaciju.
+
+Strukture se dobijaju na dva načina:
+
+- **Od eksperta.** Postupak QUERY pita eksperta da li učenik koji ne reši
+  neke zadatke neće rešiti ni zadatak q. Iz odgovora gradi prostor znanja, a
+  pitanja čiji odgovor sledi iz prethodnih preskače (Koppen i Doignon, 1990;
+  Falmagne i sar., 1990).
+- **Iz odgovora učenika.** Analiza stabla zadataka, ITA (Van Leeuwe, 1974),
+  i njena induktivna varijanta IITA (Schrepp, 2003; paket DAKS, Ünlü i
+  Sargin, 2010) izvode relaciju preduslova iz toga koliko je odgovora krše.
+  Koliko struktura odgovara podacima ocenjuju probabilistički modeli kao što
+  je BLIM (Heller i Wickelmaier, 2013).
+
+Kognitivno dijagnostički modeli polaze od **Q-matrice** (Tatsuoka, 1983),
+koja kaže koje atribute traži svaki zadatak. Modeli kao DINA i G-DINA (paket
+CDM, George i sar., 2016) iz odgovora i Q-matrice procenjuju koje atribute
+učenik ima. Q-matrica je hipoteza, a ne podatak. Greške u njoj, i dodate i
+izostavljene jedinice, kvare procene parametara i klasifikaciju učenika
+(Rupp i Templin, 2008). Zato je važno porediti Q-matrice iz različitih
+izvora pre nego što se jedna od njih koristi.
+
+Dve oblasti su bliže nego što izgleda. Kada se zadacima dodele veštine,
+svaki skup veština određuje jedno stanje znanja (Düntsch i Gediga, 1995), a
+pojedini CDM i KST modeli su formalno ekvivalentni (Heller i sar., 2015).
+Q-matrica, relacija preduslova i prostor znanja su tako različiti pogledi na
+isto znanje, pa imaju mesto u istom grafu.
+
+**Jezički modeli kao izvor.** Novija istraživanja porede Q-matrice jezičkih
+modela sa ekspertskim. Na kratkom testu oduzimanja razlomaka ChatGPT-4o se u
+velikoj meri poklopio sa ekspertima. Na testu razumevanja pročitanog
+najbolji model dostigao je κ = 0,63 sa validiranom matricom, a novije
+verzije modela, ispitane nekoliko meseci kasnije, slagale su se slabije
+(Fan i sar., 2026). Iz toga slede dva zahteva za graf: uz svaku matricu mora
+stajati tačna verzija modela i prompt, a matrice iz različitih izvora treba
+čuvati jednu pored druge, a ne zamenjivati jednu drugom.
+
+### 2.2 Grafovi znanja u obrazovanju
+
+Graf znanja je graf podataka čiji čvorovi predstavljaju entitete, a grane
+veze među njima, i koji služi da prikuplja i prenosi znanje (Hogan i sar.,
+2021). Pregled 120 radova iz perioda 2019–2023. izdvaja pet oblasti primene
+u obrazovanju: personalizovano učenje, planiranje kurikuluma, mape pojmova,
+semantičku pretragu i odgovaranje na pitanja. Isti pregled beleži da mnogi
+radovi slabo opisuju kako je graf napravljen (Abu-Salih i Alotaibi, 2024).
+Česta tema su veze preduslova između pojmova, koje se izvode automatski, npr.
+iz materijala kurseva (Pan i sar., 2017).
+
+Ovaj projekat ima drugačiji cilj. Ne gradi jedan graf pojmova kao konačan
+odgovor, nego istraživačku osnovu u kojoj više struktura nad istim
+zadacima, iz različitih izvora, stoji jedna pored druge. Zato je poreklo deo
+modela, a ne dodatak. Isto traže i principi FAIR: da bi podaci bili ponovo
+upotrebljivi, moraju biti opisani detaljnim poreklom (Wilkinson i sar.,
+2016).
+
+**Kompetencije i standardi.** Liste kompetencija se obično objavljuju kao
+kontrolisani rečnici. Evropska klasifikacija ESCO, na primer, objavljuje
+veštine i zanimanja u SKOS-u (European Commission, b. d.). Learning Commons,
+obrazovni program Chan Zuckerberg Initiative-a, objedinjuje Common Core
+standarde iz mreže 1EdTech CASE i progresije učenja. Math Coherence Map
+potiče od organizacije Student Achievement Partners. Njena veza
+`buildsTowards` kaže da savladavanje jednog standarda pomaže uspehu u
+drugom, ali ne propisuje strog redosled (Learning Commons, b. d.). Zato je u
+modelu progresija, a ne preduslov.
+
+### 2.3 Zapis porekla
+
+Poreklo je informacija o entitetima, aktivnostima i ljudima koji su
+učestvovali u nastanku nekog podatka, na osnovu koje se procenjuju njegov
+kvalitet i pouzdanost (Moreau i Missier, 2013). PROV-O (Lebo i sar., 2013)
+zapisuje poreklo u RDF-u preko tri osnovne klase: entitet, aktivnost i agent.
+Povezuju ih svojstva kao što su `prov:wasGeneratedBy`, `prov:used`,
+`prov:wasDerivedFrom` i `prov:wasAttributedTo`. Kvalifikovana asocijacija
+dodaje i plan po kome je agent radio, npr. prompt.
+
+Kod poređenja struktura poreklo je uslov da poređenje ima smisla. Slaganje
+dve Q-matrice znači nešto tek kada se zna koji model, koja verzija i koji
+prompt stoje iza svake. Razlika dve relacije preduslova može se tumačiti tek
+kada se zna da su izvedene iz istih odgovora.
+
+Imenovani grafovi su uvedeni upravo da bi se o skupu trojki moglo govoriti
+kao o celini: ko ga je objavio, kada i koliko mu se veruje (Carroll i sar.,
+2005). Nanopublikacije koriste isti obrazac: tvrdnja je u jednom imenovanom
+grafu, a njeno poreklo u drugom (Groth i sar., 2010). Model ovog projekta
+isto razdvaja strukturu (`struct:S`) i njeno poreklo (`meta:S`).
+
+### 2.4 Standardi semantičkog veba
+
+Tabela povezuje potrebe projekta sa standardima W3C (Cyganiak i sar., 2014;
+W3C, 2012; 2013; 2014) i skladištem koje ih koristi:
+
+| Potreba | Standard | Upotreba u modelu |
+|---|---|---|
+| podaci iz više izvora, sa jedinstvenim identifikatorima | RDF 1.1, IRI | svaki zadatak, kompetencija i struktura ima IRI |
+| više verzija iste strukture jedna pored druge | imenovani grafovi, TriG | svaka struktura ima graf sadržaja i graf porekla |
+| poreklo | PROV-O | aktivnost, agent, plan, ulazi |
+| liste kompetencija i veze između njih | SKOS | šeme kompetencija i preslikavanja između njih |
+| rečnik modela | OWL 2 | deklaracije klasa i svojstava, bez zaključivanja |
+| upiti | SPARQL 1.1 | `GRAPH` bira strukturu, putanja `prov:wasDerivedFrom+` prati poreklo |
+| skladište | Virtuoso | RDF u relacionom sistemu, sa imenovanim grafovima |
+
+Dve osobine ovih standarda direktno su oblikovale model:
+
+- **Otvoreni svet.** RDF i OWL rade po pretpostavci otvorenog sveta:
+  odsustvo trojke ne znači da tvrdnja nije tačna (Hogan i sar., 2021). Za
+  Q-matricu to znači da se nula ne može zaključiti iz toga što trojke nema.
+  Zato struktura deklariše svoj opseg, i tek unutar njega odsustvo znači 0
+  (odeljak 4).
+- **Preslikavanje bez spajanja.** SKOS veze između šema (`exactMatch`,
+  `broadMatch`, `relatedMatch`) povezuju pojmove iz različitih šema, a ne
+  tvrde da su isti (Miles i Bechhofer, 2009). Tako atributi testa i
+  standardi Learning Commons-a ostaju svaki u svojoj šemi.
+
+Virtuoso je zadat postavkom projekta. To je relacioni sistem prilagođen za
+RDF i SPARQL (Erling i Mikhailov, 2009). Njegova ograničenja koja su uticala
+na model opisana su u odeljku 4.
+
+---
+
+## 3. Pitanja na koja graf odgovara
 
 Model je projektovan prema sedam pitanja. Smatra se dovoljnim kada na svako
 od njih odgovara jedan upit.
@@ -71,19 +203,15 @@ rezultati, sa kojima se automatski poredi.
 
 ---
 
-## 3. Model podataka
+## 4. Model podataka
 
 ### Rečnici
 
-Model koristi standardne rečnike i dodaje samo ono što u njima ne postoji:
-
-- **PROV-O** za poreklo. Struktura je `prov:Entity`, njen nastanak je
-  `prov:Activity`, a ekspert, LLM ili program je `prov:Agent`.
-- **SKOS** za kompetencije i veze između različitih lista kompetencija
-  (`skos:exactMatch`, `skos:broadMatch`, `skos:relatedMatch`).
-- **OWL** samo za deklaracije klasa i svojstava. Zaključivanje se ne koristi.
-  Podaci eksplicitno sadrže sve što upitima treba, pa upiti ne zavise od toga
-  šta skladište ume da zaključi.
+Model koristi standarde iz odeljka 2.4 i dodaje samo ono što u njima ne
+postoji. Struktura je `prov:Entity`, njen nastanak je `prov:Activity`, a
+ekspert, LLM ili program je `prov:Agent`. Kompetencije su SKOS pojmovi.
+Zaključivanje se ne koristi: podaci eksplicitno sadrže sve što upitima
+treba, pa upiti ne zavise od toga šta skladište ume da zaključi.
 
 Sopstveni rečnik `ks:` dodaje vrste struktura (`ks:QMatrix`,
 `ks:PrerequisiteRelation`, `ks:LearningProgression`, `ks:KnowledgeSpace`),
@@ -213,7 +341,7 @@ isti IRI. Osnova `https://example.org/` je privremena.
 
 ---
 
-## 4. Ulaz u graf i izlaz iz njega
+## 5. Ulaz u graf i izlaz iz njega
 
 ```text
  ekspert, LLM ─────► paket Q-matrice ──┐
@@ -284,7 +412,7 @@ platformu, sa istim hash-om. [Uputstvo za API](../api/README.md)
 
 ---
 
-## 5. Poređenje struktura
+## 6. Poređenje struktura
 
 | Pristup | Pitanje | Gde se računa |
 |---|---|---|
@@ -313,7 +441,7 @@ pa platforma) umesto jednog upita.
 
 ---
 
-## 6. Rezultati
+## 7. Rezultati
 
 Pored ručno napisanog primera, graf sadrži:
 
@@ -416,7 +544,7 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ---
 
-## 7. Provera ispravnosti
+## 8. Provera ispravnosti
 
 - **Testovi bez skladišta.** Automatizovani testovi rade bez Dockera i
   Virtuosa. Proveravaju da se svako pravilo modela aktivira na namerno
@@ -438,11 +566,10 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 
 ---
 
-## 8. Šta još nije urađeno
+## 9. Šta još nije urađeno
 
 | | Stanje |
 |---|---|
-| Teorijski deo (T1) | u izradi |
 | Zajedničko pokretanje (T12) | API grafa i stranice grafa na platformi rade; nedostaju zajedničko pokretanje grafa, API-ja i platforme i test celog kruga |
 | Demonstracija (T13) | nije počela; svih sedam pitanja na jednom mestu, kroz veb platforme |
 | Learning Commons mapiranja | sedam predloga čeka potvrdu |
@@ -457,22 +584,70 @@ npr. zadaci naspram standarda, za koje su potrebna preslikavanja.
 
 ## Izvori
 
+- Abu-Salih, B., Alotaibi, S. (2024). A systematic literature review of
+  knowledge graph construction and application in education. *Heliyon*,
+  10(3), e25383. <https://doi.org/10.1016/j.heliyon.2024.e25383>
+- Carroll, J. J., Bizer, C., Hayes, P., Stickler, P. (2005). Named graphs,
+  provenance and trust. *Proceedings of the 14th International Conference on
+  World Wide Web*, 613–622. <https://doi.org/10.1145/1060745.1060835>
+- Cyganiak, R., Wood, D., Lanthaler, M. (ur.) (2014). *RDF 1.1 Concepts and
+  Abstract Syntax*. W3C. <https://www.w3.org/TR/rdf11-concepts/>
+- Doignon, J.-P., Falmagne, J.-C. (1985). Spaces for the assessment of
+  knowledge. *International Journal of Man-Machine Studies*, 23(2), 175–196.
+  <https://doi.org/10.1016/S0020-7373(85)80031-6>
 - Doignon, J.-P., Falmagne, J.-C. (1999). *Knowledge Spaces*. Springer.
+- Düntsch, I., Gediga, G. (1995). Skills and knowledge structures. *British
+  Journal of Mathematical and Statistical Psychology*, 48(1), 9–27.
+- Erling, O., Mikhailov, I. (2009). RDF support in the Virtuoso DBMS. U T.
+  Pellegrini i sar. (ur.), *Networked Knowledge – Networked Media*. Springer.
+  <https://doi.org/10.1007/978-3-642-02184-8_2>
+- European Commission (b. d.). *ESCO: European Skills, Competences,
+  Qualifications and Occupations*. <https://esco.ec.europa.eu/en/use-esco>
 - Falmagne, J.-C., Koppen, M., Villano, M., Doignon, J.-P., Johannesen, L.
   (1990). Introduction to knowledge spaces: How to build, test, and search
   them. *Psychological Review*, 97(2), 201–224.
   <https://doi.org/10.1037/0033-295X.97.2.201>
+- Fan, K., Bialo, J. A., Li, H. (2026). The use of AI tools to develop and
+  validate Q-matrices. arXiv:2602.08796. <https://arxiv.org/abs/2602.08796>
 - George, A. C., Robitzsch, A., Kiefer, T., Groß, J., Ünlü, A. (2016). The R
   package CDM for cognitive diagnosis models. *Journal of Statistical
   Software*, 74(2), 1–24. <https://doi.org/10.18637/jss.v074.i02>
+- Groth, P., Gibson, A., Velterop, J. (2010). The anatomy of a
+  nanopublication. *Information Services & Use*, 30, 51–56.
+  <https://doi.org/10.3233/ISU-2010-0613>
+- Heller, J., Stefanutti, L., Anselmi, P., Robusto, E. (2015). On the link
+  between cognitive diagnostic models and knowledge space theory.
+  *Psychometrika*, 80(4), 995–1019. <https://doi.org/10.1007/s11336-015-9457-x>
 - Heller, J., Wickelmaier, F. (2013). Minimum discrepancy estimation in
   probabilistic knowledge structures. *Electronic Notes in Discrete
   Mathematics*, 42, 49–56. <https://doi.org/10.1016/j.endm.2013.05.145>
-- Learning Commons. *Math Coherence Map* (izvoz grafa v1.17.0).
+- Hogan, A. i sar. (2021). Knowledge graphs. *ACM Computing Surveys*, 54(4),
+  71:1–71:37. <https://doi.org/10.1145/3447772>
+- Koppen, M., Doignon, J.-P. (1990). How to build a knowledge space by
+  querying an expert. *Journal of Mathematical Psychology*, 34(3), 311–331.
+  <https://doi.org/10.1016/0022-2496(90)90035-8>
+- Learning Commons (b. d.). *Math Coherence Map* (izvoz grafa v1.17.0).
   <https://docs.learningcommons.org/knowledge-graph/datasets/learning-progressions/math-coherence-map>
+- Lebo, T., Sahoo, S., McGuinness, D. (ur.) (2013). *PROV-O: The PROV
+  Ontology*. W3C. <https://www.w3.org/TR/prov-o/>
+- Miles, A., Bechhofer, S. (ur.) (2009). *SKOS Simple Knowledge Organization
+  System Reference*. W3C. <https://www.w3.org/TR/skos-reference/>
+- Moreau, L., Missier, P. (ur.) (2013). *PROV-DM: The PROV Data Model*. W3C.
+  <https://www.w3.org/TR/prov-dm/>
+- Pan, L., Li, C., Li, J., Tang, J. (2017). Prerequisite relation learning
+  for concepts in MOOCs. *Proceedings of ACL 2017*, 1447–1456.
+  <https://doi.org/10.18653/v1/P17-1133>
+- Rupp, A. A., Templin, J. (2008). The effects of Q-matrix misspecification
+  on parameter estimates and classification accuracy in the DINA model.
+  *Educational and Psychological Measurement*, 68(1), 78–96.
+  <https://doi.org/10.1177/0013164407301545>
 - Schrepp, M. (2003). A method for the analysis of hierarchical dependencies
   between items of a questionnaire. *Methods of Psychological Research
   Online*, 8(1), 43–79.
+- Tatsuoka, K. K. (1983). Rule space: An approach for dealing with
+  misconceptions based on item response theory. *Journal of Educational
+  Measurement*, 20(4), 345–354.
+  <https://doi.org/10.1111/j.1745-3984.1983.tb00212.x>
 - Tatsuoka, K. K., Tatsuoka, M. M. (1992). *A Psychometrically Sound
   Cognitive Diagnostic Model: Effect of Remediation as Empirical Validity*
   (RR-92-38). Educational Testing Service. ERIC ED352386.
@@ -482,10 +657,12 @@ npr. zadaci naspram standarda, za koje su potrebna preslikavanja.
   <https://doi.org/10.18637/jss.v037.i02>
 - Van Leeuwe, J. F. J. (1974). Item tree analysis. *Nederlands Tijdschrift
   voor de Psychologie*, 29, 475–484.
-- W3C (2013). *PROV-O: The PROV Ontology*. <https://www.w3.org/TR/prov-o/>
-- W3C (2009). *SKOS Simple Knowledge Organization System Reference*.
-  <https://www.w3.org/TR/skos-reference/>
-- W3C (2014). *RDF 1.1 TriG*. <https://www.w3.org/TR/trig/>
+- W3C (2012). *OWL 2 Web Ontology Language Document Overview* (drugo
+  izdanje). <https://www.w3.org/TR/owl2-overview/>
 - W3C (2013). *SPARQL 1.1 Query Language*.
   <https://www.w3.org/TR/sparql11-query/>
+- W3C (2014). *RDF 1.1 TriG*. <https://www.w3.org/TR/trig/>
+- Wilkinson, M. D. i sar. (2016). The FAIR Guiding Principles for scientific
+  data management and stewardship. *Scientific Data*, 3, 160018.
+  <https://doi.org/10.1038/sdata.2016.18>
 - flexpydcm 0.0.1 (Python paket). <https://pypi.org/project/flexpydcm/0.0.1/>
