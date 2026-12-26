@@ -35,6 +35,39 @@ slaganje sa objavljenom ekspertskom matricom na ovom testu. Fajl
 [differences.csv](generated/differences.csv) navodi svih 16 razlika,
 upareno po broju zadatka i oznaci atributa.
 
+## Ispravljena ekspertska matrica (v2)
+
+U objavljenoj Tabeli 2 vrednosti za `A1` i `A2` ne odgovaraju opisima u dva
+zadatka. `A1` traži da bar jedan sabirak ima ceo deo, a `A2` da ga imaju oba.
+
+| Zadatak | Izraz | Po opisima `A1`, `A2` | Objavljeno `A1`, `A2` |
+|---|---|---|---|
+| 5 | `1/2 + 1 (10/7)` | 1, 0 | 0, 1 |
+| 16 | `1 (2/5) + 3/5` | 1, 0 | 0, 1 |
+
+U ostalih 17 zadataka vrednosti odgovaraju opisima. Verovatno su u radu
+zamenjeni nazivi prva dva reda tabele. CSV je tačno prenet, pa
+[objavljena matrica](expert.csv) ostaje nepromenjena.
+
+[Ispravljena matrica](expert-v2.csv) je u grafu kao nova verzija,
+`tatsuoka-1992-q-table2-items01-19-v2`, sa `prov:wasRevisionOf` ka objavljenoj.
+Menja samo te četiri ćelije i uz svaku čuva obrazloženje. Pripisana je
+projektnom timu, a ne autorima rada.
+
+Modeli su ove ćelije popunili prema opisima, pa im je slaganje sa ispravljenom
+matricom veće. Poredak modela je isti. Prosek po tri pilot pokretanja:
+
+| Model | Kapa, objavljena | Kapa, ispravljena |
+|---|---:|---:|
+| GPT-6 Sol | 0,726 | 0,775 |
+| Claude Sonnet 5.5 | 0,813 | 0,862 |
+
+```bash
+python -m ingest.qmatrix_csv --input examples/ingest/qmatrix/tatsuoka-1992/expert-v2.csv --metadata examples/ingest/qmatrix/tatsuoka-1992/expert-v2.metadata.json --output examples/ingest/qmatrix/tatsuoka-1992/generated/expert-v2-package.json
+python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/expert-v2-package.json --out-dir data/tatsuoka-1992 --lang sr
+python tools/compare.py tatsuoka-1992-q-table2-items01-19-v2 tatsuoka-1992-q-claude-sonnet-5-5-pilot-r01
+```
+
 ## Paketi za predaju
 
 Priloženi su validirani [ekspertski paket](generated/expert-package.json) i

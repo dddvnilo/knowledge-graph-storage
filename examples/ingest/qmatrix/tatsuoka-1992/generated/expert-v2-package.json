@@ -1,0 +1,432 @@
+{
+  "schema_version": "0.1",
+  "package": {
+    "created_at": "2026-12-26T11:45:31.795727Z",
+    "producer": "qmatrix-csv-importer 0.1.0",
+    "source_file": {
+      "name": "expert-v2.csv",
+      "sha256": "a977847500779c49cc5294036f96b720e9b98c4efd4c85c1cf3bd47e375e4ed2"
+    },
+    "transformations": [
+      "Mapped CSV row/column source_label values to declared local IDs; preserved source row/column order."
+    ]
+  },
+  "structure": {
+    "id": "tatsuoka-1992-q-table2-items01-19-v2",
+    "type": "q_matrix",
+    "test_id": "tatsuoka-1992-fraction-addition-items01-19",
+    "competency_scheme_id": "tatsuoka-1992-fraction-addition-table2",
+    "version": "v2",
+    "run": null,
+    "revision_of": "tatsuoka-1992-q-table2-items01-19"
+  },
+  "items": [
+    {
+      "id": "item-01",
+      "source_label": "1",
+      "text": "2 (8/6) + 3 (10/6) = ?"
+    },
+    {
+      "id": "item-02",
+      "source_label": "2",
+      "text": "2/5 + 12/8 = ?"
+    },
+    {
+      "id": "item-03",
+      "source_label": "3",
+      "text": "8/5 + 6/5 = ?"
+    },
+    {
+      "id": "item-04",
+      "source_label": "4",
+      "text": "2 (1/2) + 4 (2/4) = ?"
+    },
+    {
+      "id": "item-05",
+      "source_label": "5",
+      "text": "1/2 + 1 (10/7) = ?"
+    },
+    {
+      "id": "item-06",
+      "source_label": "6",
+      "text": "3 (5/7) + 4 (6/7) = ?"
+    },
+    {
+      "id": "item-07",
+      "source_label": "7",
+      "text": "3/5 + 7/5 = ?"
+    },
+    {
+      "id": "item-08",
+      "source_label": "8",
+      "text": "1/3 + 1/2 = ?"
+    },
+    {
+      "id": "item-09",
+      "source_label": "9",
+      "text": "1 (4/7) + 1 (12/7) = ?"
+    },
+    {
+      "id": "item-10",
+      "source_label": "10",
+      "text": "3/5 + 1/5 = ?"
+    },
+    {
+      "id": "item-11",
+      "source_label": "11",
+      "text": "3/4 + 1/2 = ?"
+    },
+    {
+      "id": "item-12",
+      "source_label": "12",
+      "text": "2 (5/9) + 1 (1/9) = ?"
+    },
+    {
+      "id": "item-13",
+      "source_label": "13",
+      "text": "3 (1/6) + 2 (3/4) = ?"
+    },
+    {
+      "id": "item-14",
+      "source_label": "14",
+      "text": "15/35 + 10/35 = ?"
+    },
+    {
+      "id": "item-15",
+      "source_label": "15",
+      "text": "1/2 + 3/8 = ?"
+    },
+    {
+      "id": "item-16",
+      "source_label": "16",
+      "text": "1 (2/5) + 3/5 = ?"
+    },
+    {
+      "id": "item-17",
+      "source_label": "17",
+      "text": "1/4 + 3/4 = ?"
+    },
+    {
+      "id": "item-18",
+      "source_label": "18",
+      "text": "4/15 + 1/10 = ?"
+    },
+    {
+      "id": "item-19",
+      "source_label": "19",
+      "text": "4/5 + 3/5 = ?"
+    }
+  ],
+  "competencies": [
+    {
+      "id": "A1",
+      "source_label": "A1",
+      "label": "Odvajanje celog i razlomačkog dela kada bar jedan sabirak ima ceo deo."
+    },
+    {
+      "id": "A2",
+      "source_label": "A2",
+      "label": "Odvajanje celog i razlomačkog dela kada oba sabirka imaju ceo deo."
+    },
+    {
+      "id": "A3",
+      "source_label": "A3",
+      "label": "Svođenje na zajednički imenilac kada su imenioci različiti."
+    },
+    {
+      "id": "A4",
+      "source_label": "A4",
+      "label": "Pretvaranje nepravilnog razlomačkog dela pre svođenja na zajednički imenilac."
+    },
+    {
+      "id": "A5",
+      "source_label": "A5",
+      "label": "Skraćivanje razlomačkog dela pre svođenja na zajednički imenilac."
+    },
+    {
+      "id": "A6",
+      "source_label": "A6",
+      "label": "Pojednostavljivanje konačnog rezultata pretvaranjem ili skraćivanjem."
+    },
+    {
+      "id": "A7",
+      "source_label": "A7",
+      "label": "Sabiranje dva brojioca."
+    },
+    {
+      "id": "A8",
+      "source_label": "A8",
+      "label": "Prilagođavanje celog dela rezultata kada se razlomački deo pretvara."
+    },
+    {
+      "id": "A9",
+      "source_label": "A9",
+      "label": "Mešoviti brojevi sa različitim imeniocima, kombinacija atributa prema Tabeli 2."
+    }
+  ],
+  "matrix": [
+    [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "provenance": {
+    "origin_type": "expert",
+    "agents": [
+      {
+        "id": "knowledge-graph-project-team",
+        "kind": "organization",
+        "name": "Projektni tim grafa znanja",
+        "version": null
+      }
+    ],
+    "plan": {
+      "id": "tatsuoka-1992-table2-a1-a2-correction",
+      "description": "Ispravka četiri ćelije objavljene Tabele 2: vrednosti A1 i A2 u zadacima 5 i 16.",
+      "text": "A1 je 1 ako bar jedan sabirak ima ceo deo, a A2 ako ga imaju oba. U zadacima 5 i 16 ceo deo ima samo jedan sabirak, pa po opisima važi A1 = 1 i A2 = 0, a u objavljenoj tabeli je obrnuto. Te dve vrednosti su zamenjene u oba zadatka. U ostalih 17 zadataka objavljene vrednosti A1 i A2 odgovaraju opisima. Verovatno su u Tabeli 2 zamenjeni nazivi prva dva reda. Ostale vrednosti su nepromenjene. Neslaganje je uočio AI asistent (Claude Opus 5.6) pri proveri prikaza podataka, a ispravku je prihvatio član tima."
+    },
+    "parameters": {},
+    "inputs": [
+      {
+        "id": "eric-ed352386-table2",
+        "description": "ETS RR-92-38, Tabela 2, PDF strana 32. Objavljene binarne vrednosti za zadatke 1–19.",
+        "location": "https://files.eric.ed.gov/fulltext/ED352386.pdf#page=32",
+        "sha256": "9bb6cb2222ee15f088b7ecc62481f33398ba8a1f138b892baa13372b95217ba8"
+      },
+      {
+        "id": "eric-ed352386-appendix-i",
+        "description": "ETS RR-92-38, Dodatak I, PDF strana 49. Izvori izraza. Zapis a (b/c) označava mešoviti broj, ne množenje.",
+        "location": "https://files.eric.ed.gov/fulltext/ED352386.pdf#page=49",
+        "sha256": "9bb6cb2222ee15f088b7ecc62481f33398ba8a1f138b892baa13372b95217ba8"
+      }
+    ],
+    "generated_at": "2026-12-26T11:45:31Z"
+  },
+  "cell_annotations": [
+    {
+      "item_id": "item-05",
+      "competency_id": "A1",
+      "rationale": "U izrazu 1/2 + 1 (10/7) jedan sabirak ima ceo deo, a A1 traži bar jedan. Objavljena vrednost je 0."
+    },
+    {
+      "item_id": "item-05",
+      "competency_id": "A2",
+      "rationale": "U izrazu 1/2 + 1 (10/7) samo jedan sabirak ima ceo deo, a A2 traži oba. Objavljena vrednost je 1."
+    },
+    {
+      "item_id": "item-16",
+      "competency_id": "A1",
+      "rationale": "U izrazu 1 (2/5) + 3/5 jedan sabirak ima ceo deo, a A1 traži bar jedan. Objavljena vrednost je 0."
+    },
+    {
+      "item_id": "item-16",
+      "competency_id": "A2",
+      "rationale": "U izrazu 1 (2/5) + 3/5 samo jedan sabirak ima ceo deo, a A2 traži oba. Objavljena vrednost je 1."
+    }
+  ]
+}

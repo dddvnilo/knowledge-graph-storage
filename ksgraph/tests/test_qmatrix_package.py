@@ -1,17 +1,18 @@
 """Q-matrix packages v0.1 into the graph (ksgraph/qmatrix_package.py).
 
-On the published fraction addition pair and the six pilot runs: the packages in
+On the published fraction addition pair, the corrected expert matrix and the six pilot runs: the packages in
 examples/ingest/qmatrix/tatsuoka-1992/ and their generated TriG files in data/tatsuoka-1992/.
 """
 
 import csv
 import json
+import re
 
 import pytest
 from rdflib import Literal
 from rdflib.namespace import PROV, SKOS
 
-from ksgraph import iris
+from ksgraph import iris, qmatrix_package
 from ksgraph.compare import cells_of, compare_qmatrices
 from ksgraph.content import ContentError, competency_scheme_graph, graph_of_test
 from ksgraph.export import dataset_select
@@ -20,10 +21,11 @@ from ksgraph.qmatrix_package import PackageError, build, graphs, main, validate
 from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
 
 SOURCE = REPO_ROOT / "examples" / "ingest" / "qmatrix" / "tatsuoka-1992"
-PACKAGES = [SOURCE / "generated" / "expert-package.json", SOURCE / "generated" / "llm-package.json"]
+PACKAGES = [SOURCE / "generated" / f"{name}-package.json" for name in ("expert", "llm", "expert-v2")]
 PILOT_PACKAGES = sorted((SOURCE / "runs" / "generated").glob("*-package.json"))
 DATA = REPO_ROOT / "data" / "tatsuoka-1992"
 EXPERT, LLM = "tatsuoka-1992-q-table2-items01-19", "tatsuoka-1992-q-llm-r1"
+CORRECTED = f"{EXPERT}-v2"
 TEST, SCHEME = "tatsuoka-1992-fraction-addition-items01-19", "tatsuoka-1992-fraction-addition-table2"
 
 
@@ -42,7 +44,10 @@ def select():
     return dataset_select(load_dataset(MANIFEST))
 
 
-def test_the_files_in_data_are_regenerated_unchanged(tmp_path):
+def test_the_files_in_data_are_regenerated_unchanged(tmp_path, monkeypatch):
+    # Written to another folder, but compared with the store as when they replace the files in data/.
+    monkeypatch.setattr(qmatrix_package, "load_dataset", lambda manifest, *, root, exclude: load_dataset(
+        manifest, root=root, exclude=[*exclude, *DATA.glob("*.trig")]))
     package_paths = [*PACKAGES, *PILOT_PACKAGES]
     assert len(PILOT_PACKAGES) == 6
     assert main([*map(str, package_paths), "--out-dir", str(tmp_path), "--lang", "sr"]) == 0
@@ -84,13 +89,24 @@ def test_the_comparison_gives_the_published_numbers(select):
     assert found == published and len(found) == 16
 
 
+def test_the_corrected_expert_matrix_follows_its_own_attributes(select):
+    """A1: at least one addend has a whole part; A2: both have. Checked on the expressions of the items."""
+    published, corrected = (cells_of(from_graph(select, s)) for s in (EXPERT, CORRECTED))
+    whole_parts = {i["id"]: len(re.findall(r"\d+ \(", i["text"])) for i in package()["items"]}
+    rule = {(i, c): int(n >= least) for i, n in whole_parts.items() for c, least in (("A1", 1), ("A2", 2))}
+    assert {k: corrected[k] for k in rule} == rule
+    different = {k for k, v in published.items() if v != corrected[k]}
+    assert different == {k for k, v in rule.items() if v != published[k]}         # nothing else was touched
+    assert different == {(i, c) for i in ("item-05", "item-16") for c in ("A1", "A2")}
+
+
 def test_a_revision_of_a_structure_in_the_store(tmp_path):
     revision = package(0)
-    revision["structure"].update(id="tatsuoka-1992-q-table2-v2", version="v2", revision_of=EXPERT)
+    revision["structure"].update(id="tatsuoka-1992-q-table2-other", version="v2", revision_of=EXPERT)
     built = build([write(tmp_path, "v2.json", revision)], tmp_path / "out", lang="sr")
     (_, new, _), = built.values()
-    meta = next(g for g in new if g.identifier == iris.meta("tatsuoka-1992-q-table2-v2"))
-    assert (iris.structure("tatsuoka-1992-q-table2-v2"), PROV.wasRevisionOf, iris.structure(EXPERT)) in meta
+    meta = next(g for g in new if g.identifier == iris.meta("tatsuoka-1992-q-table2-other"))
+    assert (iris.structure("tatsuoka-1992-q-table2-other"), PROV.wasRevisionOf, iris.structure(EXPERT)) in meta
 
 
 def test_an_invalid_package_is_rejected_by_its_contract():

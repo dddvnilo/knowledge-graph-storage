@@ -19,21 +19,23 @@ The sources are the saved platform runs in [`examples/platform/`](../examples/pl
 
 ## `tatsuoka-1992/`: Q-matrices for fraction addition
 
-Two Q-matrices over the same 19 items of a fraction addition test and the same nine attributes (`A1`–`A9`):
+Q-matrices over the same 19 items of a fraction addition test and the same nine attributes (`A1`–`A9`):
 
 | Structure | Source |
 |---|---|
 | `tatsuoka-1992-q-table2-items01-19` | the expert matrix published by K. K. Tatsuoka and M. M. Tatsuoka (1992), Table 2, items 1–19 |
+| `tatsuoka-1992-q-table2-items01-19-v2` | a correction of the published matrix by the project team: `A1` and `A2` in items 5 and 16, whose published values contradict the descriptions of the attributes |
 | `tatsuoka-1992-q-llm-r1` | one run of GPT-6 Sol given the same items and attribute descriptions |
+| `tatsuoka-1992-q-gpt-6-sol-pilot-r01` to `-r03`, `tatsuoka-1992-q-claude-sonnet-5-5-pilot-r01` to `-r03` | three runs of each model with the same prompt |
 
-Both come from the packages v0.1 in [`examples/ingest/qmatrix/tatsuoka-1992/`](../examples/ingest/qmatrix/tatsuoka-1992/README.md), which also describes the sources. Each file holds one structure with everything it needs: the test with its items and their texts, the competency scheme, the Q-matrix and its provenance. Regenerate with:
+They come from the packages v0.1 in [`examples/ingest/qmatrix/tatsuoka-1992/`](../examples/ingest/qmatrix/tatsuoka-1992/README.md), which also describes the sources. Each file holds one structure with everything it needs: the test with its items and their texts, the competency scheme, the Q-matrix and its provenance. Regenerate with:
 
 ```bash
 python -m ksgraph.qmatrix_package examples/ingest/qmatrix/tatsuoka-1992/generated/expert-package.json \
     examples/ingest/qmatrix/tatsuoka-1992/generated/llm-package.json --out-dir data/tatsuoka-1992 --lang sr
 ```
 
-Agreement between the two matrices (`python tools/compare.py tatsuoka-1992-q-table2-items01-19 tatsuoka-1992-q-llm-r1`, and CQ2):
+Agreement between the published matrix and the first run (`python tools/compare.py tatsuoka-1992-q-table2-items01-19 tatsuoka-1992-q-llm-r1`, and CQ2):
 
 | Measure | Value |
 |---|---:|
