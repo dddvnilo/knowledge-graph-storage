@@ -10,14 +10,14 @@ import re
 
 import pytest
 from rdflib import Literal
-from rdflib.namespace import PROV, SKOS
+from rdflib.namespace import PROV, RDFS, SKOS
 
 from ksgraph import iris, qmatrix_package
 from ksgraph.compare import cells_of, compare_qmatrices
 from ksgraph.content import ContentError, competency_scheme_graph, graph_of_test
 from ksgraph.export import dataset_select
 from ksgraph.qmatrix import from_graph, from_package
-from ksgraph.qmatrix_package import PackageError, build, graphs, main, validate
+from ksgraph.qmatrix_package import PackageError, build, graphs, main, read_labels, validate
 from ksgraph.store import MANIFEST, REPO_ROOT, load_dataset
 
 SOURCE = REPO_ROOT / "examples" / "ingest" / "qmatrix" / "tatsuoka-1992"
@@ -50,12 +50,32 @@ def test_the_files_in_data_are_regenerated_unchanged(tmp_path, monkeypatch):
         manifest, root=root, exclude=[*exclude, *DATA.glob("*.trig")]))
     package_paths = [*PACKAGES, *PILOT_PACKAGES]
     assert len(PILOT_PACKAGES) == 6
-    assert main([*map(str, package_paths), "--out-dir", str(tmp_path), "--lang", "sr"]) == 0
+    assert main([*map(str, package_paths), "--out-dir", str(tmp_path), "--lang", "sr",
+                 "--labels", str(SOURCE / "labels.json")]) == 0
     written = {p.name for p in tmp_path.iterdir()}
     assert written == {p.name for p in DATA.glob("*.trig")}
     for name in written:
         assert (tmp_path / name).read_bytes() == (DATA / name).read_bytes(), (
             f"data/tatsuoka-1992/{name} is out of date; see {SOURCE.relative_to(REPO_ROOT).as_posix()}/README.md")
+
+
+def test_every_q_matrix_its_test_and_scheme_have_a_name(select):
+    labels = read_labels(SOURCE / "labels.json")
+    ids = {path.stem for path in DATA.glob("*.trig")}
+    assert (set(labels["structures"]), set(labels["tests"]), set(labels["schemes"])) == (ids, {TEST}, {SCHEME})
+    assert len(set(labels["structures"].values())) == len(ids)                    # nobody has to look at the ids
+    meta = graphs(package(), lang="sr", labels=labels)[3]
+    assert (iris.structure(EXPERT), RDFS.label, Literal(labels["structures"][EXPERT], lang="sr")) in meta
+
+
+@pytest.mark.parametrize("content, message", [
+    ("{", "cannot be read as JSON"), ("[]", "expected an object"), ('{"agents": {}}', "expected an object"),
+    ('{"tests": {"T": ""}}', "tests must map ids to names")])
+def test_a_broken_labels_file_is_rejected(tmp_path, content, message):
+    path = tmp_path / "labels.json"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(PackageError, match=message):
+        read_labels(path)
 
 
 def test_the_store_gives_back_the_packages(select):

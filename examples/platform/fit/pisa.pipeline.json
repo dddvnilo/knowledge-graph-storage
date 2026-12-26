@@ -1,0 +1,110 @@
+{
+  "steps": [
+    {
+      "id": "iita-v2",
+      "analysis": "daks.iita",
+      "params": {
+        "version": 2
+      },
+      "inputs": {
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "iita-v2-space",
+      "analysis": "kst.space",
+      "inputs": {
+        "relation": "iita-v2"
+      }
+    },
+    {
+      "id": "iita-v2-fit",
+      "analysis": "kst.validate",
+      "inputs": {
+        "structure": "iita-v2-space",
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "iita-v2-blim",
+      "analysis": "pks.blim",
+      "params": {
+        "method": "ML"
+      },
+      "inputs": {
+        "structure": "iita-v2-space",
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "iita-v3",
+      "analysis": "daks.iita",
+      "params": {
+        "version": 3
+      },
+      "inputs": {
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "iita-v3-space",
+      "analysis": "kst.space",
+      "inputs": {
+        "relation": "iita-v3"
+      }
+    },
+    {
+      "id": "iita-v3-fit",
+      "analysis": "kst.validate",
+      "inputs": {
+        "structure": "iita-v3-space",
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "iita-v3-blim",
+      "analysis": "pks.blim",
+      "params": {
+        "method": "ML"
+      },
+      "inputs": {
+        "structure": "iita-v3-space",
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "ita",
+      "analysis": "pks.ita",
+      "params": {},
+      "inputs": {
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "ita-space",
+      "analysis": "kst.space",
+      "inputs": {
+        "relation": "ita"
+      }
+    },
+    {
+      "id": "ita-fit",
+      "analysis": "kst.validate",
+      "inputs": {
+        "structure": "ita-space",
+        "responses": "data.responses"
+      }
+    },
+    {
+      "id": "ita-blim",
+      "analysis": "pks.blim",
+      "params": {
+        "method": "ML"
+      },
+      "inputs": {
+        "structure": "ita-space",
+        "responses": "data.responses"
+      }
+    }
+  ]
+}

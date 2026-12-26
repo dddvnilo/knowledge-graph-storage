@@ -6,7 +6,9 @@ they regenerate the TriG files from the saved runs and check what the graph give
 """
 
 import csv
+import hashlib
 import json
+import math
 
 import pytest
 
@@ -82,3 +84,18 @@ def test_two_methods_over_the_same_responses(select):
     r = compare_relations(iita, ita, nodes)
     assert (r.tp, r.fp, r.fn) == (5, 0, 4)
     assert relation_from_graph(select, "pr-chain-ita") == relation_from_graph(select, "pr-chain-iita-v2")
+
+
+def test_the_fit_was_measured_on_the_relations_in_the_graph(select):
+    """examples/platform/fit/: same responses, same relations, and the BIC the README gives."""
+    folder = REPO_ROOT / "examples" / "platform"
+    steps = json.loads((folder / "fit" / "pisa.result.json").read_text(encoding="utf-8"))["steps"]
+    responses = hashlib.sha256((folder / "data" / "pisa.csv").read_bytes()).hexdigest()
+    readme = (folder / "README.md").read_text(encoding="utf-8")
+    for relation in ("iita-v2", "iita-v3", "ita"):
+        assert steps[relation]["input_hashes"]["responses"] == responses
+        assert steps[f"{relation}-space"]["input_hashes"]["relation"] == relation_hash(export(select, f"pr-pisa-{relation}"))
+        fit, blim = steps[f"{relation}-fit"]["result"], steps[f"{relation}-blim"]["result"]
+        bic = -2 * blim["loglik"] + blim["npar"] * math.log(340)
+        for value in (f"{fit['gamma']:.3f}", f"{fit['di']:.3f}", f"{fit['da']:.3f}", f"{blim['aic']:.1f}", f"{bic:.1f}"):
+            assert value in readme

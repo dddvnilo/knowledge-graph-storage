@@ -74,7 +74,7 @@ The other direction is `content.q_matrix_graph` (cells, notes from `qmatrix.pack
 python -m ksgraph.qmatrix_package PACKAGE.json [PACKAGE.json ...] --out-dir data/<dataset> --lang sr
 ```
 
-Each package is first checked with the validator of its contract (`ingest/contracts/qmatrix_v0_1/proveri.py`). The new graphs are then checked together with everything in `store.toml`. Only when both pass are the files `<structure id>.trig` written. Package v0.1 has no language, so `--lang` is required. From a package:
+Each package is first checked with the validator of its contract (`ingest/contracts/qmatrix_v0_1/proveri.py`). The new graphs are then checked together with everything in `store.toml`. Only when both pass are the files `<structure id>.trig` written. Package v0.1 has no language, so `--lang` is required. It has no names either; `--labels` takes a JSON file with names of structures, tests and schemes by id. From a package:
 
 | Package | Graph |
 |---|---|

@@ -4,7 +4,7 @@ A package is what ingest/qmatrix_csv.py prepares from an expert or LLM Q-matrix:
 its items and competencies, and its provenance (ingest/contracts/qmatrix_v0_1). This module
 is the receiving side of that handoff:
 
-    python -m ksgraph.qmatrix_package PACKAGE.json [PACKAGE.json ...] --out-dir DIR --lang sr
+    python -m ksgraph.qmatrix_package PACKAGE.json [PACKAGE.json ...] --out-dir DIR --lang sr [--labels LABELS.json]
 
 checks every package with the package's own validator, turns it into graphs of the data
 model and writes DIR/<structure id>.trig, after checking the new graphs together with
@@ -19,7 +19,10 @@ Not written to the graph: the package's own block (`package`: when and by which 
 was prepared, from which file). It describes the handoff, not the structure, and changes
 every time a package is prepared again. The header of the TriG file names the package.
 Package v0.1 has no language, so --lang gives the language of its texts: item texts,
-competency labels, the plan, input descriptions and rationales.
+competency labels, the plan, input descriptions and rationales. It has no names for people
+either: --labels gives them, in the same language, by the ids of structures, tests and schemes:
+
+    {"structures": {"<id>": "GPT-6 Sol, run 1"}, "tests": {"<id>": "..."}, "schemes": {"<id>": "..."}}
 """
 
 from __future__ import annotations
@@ -67,25 +70,47 @@ def validate(package) -> None:
                                                                           for e in errors))
 
 
-def graphs(package: dict, *, lang: str) -> list[Graph]:
+LABEL_KINDS = ("structures", "tests", "schemes")
+
+
+def read_labels(path: Path | None) -> dict[str, dict[str, str]]:
+    """Names of structures, tests and schemes by id; one file may name more than is converted."""
+    if path is None:
+        return {}
+    try:
+        labels = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        raise PackageError(f"{path}: cannot be read as JSON: {e}") from e
+    if not isinstance(labels, dict) or set(labels) - set(LABEL_KINDS):
+        raise PackageError(f"{path}: expected an object with {', '.join(LABEL_KINDS)}")
+    for kind, names in labels.items():
+        if not isinstance(names, dict) or any(not isinstance(v, str) or not v.strip() for v in names.values()):
+            raise PackageError(f"{path}: {kind} must map ids to names")
+    return labels
+
+
+def graphs(package: dict, *, lang: str, labels: dict[str, dict[str, str]] | None = None) -> list[Graph]:
     """Test, competency scheme, content and metadata graph of a valid package."""
     info = package["structure"]
+    names = {kind: (labels or {}).get(kind, {}) for kind in LABEL_KINDS}
     items = {i["id"]: i for i in package["items"]}
     comps = {c["id"]: c for c in package["competencies"]}
     try:
         qm = from_package(package)
         item_labels, competency_labels = package_source_labels(package)
-        test = graph_of_test(qm.test_id, qm.items, lang=lang,
+        test = graph_of_test(qm.test_id, qm.items, lang=lang, label=names["tests"].get(qm.test_id),
                              texts={i: e.get("text") for i, e in items.items()},
                              labels={i: e.get("label") for i, e in items.items()})
         scheme = competency_scheme_graph(qm.scheme_id, qm.competencies, lang=lang,
+                                         label=names["schemes"].get(qm.scheme_id),
                                          labels={c: e.get("label") for c, e in comps.items()},
                                          definitions={c: e.get("text") for c, e in comps.items()})
         content = q_matrix_graph(qm.structure_id, qm.test_id, qm.scheme_id, qm.items, qm.competencies, qm.cells,
                                  notes=package_notes(package), item_labels=item_labels,
                                  competency_labels=competency_labels, lang=lang)
         structure = Structure(qm.structure_id, info["type"], test_id=qm.test_id, scheme_id=qm.scheme_id,
-                              version=info["version"], run=info["run"], revision_of=info["revision_of"])
+                              version=info["version"], run=info["run"], revision_of=info["revision_of"],
+                              label=names["structures"].get(qm.structure_id), lang=lang)
         meta = meta_graph(structure, Provenance.from_package(package["provenance"], lang=lang))
     except (ContentError, ProvenanceError, QMatrixError, iris.IdError) as e:
         raise PackageError(str(e)) from e
@@ -104,8 +129,8 @@ def read_package(path: Path) -> dict:
     return package
 
 
-def build(package_paths: list[Path], out_dir: Path, *, lang: str, manifest: Path = MANIFEST,
-          root: Path = REPO_ROOT) -> dict[Path, tuple[Path, list[Graph], QMatrix]]:
+def build(package_paths: list[Path], out_dir: Path, *, lang: str, labels: dict[str, dict[str, str]] | None = None,
+          manifest: Path = MANIFEST, root: Path = REPO_ROOT) -> dict[Path, tuple[Path, list[Graph], QMatrix]]:
     """Convert the packages and check them with the store: {output file: (package, graphs, matrix)}."""
     if not lang:
         raise PackageError("give the language of the packages' texts (package v0.1 does not record it)")
@@ -122,7 +147,7 @@ def build(package_paths: list[Path], out_dir: Path, *, lang: str, manifest: Path
     built = {}
     for path, package, out in jobs:
         try:
-            new = graphs(package, lang=lang)
+            new = graphs(package, lang=lang, labels=labels)
         except PackageError as e:
             raise PackageError(f"{path.name}: {e}") from e
         for g in new:
@@ -155,11 +180,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("packages", nargs="+", type=Path, help="package files (JSON)")
     parser.add_argument("--out-dir", required=True, type=Path, help="where <structure id>.trig files are written")
     parser.add_argument("--lang", required=True, help="language of the packages' texts, e.g. sr or en")
+    parser.add_argument("--labels", type=Path, help="JSON with names of the structures, tests and schemes")
     parser.add_argument("--manifest", type=Path, default=MANIFEST, help="the store the new data is checked with")
     args = parser.parse_args(argv)
     root = args.manifest.resolve().parent
     try:
-        built = build(args.packages, args.out_dir, lang=args.lang, manifest=args.manifest, root=root)
+        built = build(args.packages, args.out_dir, lang=args.lang, labels=read_labels(args.labels),
+                      manifest=args.manifest, root=root)
     except (PackageError, StoreFileError, iris.IdError) as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1

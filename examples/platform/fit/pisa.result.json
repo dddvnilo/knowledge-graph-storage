@@ -1,0 +1,1007 @@
+{
+  "spec": {
+    "steps": [
+      {
+        "id": "iita-v2",
+        "analysis": "daks.iita",
+        "params": {
+          "version": 2
+        },
+        "inputs": {
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "iita-v2-space",
+        "analysis": "kst.space",
+        "inputs": {
+          "relation": "iita-v2"
+        }
+      },
+      {
+        "id": "iita-v2-fit",
+        "analysis": "kst.validate",
+        "inputs": {
+          "structure": "iita-v2-space",
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "iita-v2-blim",
+        "analysis": "pks.blim",
+        "params": {
+          "method": "ML"
+        },
+        "inputs": {
+          "structure": "iita-v2-space",
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "iita-v3",
+        "analysis": "daks.iita",
+        "params": {
+          "version": 3
+        },
+        "inputs": {
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "iita-v3-space",
+        "analysis": "kst.space",
+        "inputs": {
+          "relation": "iita-v3"
+        }
+      },
+      {
+        "id": "iita-v3-fit",
+        "analysis": "kst.validate",
+        "inputs": {
+          "structure": "iita-v3-space",
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "iita-v3-blim",
+        "analysis": "pks.blim",
+        "params": {
+          "method": "ML"
+        },
+        "inputs": {
+          "structure": "iita-v3-space",
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "ita",
+        "analysis": "pks.ita",
+        "params": {},
+        "inputs": {
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "ita-space",
+        "analysis": "kst.space",
+        "inputs": {
+          "relation": "ita"
+        }
+      },
+      {
+        "id": "ita-fit",
+        "analysis": "kst.validate",
+        "inputs": {
+          "structure": "ita-space",
+          "responses": "data.responses"
+        }
+      },
+      {
+        "id": "ita-blim",
+        "analysis": "pks.blim",
+        "params": {
+          "method": "ML"
+        },
+        "inputs": {
+          "structure": "ita-space",
+          "responses": "data.responses"
+        }
+      }
+    ]
+  },
+  "steps": {
+    "iita-v2": {
+      "analysis_id": "daks.iita",
+      "package": "DAKS",
+      "function": "iita",
+      "output_kind": "prerequisite_relation",
+      "params": {
+        "version": 2
+      },
+      "input_hashes": {
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:40+00:00",
+      "finished_at": "2026-12-26T12:26:41+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "DAKS": "2.1.3"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "pairs": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "a",
+            "e"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "b",
+            "d"
+          ],
+          [
+            "b",
+            "e"
+          ],
+          [
+            "c",
+            "d"
+          ],
+          [
+            "c",
+            "e"
+          ]
+        ],
+        "relation_form": "transitive_closure",
+        "diff": [
+          143.533052768166,
+          137.407593546797,
+          132.214034093671,
+          115.384698648453,
+          121.099002220788,
+          113.422601420858,
+          86.0660922515866,
+          40.9380721613722,
+          33.3185257207049,
+          179.645098314924,
+          361.257155243206,
+          1161.3839566466,
+          3192.94612472987
+        ],
+        "error_rate": 0.135908739528301,
+        "selection_set_index": 9
+      }
+    },
+    "iita-v2-space": {
+      "analysis_id": "kst.space",
+      "package": "kst",
+      "function": "kspace",
+      "output_kind": "knowledge_structure",
+      "params": {},
+      "input_hashes": {
+        "relation": "4758c49c8ab943466532820880489a96675929b48391f5fe5f837bd7c5c5bafe"
+      },
+      "started_at": "2026-12-26T12:26:41+00:00",
+      "finished_at": "2026-12-26T12:26:42+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "kst": "0.5.6",
+          "sets": "1.0.25",
+          "relations": "0.6.18"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "states": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "iita-v2-fit": {
+      "analysis_id": "kst.validate",
+      "package": "kst",
+      "function": "kvalidate",
+      "output_kind": "fit_measures",
+      "params": {},
+      "input_hashes": {
+        "structure": "6d17fadbdca8517e88207ffca8ee0f914ddf242e7c0aa5016d20a2bcaa6f2595",
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:42+00:00",
+      "finished_at": "2026-12-26T12:26:42+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "kst": "0.5.6",
+          "sets": "1.0.25",
+          "relations": "0.6.18"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "n_respondents": 340,
+        "gamma": 0.840579710144927,
+        "concordant": 1397,
+        "discordant": 121,
+        "vc": 0.0395424836601307,
+        "di": 0.25,
+        "di_distribution": {
+          "0": 258,
+          "1": 79,
+          "2": 3
+        },
+        "da": 0.242424242424242,
+        "ddat": 0.25,
+        "dpot": 1.03125
+      }
+    },
+    "iita-v2-blim": {
+      "analysis_id": "pks.blim",
+      "package": "pks",
+      "function": "blim",
+      "output_kind": "blim_fit",
+      "params": {
+        "method": "ML"
+      },
+      "input_hashes": {
+        "structure": "6d17fadbdca8517e88207ffca8ee0f914ddf242e7c0aa5016d20a2bcaa6f2595",
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:42+00:00",
+      "finished_at": "2026-12-26T12:26:42+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "pks": "0.8.0"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "method": "ML",
+        "beta": {
+          "a": 0.0556996730013682,
+          "b": 0.0749339329105572,
+          "c": 0.235065551130413,
+          "d": 0.126989460132654,
+          "e": 0.32328911671404
+        },
+        "eta": {
+          "a": 0.187837973016601,
+          "b": 0.368276732345382,
+          "c": 0.189129719801719,
+          "d": 0.0218413021124304,
+          "e": 0.052583574492984
+        },
+        "state_probabilities": [
+          0.124659643010962,
+          0.221455330620056,
+          0.0986728277342527,
+          0.216886943779559,
+          0.201090882287324,
+          0.0910047106831381,
+          0.0462296618847091
+        ],
+        "loglik": -850.406835948275,
+        "npar": 16,
+        "aic": 1732.81367189655,
+        "bic": 1750.98157935142,
+        "g2": 17.7991141671793,
+        "df": 15,
+        "p_value": 0.273373990818213,
+        "discrepancy": 0.25,
+        "n_respondents": 340
+      }
+    },
+    "iita-v3": {
+      "analysis_id": "daks.iita",
+      "package": "DAKS",
+      "function": "iita",
+      "output_kind": "prerequisite_relation",
+      "params": {
+        "version": 3
+      },
+      "input_hashes": {
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:42+00:00",
+      "finished_at": "2026-12-26T12:26:43+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "DAKS": "2.1.3"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "pairs": [
+          [
+            "a",
+            "d"
+          ],
+          [
+            "a",
+            "e"
+          ],
+          [
+            "b",
+            "d"
+          ],
+          [
+            "b",
+            "e"
+          ]
+        ],
+        "relation_form": "transitive_closure",
+        "diff": [
+          82.1561616037569,
+          80.599943946915,
+          78.6299985748333,
+          74.6678421573254,
+          134.344821231725,
+          122.664211219562,
+          150.889188864579,
+          141.515897870149,
+          133.26888611268,
+          384.969807409229,
+          822.49495268994,
+          1853.68244996955,
+          3192.94612472987
+        ],
+        "error_rate": 0.0805278750336655,
+        "selection_set_index": 4
+      }
+    },
+    "iita-v3-space": {
+      "analysis_id": "kst.space",
+      "package": "kst",
+      "function": "kspace",
+      "output_kind": "knowledge_structure",
+      "params": {},
+      "input_hashes": {
+        "relation": "c72c7dcf18b6fb100867436625d9ff734cb59ed0dbd0c4d5549d9f20549fe5ed"
+      },
+      "started_at": "2026-12-26T12:26:43+00:00",
+      "finished_at": "2026-12-26T12:26:43+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "kst": "0.5.6",
+          "sets": "1.0.25",
+          "relations": "0.6.18"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "states": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "iita-v3-fit": {
+      "analysis_id": "kst.validate",
+      "package": "kst",
+      "function": "kvalidate",
+      "output_kind": "fit_measures",
+      "params": {},
+      "input_hashes": {
+        "structure": "9fd385e1227fe77522072c736461ff903788f6a17928db3675fe92aeced74afb",
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:43+00:00",
+      "finished_at": "2026-12-26T12:26:44+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "kst": "0.5.6",
+          "sets": "1.0.25",
+          "relations": "0.6.18"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "n_respondents": 340,
+        "gamma": 0.953703703703704,
+        "concordant": 844,
+        "discordant": 20,
+        "vc": 0.0147058823529412,
+        "di": 0.0529411764705882,
+        "di_distribution": {
+          "0": 322,
+          "1": 18
+        },
+        "da": 0.0847058823529412,
+        "ddat": 0.0529411764705882,
+        "dpot": 0.625
+      }
+    },
+    "iita-v3-blim": {
+      "analysis_id": "pks.blim",
+      "package": "pks",
+      "function": "blim",
+      "output_kind": "blim_fit",
+      "params": {
+        "method": "ML"
+      },
+      "input_hashes": {
+        "structure": "9fd385e1227fe77522072c736461ff903788f6a17928db3675fe92aeced74afb",
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:44+00:00",
+      "finished_at": "2026-12-26T12:26:44+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "pks": "0.8.0"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "method": "ML",
+        "beta": {
+          "a": 0.050758531906025,
+          "b": 0.0900989327639471,
+          "c": 1e-06,
+          "d": 0.169857903886195,
+          "e": 0.307850790450883
+        },
+        "eta": {
+          "a": 0.30510441150802,
+          "b": 0.14573702422612,
+          "c": 0.0587938515223875,
+          "d": 0.0144973600708628,
+          "e": 0.0125606383992855
+        },
+        "state_probabilities": [
+          0.0971794444982768,
+          0.110157235301112,
+          0.0260402475271384,
+          0.00812857972633683,
+          0.166158571616487,
+          0.0168776878867776,
+          0.0227205977214203,
+          0.163400456661657,
+          0.0633675209491751,
+          0.0589550543965333,
+          0.141042098918377,
+          0.0632859595341796,
+          1.35106524531162e-103,
+          0.0626865452625297
+        ],
+        "loglik": -845.696139052509,
+        "npar": 23,
+        "aic": 1737.39227810502,
+        "bic": 1763.50864507139,
+        "g2": 8.37772037564828,
+        "df": 8,
+        "p_value": 0.397469355985151,
+        "discrepancy": 0.0529411764705882,
+        "n_respondents": 340
+      }
+    },
+    "ita": {
+      "analysis_id": "pks.ita",
+      "package": "pks",
+      "function": "ita",
+      "output_kind": "prerequisite_relation",
+      "params": {
+        "search": "local"
+      },
+      "input_hashes": {
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:44+00:00",
+      "finished_at": "2026-12-26T12:26:44+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "pks": "0.8.0"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "pairs": [
+          [
+            "a",
+            "d"
+          ],
+          [
+            "a",
+            "e"
+          ],
+          [
+            "b",
+            "d"
+          ],
+          [
+            "b",
+            "e"
+          ],
+          [
+            "c",
+            "e"
+          ]
+        ],
+        "relation_form": "transitive_closure",
+        "threshold": 15,
+        "threshold_search": "local",
+        "candidate_thresholds": [
+          0,
+          3,
+          4,
+          5,
+          8,
+          15,
+          16,
+          19,
+          25,
+          26,
+          34,
+          66,
+          245
+        ],
+        "counterexamples": [
+          4,
+          3,
+          8,
+          5,
+          15
+        ]
+      }
+    },
+    "ita-space": {
+      "analysis_id": "kst.space",
+      "package": "kst",
+      "function": "kspace",
+      "output_kind": "knowledge_structure",
+      "params": {},
+      "input_hashes": {
+        "relation": "7dafc93bbc06681940856139abc5210caeded83335d0c65297a0ecd8967e0c28"
+      },
+      "started_at": "2026-12-26T12:26:44+00:00",
+      "finished_at": "2026-12-26T12:26:45+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "kst": "0.5.6",
+          "sets": "1.0.25",
+          "relations": "0.6.18"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "states": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "ita-fit": {
+      "analysis_id": "kst.validate",
+      "package": "kst",
+      "function": "kvalidate",
+      "output_kind": "fit_measures",
+      "params": {},
+      "input_hashes": {
+        "structure": "1f47e6dec1968451de6bd05eee7c1e8ebd847545b3774a5a6d3730038f6eb792",
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:45+00:00",
+      "finished_at": "2026-12-26T12:26:45+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "kst": "0.5.6",
+          "sets": "1.0.25",
+          "relations": "0.6.18"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "n_respondents": 340,
+        "gamma": 0.931372549019608,
+        "concordant": 985,
+        "discordant": 35,
+        "vc": 0.0205882352941176,
+        "di": 0.0823529411764706,
+        "di_distribution": {
+          "0": 312,
+          "1": 28
+        },
+        "da": 0.109803921568627,
+        "ddat": 0.0823529411764706,
+        "dpot": 0.75
+      }
+    },
+    "ita-blim": {
+      "analysis_id": "pks.blim",
+      "package": "pks",
+      "function": "blim",
+      "output_kind": "blim_fit",
+      "params": {
+        "method": "ML"
+      },
+      "input_hashes": {
+        "structure": "1f47e6dec1968451de6bd05eee7c1e8ebd847545b3774a5a6d3730038f6eb792",
+        "responses": "7102de996a9225d89f7d71e3d81fdf7852995595c9a6cd0ce1bad24ccaff67e5"
+      },
+      "started_at": "2026-12-26T12:26:45+00:00",
+      "finished_at": "2026-12-26T12:26:45+00:00",
+      "environment": {
+        "platform_python": "3.12.3",
+        "r_version": "4.4.2",
+        "packages": {
+          "pks": "0.8.0"
+        }
+      },
+      "result": {
+        "items": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        "method": "ML",
+        "beta": {
+          "a": 0.0313239518824705,
+          "b": 0.0774374338174556,
+          "c": 7.68959248134652e-06,
+          "d": 0.163187520393891,
+          "e": 0.36640489730635
+        },
+        "eta": {
+          "a": 0.299572535651836,
+          "b": 0.169823856302121,
+          "c": 0.0501442414737425,
+          "d": 0.0243345844348088,
+          "e": 0.085031323371523
+        },
+        "state_probabilities": [
+          0.101995189693052,
+          0.118786842041316,
+          0.0350111107079414,
+          0.00989384458508731,
+          0.204325940146345,
+          0.0220142304990052,
+          0.0304656077062048,
+          0.17386840164954,
+          0.0569833857535743,
+          0.149667689820118,
+          0.0476092745331179,
+          0.0493784828646991
+        ],
+        "loglik": -848.943188706041,
+        "npar": 21,
+        "aic": 1739.88637741208,
+        "bic": 1763.73175594659,
+        "g2": 14.8718196827109,
+        "df": 10,
+        "p_value": 0.136805433126797,
+        "discrepancy": 0.0823529411764706,
+        "n_respondents": 340
+      }
+    }
+  }
+}
