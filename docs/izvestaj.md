@@ -459,7 +459,7 @@ Pored ručno napisanog primera, graf sadrži:
 | Podaci | Strukture |
 |---|---|
 | sabiranje razlomaka: 19 zadataka, 9 atributa | ekspertska Q-matrica (Tatsuoka i Tatsuoka, 1992), njena ispravljena verzija i sedam LLM Q-matrica |
-| sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 predloženih mapiranja Tatsuoka atributa |
+| sabiranje razlomaka u Math Coherence Map | 7 standarda, 12 direktnih progresija i 7 potvrđenih mapiranja Tatsuoka atributa |
 | QUERY | dve relacije i prostor znanja nad pet zadataka iz objavljenog rada; pilot relacija modela nad četiri Tatsuoka zadatka |
 | PISA 2003: 340 učenika, 5 zadataka | IITA verzije 1, 2 i 3, ITA i prostor znanja |
 | simulirani odgovori: 200 ispitanika, 4 zadatka | isto |
@@ -515,15 +515,20 @@ Common Core standarda iz Math Coherence Map:
 | A9 (mešoviti brojevi, različiti imenioci) | `relatedMatch` | `5.NF.A.1` |
 | A6, A8 (sređivanje rezultata) | nema para u isečku | |
 
-Svih sedam veza su predlozi (status `proposed`), sa obrazloženjem u grafu.
-Još nisu potvrđene. [Tabela mapiranja](../examples/ingest/learning-commons/fraction-addition/mappings.csv)
+Sadržajnim pregledom izvornih opisa Tatsuoka atributa i Common Core
+standarda potvrđeno je svih sedam mapiranja. U grafu imaju status
+`accepted` i obrazloženje veze. Za `A2`, `A4`, `A7` i `A9`
+obrazloženja preciziraju zajednički sadržaj i razliku u obimu.
+[Tabela mapiranja](../examples/ingest/learning-commons/fraction-addition/mappings.csv) ·
+[Tatsuoka, Tabela 2](https://files.eric.ed.gov/fulltext/ED352386.pdf#page=32) ·
+[Common Core, standardi za razlomke](https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf#page=30)
 
 CQ6 pokazuje kako se atribut uklapa u progresije. Za `A3` daje standard
 `5.NF.A.1`, na koji se nadovezuje pet standarda i koji vodi ka jednom
-(`5.NF.A.2`, tekstualni zadaci). Četiri od tih pet su preslikana na druge
-atribute testa (A1, A2, A4, A5, A7), pa se progresija čita i u terminima
-testa: na primer, skraćivanje (A5) prethodi svođenju na zajednički
-imenilac (A3). [Upit CQ6](../queries/cq6-learning-commons.rq)
+(`5.NF.A.2`, tekstualni zadaci). Četiri od tih pet su povezana sa drugim
+atributima testa (A1, A2, A4, A5, A7). Na primer, `A5` je povezan sa
+standardom o ekvivalentnim razlomcima (`4.NF.A.1`), koji u Math Coherence
+Map vodi ka standardu `5.NF.A.1` povezanom sa `A3`. [Upit CQ6](../queries/cq6-learning-commons.rq)
 
 ### QUERY
 
@@ -596,7 +601,6 @@ objašnjava odgovore pitanje je za pristup C, na platformi.
 | | Stanje |
 |---|---|
 | Demonstracija (T13) | nije počela; svih sedam pitanja na jednom mestu, kroz veb platforme |
-| Learning Commons mapiranja | sedam predloga čeka potvrdu |
 | Namespace | `https://example.org/` je privremen |
 
 Za opštiji zaključak o LLM Q-matricama potrebno je više testova i modela, uz

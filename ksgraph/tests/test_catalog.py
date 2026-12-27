@@ -101,7 +101,7 @@ def test_unknown_cells_are_none(reader):
 
 def test_mapping_content_has_status_and_rationale(reader):
     links = catalog.content(reader, "cm-tatsuoka-1992-lc-mcm-fractions-v1")["links"]
-    assert len(links) == 7 and all(x["status"] == "proposed" and x["rationale"] for x in links)
+    assert len(links) == 7 and all(x["status"] == "accepted" and x["rationale"] for x in links)
     assert all(x["status"] is None for x in catalog.content(reader, "cm-K-T1-lc-mcm")["links"])
 
 

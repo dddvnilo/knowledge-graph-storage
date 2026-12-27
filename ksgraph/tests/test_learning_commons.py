@@ -65,7 +65,7 @@ def test_loaded_graph_preserves_source_links_and_mapping_status():
         target = iris.competency(SCHEME, row["standard_id"])
         assert (source, SKOS[row["match"]], target) in mappings
         evidence = URIRef(f"{mappings.identifier}/statement/{row['competency_id']}/{row['standard_id']}")
-        assert (evidence, KS.reviewStatus, Literal("proposed")) in mappings
+        assert (evidence, KS.reviewStatus, Literal(row["status"])) in mappings
         assert (evidence, SKOS.note, Literal(row["rationale"], lang="sr")) in mappings
 
 

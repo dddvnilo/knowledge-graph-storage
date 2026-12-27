@@ -1,7 +1,8 @@
 # Pregled urađenog posla 4
 
 Nastavak [trećeg pregleda](pregled-rada-3.md) (stanje 21.12.2026). Ovde je
-ukratko opisano šta je urađeno do 26.12.2026. Detalji su u README fajlovima,
+ukratko opisano šta je urađeno do 26.12.2026, uz naknadnu potvrdu Learning
+Commons mapiranja. Detalji su u README fajlovima,
 u [docs/decisions.md](decisions.md) (unosi od 24. i 26. decembra) i u
 [izveštaju](izvestaj.md).
 
@@ -31,8 +32,9 @@ u [docs/decisions.md](decisions.md) (unosi od 24. i 26. decembra) i u
   ispravljena verzija ekspertske matrice, nazivi Q-matrica, merenje slaganja
   relacija sa odgovorima i dopuna izveštaja.
 - **Testovi:** 301 test i 32 podtesta prolaze bez Dockera i Virtuosa (§8).
-- **Ostalo je:** potvrda Learning Commons mapiranja, sitne ispravke izveštaja
-  i demonstracija (§10).
+- **Learning Commons:** svih sedam mapiranja potvrđeno je pregledom izvornih
+  opisa atributa i standarda.
+- **Ostalo je:** sitne ispravke izveštaja i demonstracija (§10).
 
 ---
 
@@ -196,7 +198,7 @@ Promene od trećeg pregleda su podebljane.
 | T1 | pregled literature i standarda | **urađeno**, u izveštaju |
 | T2 | mere poređenja | urađeno; bez Krippendorffove alfe, konsenzusa i intervala poverenja |
 | T3–T6 | model, ulazi, uvoz, skladište | urađeno |
-| T7 | Learning Commons | urađeno; 7 mapiranja još čeka potvrdu |
+| T7 | Learning Commons | **potvrđeno svih sedam mapiranja** |
 | T8 | podaci grupe | urađeno |
 | T9 | strukture iz odgovora | urađeno; **izmereno i slaganje sa odgovorima** |
 | T10–T11 | upiti i izvoz | urađeno |
@@ -208,8 +210,6 @@ Promene od trećeg pregleda su podebljane.
 
 ## 10. Šta sledi
 
-- **Learning Commons:** potvrditi ili ispraviti 7 mapiranja. Na vebu uz svako
-  piše da još nije pregledano.
 - **Izveštaj:** uneti rezultat iz §5 i ispraviti nekoliko sitnih mesta.
 - **Demonstracija (T13):** scenario kroz svih sedam pitanja, zajednička proba
   i rezervne slike.

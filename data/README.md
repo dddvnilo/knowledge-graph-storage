@@ -52,7 +52,7 @@ These are the numbers computed when the packages were prepared. The 16 differing
 ## `learning-commons/`: fraction-addition learning progressions
 
 The TriG file contains seven Common Core standards, twelve direct Math Coherence
-Map progressions and seven proposed mappings from the Tatsuoka competency scheme.
+Map progressions and seven accepted mappings from the Tatsuoka competency scheme.
 Use the tracked [CSV package](../examples/ingest/learning-commons/fraction-addition/README.md) to regenerate it.
 
 ```bash

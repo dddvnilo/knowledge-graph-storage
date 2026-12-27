@@ -276,7 +276,7 @@ Each task defines a goal, an output and a completion criterion, but not *how* it
 | `examples/` | [`model-example.trig`](examples/model-example.trig): hand-written example of the data model; `smoke.trig`: infrastructure test data; `ingest/`: Q-matrix sources and packages; [`platform/`](examples/platform/README.md): KST platform runs over simulated and PISA 2003 response data |
 | `data/` | generated TriG for the Tatsuoka Q-matrices, Learning Commons progressions and mappings, QUERY sessions, and IITA and ITA relations and knowledge spaces over simulated and PISA 2003 responses |
 | `ingest/` | CSV preparation for expert/LLM Q-matrices: metadata, shared v0.1 validation and two runnable examples; [usage](ingest/README.md) |
-| [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, proposed Tatsuoka mappings and the command to generate RDF for CQ6 |
+| [`examples/ingest/learning-commons/`](examples/ingest/learning-commons/fraction-addition/README.md) | Math Coherence Map excerpt for fraction addition, reviewed and accepted Tatsuoka mappings and the command to generate RDF for CQ6 |
 | [`examples/ingest/query/`](examples/ingest/query/README.md) | published QUERY replay, its reference relation, LLM pilot on four Tatsuoka tasks, and commands for forming and importing a session |
 | [`examples/export/qmatrix/`](examples/export/qmatrix/README.md) | reference check for the expert Q-matrix exported from Virtuoso and loaded into R CDM and Python flexpydcm |
 | `docs/decisions.md` | design decisions and why they were made |

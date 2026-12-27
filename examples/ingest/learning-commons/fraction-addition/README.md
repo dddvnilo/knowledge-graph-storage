@@ -11,19 +11,24 @@ identifikatore, tekstove, licence i podatke o autorstvu prenosi u CSV.
 |---|---|
 | [`standards.csv`](standards.csv) | Izvorni identifikator `lc_id`, Common Core oznaka `code`, tekst standarda i njegov CASE URI. |
 | [`relationships.csv`](relationships.csv) | Izvorne veze grafa. `source_id` i `target_id` upućuju na `lc_id` iz tabele standarda. |
-| [`mappings.csv`](mappings.csv) | Predlog preslikavanja atributa iz [Tatsuoka testa](../../qmatrix/tatsuoka-1992/expert.metadata.json) na standarde. |
+| [`mappings.csv`](mappings.csv) | Potvrđena preslikavanja atributa iz [Tatsuoka testa](../../qmatrix/tatsuoka-1992/expert.metadata.json) na standarde. |
 | [`package.toml`](package.toml) | Identifikatori šema i struktura, verzija i adrese izvora, jezici i autor predloga mapiranja. |
 
-## Predlog preslikavanja
+## Preslikavanje atributa
 
-Obe Q-matrice koriste šemu `tatsuoka-1992-fraction-addition-table2`. Zato se isti
-predlog koristi za ekspertsku i AI matricu. `broadMatch` znači da je ciljni
+Q-matrice za ovaj test koriste zajedničku šemu `tatsuoka-1992-fraction-addition-table2`,
+pa ista preslikavanja važe za ekspertske i AI matrice. `broadMatch` znači da je ciljni
 standard širi od lokalnog atributa, `relatedMatch` označava delimičnu sadržajnu
 vezu, a `no_match` označava da u ovom isečku nema dovoljno dobrog para.
 
 Na primer, `A3` obuhvata svođenje na zajednički imenilac. Standard `5.NF.A.1`
 obuhvata taj korak u okviru sabiranja i oduzimanja razlomaka i zato je označen
-kao širi. Mapiranja su predlozi za stručni pregled.
+kao širi. Svih sedam mapiranja potvrđeno je sadržajnim pregledom izvornih
+opisa atributa i standarda. U obrazloženjima za `A2`, `A4`, `A7` i `A9`
+precizirano je gde se opisi preklapaju.
+[Tatsuoka, Tabela 2](https://files.eric.ed.gov/fulltext/ED352386.pdf#page=32) ·
+[Common Core, četvrti razred](https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf#page=30) ·
+[Common Core, standard 5.NF.A.1](https://www.thecorestandards.org/Math/Content/5/NF/A/1/)
 
 ## Izvor i ponavljanje ekstrakcije
 
@@ -46,8 +51,8 @@ Pokreni iz korena repozitorijuma. Skripta koristi standardnu Python biblioteku.
 python examples/ingest/learning-commons/fraction-addition/extract.py --nodes nodes.jsonl --relationships relationships.jsonl --output-dir lc-output
 ```
 
-Skripta ponavlja izbor standarda i veza. Tabela `mappings.csv` sadrži obrazloženja
-predloženih veza i pregleda se zasebno.
+Skripta ponavlja izbor standarda i veza. Tabela `mappings.csv` zasebno beleži
+potvrđena mapiranja i njihova obrazloženja.
 
 ## Uvoz u zajednički graf
 
@@ -67,7 +72,7 @@ Izvorni CASE URI, licenca i atribucija dostupni su uz svaki standard. Veza
 [Model repozitorijuma](../../../../ontology/README.md#competency-mapping-learning-commons)
 
 Mapiranja se zapisuju kao SKOS veze uz status pregleda i obrazloženje. Sedam
-preslikavanja iz ovog paketa ima status `proposed`. Redovi `A6` i `A8` ostaju
+preslikavanja iz ovog paketa ima status `accepted` (potvrđeno). Redovi `A6` i `A8` ostaju
 evidentirani kao `no_match` u CSV-u i izostavljaju se iz grafa mapiranja.
 
 [`store.toml`](../../../../store.toml) uključuje generisani fajl kroz

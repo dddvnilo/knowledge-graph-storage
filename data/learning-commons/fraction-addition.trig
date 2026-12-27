@@ -153,49 +153,49 @@ struct:cm-tatsuoka-1992-lc-mcm-fractions-v1 {
         rdf:predicate skos:relatedMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A1> ;
         skos:note "Oba opisa obuhvataju postupke sa mešovitim brojevima. Standard opisuje sabiranje i oduzimanje pri jednakim imeniocima, dok A1 označava izdvajanje delova kada bar jedan sabirak ima ceo deo."@sr ;
-        ks:reviewStatus "proposed" .
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/structure/cm-tatsuoka-1992-lc-mcm-fractions-v1/statement/A2/a65d0bd0-f7c2-52da-b2db-3a29816bd244> a rdf:Statement ;
         rdf:object <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/a65d0bd0-f7c2-52da-b2db-3a29816bd244> ;
         rdf:predicate skos:relatedMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A2> ;
-        skos:note "Standard opisuje računanje sa mešovitim brojevima. A2 izdvaja poseban korak kada oba sabirka imaju ceo deo."@sr ;
-        ks:reviewStatus "proposed" .
+        skos:note "A2 označava odvajanje celog i razlomačkog dela kada oba sabirka imaju ceo deo. Standard obuhvata sabiranje i oduzimanje mešovitih brojeva sa istim imeniocima i dopušta više postupaka."@sr ;
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/structure/cm-tatsuoka-1992-lc-mcm-fractions-v1/statement/A3/d968d12f-9a8c-5cd8-aee3-f87f496b49cd> a rdf:Statement ;
         rdf:object <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/d968d12f-9a8c-5cd8-aee3-f87f496b49cd> ;
         rdf:predicate skos:broadMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A3> ;
         skos:note "Svođenje na zajednički imenilac je korak u računanju sa različitim imeniocima koje standard pokriva."@sr ;
-        ks:reviewStatus "proposed" .
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/structure/cm-tatsuoka-1992-lc-mcm-fractions-v1/statement/A4/9ea3d69d-56ed-5685-a4d0-e93262f46423> a rdf:Statement ;
         rdf:object <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/9ea3d69d-56ed-5685-a4d0-e93262f46423> ;
         rdf:predicate skos:relatedMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A4> ;
-        skos:note "Razlaganje razlomka sa istim imeniocem povezano je sa izdvajanjem celog dela. A4 dodatno određuje kada se to radi u postupku sabiranja."@sr ;
-        ks:reviewStatus "proposed" .
+        skos:note "A4 izdvaja ceo deo iz nepravilnog razlomka pre svođenja na zajednički imenilac. Primer 12/8 = 8/8 + 4/8 = 1 + 4/8 pokazuje kako taj korak koristi razlaganje na razlomke istog imenioca, koje standard opisuje."@sr ;
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/structure/cm-tatsuoka-1992-lc-mcm-fractions-v1/statement/A5/6189b37a-9eff-5aed-bad5-9e59619fd396> a rdf:Statement ;
         rdf:object <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/6189b37a-9eff-5aed-bad5-9e59619fd396> ;
         rdf:predicate skos:relatedMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A5> ;
         skos:note "Skraćivanje koristi ekvivalentnost razlomaka. A5 određuje i mesto skraćivanja u postupku, pre svođenja na zajednički imenilac."@sr ;
-        ks:reviewStatus "proposed" .
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/structure/cm-tatsuoka-1992-lc-mcm-fractions-v1/statement/A7/eb63f464-897f-53b3-8ea5-bd965e4a7da6> a rdf:Statement ;
         rdf:object <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/eb63f464-897f-53b3-8ea5-bd965e4a7da6> ;
         rdf:predicate skos:relatedMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A7> ;
-        skos:note "Sabiranje brojilaca je računski korak koji se nadovezuje na sabiranje delova iste celine opisano standardom."@sr ;
-        ks:reviewStatus "proposed" .
+        skos:note "A7 označava sabiranje brojilaca. U primeru 1/5 + 2/5 = 3/5 sabiraju se jednaki delovi iste celine, što je sadržaj standarda."@sr ;
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/structure/cm-tatsuoka-1992-lc-mcm-fractions-v1/statement/A9/d968d12f-9a8c-5cd8-aee3-f87f496b49cd> a rdf:Statement ;
         rdf:object <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/d968d12f-9a8c-5cd8-aee3-f87f496b49cd> ;
         rdf:predicate skos:relatedMatch ;
         rdf:subject <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A9> ;
-        skos:note "Standard eksplicitno uključuje mešovite brojeve sa različitim imeniocima. A9 je kombinovani atribut testa sa sopstvenim uslovima."@sr ;
-        ks:reviewStatus "proposed" .
+        skos:note "U Tabeli 2 atribut A9 označava zadatke sa mešovitim brojevima i različitim imeniocima. Standard izričito obuhvata taj tip zadatka i opisuje širi postupak sabiranja i oduzimanja uz korišćenje ekvivalentnih razlomaka."@sr ;
+        ks:reviewStatus "accepted" .
 
     <https://example.org/data/scheme/tatsuoka-1992-fraction-addition-table2/competency/A1> skos:relatedMatch <https://example.org/data/scheme/lc-mcm-fraction-addition/competency/a65d0bd0-f7c2-52da-b2db-3a29816bd244> .
 
