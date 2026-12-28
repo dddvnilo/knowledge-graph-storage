@@ -1,0 +1,60 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Tests | Knowledge Graph Explorer{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Tests</h1>
+    <p>
+        Explore the tests associated with knowledge structures
+        and their underlying assessment items.
+    </p>
+</div>
+
+{% if error %}
+
+    <div class="error-message">{{ error }}</div>
+
+{% elif tests %}
+
+    <div class="stat-card">
+        <div class="stat-label">Available tests</div>
+        <div class="stat-value">{{ tests|length }}</div>
+    </div>
+
+    <div class="structure-grid">
+
+        {% for test in tests %}
+            <a href="{% url 'test_detail' test.id %}" class="structure-card">
+
+                <span class="kind-badge">TEST</span>
+
+                <h3>
+                    {% if test.label %}
+                        {{ test.label }}
+                    {% else %}
+                        {{ test.id }}
+                    {% endif %}
+                </h3>
+
+                <div class="card-meta">
+                    <span>ID: {{ test.id }}</span>
+                    <span>{{ test.items }} items</span>
+                </div>
+
+            </a>
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+        No tests are currently available.
+    </div>
+
+{% endif %}
+
+{% endblock %}

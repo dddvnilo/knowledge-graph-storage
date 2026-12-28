@@ -1,0 +1,689 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Structure Details | Knowledge Graph{% endblock %}
+
+{% block content %}
+
+{% if error %}
+
+    <div class="error-message">
+        {{ error }}
+    </div>
+
+{% elif structure %}
+
+    <!-- PAGE HEADING -->
+    <div style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+    ">
+        <h1 style="margin: 0;">
+            {{ structure.label }}
+        </h1>
+
+        {% if structure.kind == "prerequisite_relation" or structure.kind == "knowledge_space" %}
+            <a
+                href="{{ export_url }}"
+                style="
+                    display: inline-block;
+                    padding: 9px 15px;
+                    background: #315f9d;
+                    color: white;
+                    text-decoration: none;
+                    border-radius: 6px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    white-space: nowrap;
+                "
+            >
+                ↓ Export
+            </a>
+        {% endif %}
+    </div>
+
+
+    <!-- STRUCTURE OVERVIEW -->
+    <div class="panel">
+        <h2>Overview</h2>
+        <div class="detail-meta">
+
+            <div>
+                <div class="meta-label">Structure type</div>
+                <div class="meta-value">{{ structure.kind }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">ID</div>
+                <div class="meta-value">{{ structure.id }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Version</div>
+                <div class="meta-value">{{ structure.version|default:"—" }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Test</div>
+                <div class="meta-value">{{ structure.test|default:"—" }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Scheme</div>
+                <div class="meta-value">{{ structure.scheme|default:"—" }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Generated at</div>
+                <div class="meta-value">{{ structure.generated_at|default:"—" }}</div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- STRUCTURE CONTENT -->
+    <div class="panel">
+
+        <h2>Structure content</h2>
+
+        {% if structure.kind == "competency_mapping" %}
+
+            <h3>Competency mappings</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Source competency</th>
+                        <th>Target competency</th>
+                        <th>Match type</th>
+                        <th>Rationale</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for link in content.links %}
+                        <tr>
+                            <td>{{ link.competency }}</td>
+                            <td>{{ link.counterpart }}</td>
+                            <td>{{ link.match }}</td>
+                            <td>{{ link.rationale|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">No mappings found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+
+        {% elif structure.kind == "q_matrix" %}
+
+            <h3>Q-matrix</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        {% for competency in content.competencies %}
+                            <th>{{ competency }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in content.rows %}
+                        <tr>
+                            <th>{{ row.item }}</th>
+
+                            {% for cell in row.cells %}
+                                <td>
+                                    {% if cell == None %}
+                                        —
+                                    {% else %}
+                                        {{ cell }}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+
+        {% elif structure.kind == "prerequisite_relation" %}
+
+            <h3>Prerequisite graph</h3>
+
+            <p style="color: #718096; font-size: 13px; margin-bottom: 20px;">
+                Arrows indicate prerequisite relationships.
+                Select and drag nodes to explore the graph.
+            </p>
+
+            <div
+                id="prerequisite-graph"
+                style="
+                    width: 100%;
+                    height: 450px;
+                    background: #fafbfd;
+                    border: 1px solid #e7ebf1;
+                    border-radius: 8px;
+                "
+            ></div>
+
+            {{ content.nodes|json_script:"prerequisite-nodes" }}
+            {{ content.relations|json_script:"prerequisite-relations" }}
+
+            <details style="margin-top: 20px;">
+                <summary style="cursor: pointer; color: #476b9f;">
+                    View underlying relations
+                </summary>
+
+                <table style="margin-top: 15px;">
+                    <thead>
+                        <tr>
+                            <th>Prerequisite</th>
+                            <th>Dependent item</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for relation in content.relations %}
+                            <tr>
+                                <td>{{ relation.prerequisite }}</td>
+                                <td>{{ relation.dependent }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2">No relations found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </details>
+
+
+        {% elif structure.kind == "knowledge_space" %}
+
+            <h3>Knowledge space diagram</h3>
+
+            <p style="color: #718096; font-size: 13px; margin-bottom: 20px;">
+                Each node represents a possible knowledge state.
+                An arrow indicates that one additional item has been mastered.
+            </p>
+
+            <div
+                id="knowledge-space-graph"
+                style="
+                    width: 100%;
+                    height: 550px;
+                    background: #fafbfd;
+                    border: 1px solid #e7ebf1;
+                    border-radius: 8px;
+                "
+            ></div>
+
+            {{ content.graph_nodes|json_script:"knowledge-nodes" }}
+            {{ content.graph_edges|json_script:"knowledge-edges" }}
+
+            <details style="margin-top: 20px;">
+                <summary style="cursor: pointer; color: #476b9f;">
+                    View all knowledge states
+                </summary>
+
+                <table style="margin-top: 15px;">
+                    <thead>
+                        <tr>
+                            <th>State</th>
+                            {% for item in content.items %}
+                                <th>{{ item }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in content.rows %}
+                            <tr>
+                                <th>{{ row.state_number }}</th>
+
+                                {% for value in row.values %}
+                                    <td>{{ value }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{{ content.items|length|add:1 }}">
+                                    No knowledge states found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </details>
+
+
+        {% else %}
+
+            <pre>{{ content|pprint }}</pre>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- LINEAGE -->
+    <div class="panel">
+
+        <h2>Lineage</h2>
+
+        <p style="color: #718096; font-size: 13px; margin-bottom: 20px;">
+            Explore the relationships between this structure and the
+            data sources or other entities connected to it.
+        </p>
+
+        {% if lineage.nodes %}
+
+            <div
+                id="lineage-graph"
+                style="
+                    width: 100%;
+                    height: 400px;
+                    background: #fafbfd;
+                    border: 1px solid #e7ebf1;
+                    border-radius: 8px;
+                "
+            ></div>
+
+            {{ lineage.nodes|json_script:"lineage-nodes" }}
+            {{ lineage.edges|json_script:"lineage-edges" }}
+
+            <details style="margin-top: 20px;">
+                <summary style="cursor: pointer; color: #476b9f;">
+                    View lineage details
+                </summary>
+
+                <h3 style="margin-top: 20px;">Nodes</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Node</th>
+                            <th>Type</th>
+                            <th>Label</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for node in lineage.nodes %}
+                            <tr>
+                                <td>{{ node.node }}</td>
+                                <td>{{ node.kind }}</td>
+                                <td>{{ node.label }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3">No nodes found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 25px;">Relationships</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for edge in lineage.edges %}
+                            <tr>
+                                <td>{{ edge.from }}</td>
+                                <td>{{ edge.to }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2">No relationships found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </details>
+
+        {% else %}
+
+            <p style="color: #718096;">
+                No lineage information available.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PROVENANCE -->
+    <div class="panel">
+
+        <h2>Provenance</h2>
+
+        <p style="color: #718096; font-size: 13px; margin-bottom: 20px;">
+            Provenance describes how this structure was generated,
+            which sources and agents were involved, and which methods
+            and parameters were used.
+        </p>
+
+        {% if provenance %}
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Predicate</th>
+                            <th>Object</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for triple in provenance %}
+                            <tr>
+                                <td>{{ triple.subject }}</td>
+                                <td>{{ triple.predicate }}</td>
+                                <td style="overflow-wrap: anywhere;">
+                                    {{ triple.object }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p style="color: #718096; font-size: 12px; margin-top: 15px;">
+                Total RDF statements: {{ provenance|length }}
+            </p>
+
+        {% else %}
+
+            <p style="color: #718096;">
+                No provenance information available.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{% if structure %}
+
+    <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+
+
+    {% if structure.kind == "prerequisite_relation" %}
+
+        <script>
+            const prerequisiteNodes = JSON.parse(
+                document.getElementById("prerequisite-nodes").textContent
+            );
+
+            const prerequisiteRelations = JSON.parse(
+                document.getElementById("prerequisite-relations").textContent
+            );
+
+            const prerequisiteElements = [
+                ...prerequisiteNodes.map(node => ({
+                    data: {
+                        id: node,
+                        label: node
+                    }
+                })),
+
+                ...prerequisiteRelations.map((relation, index) => ({
+                    data: {
+                        id: `edge-${index}`,
+                        source: relation.prerequisite,
+                        target: relation.dependent
+                    }
+                }))
+            ];
+
+            cytoscape({
+                container: document.getElementById("prerequisite-graph"),
+
+                elements: prerequisiteElements,
+
+                style: [
+                    {
+                        selector: "node",
+                        style: {
+                            "background-color": "#5279b5",
+                            "label": "data(label)",
+                            "color": "#ffffff",
+                            "text-valign": "center",
+                            "text-halign": "center",
+                            "font-size": "14px",
+                            "font-weight": "bold",
+                            "width": 48,
+                            "height": 48
+                        }
+                    },
+                    {
+                        selector: "edge",
+                        style: {
+                            "width": 2,
+                            "line-color": "#94a9c5",
+                            "target-arrow-color": "#94a9c5",
+                            "target-arrow-shape": "triangle",
+                            "curve-style": "bezier"
+                        }
+                    }
+                ],
+
+                layout: {
+                    name: "breadthfirst",
+                    directed: true,
+                    spacingFactor: 1.5,
+                    padding: 40
+                },
+
+                minZoom: 0.5,
+                maxZoom: 3,
+                userZoomingEnabled: true,
+                userPanningEnabled: true
+            });
+        </script>
+
+    {% elif structure.kind == "knowledge_space" %}
+
+        <script>
+            const knowledgeNodes = JSON.parse(
+                document.getElementById("knowledge-nodes").textContent
+            );
+
+            const knowledgeEdges = JSON.parse(
+                document.getElementById("knowledge-edges").textContent
+            );
+
+            const knowledgeElements = [
+                ...knowledgeNodes.map(node => ({
+                    data: {
+                        id: node.id,
+                        label: node.label,
+                        stateNumber: node.state_number
+                    }
+                })),
+
+                ...knowledgeEdges.map((edge, index) => ({
+                    data: {
+                        id: `edge-${index}`,
+                        source: edge.source,
+                        target: edge.target,
+                        item: edge.item
+                    }
+                }))
+            ];
+
+            cytoscape({
+                container: document.getElementById("knowledge-space-graph"),
+
+                elements: knowledgeElements,
+
+                style: [
+                    {
+                        selector: "node",
+                        style: {
+                            "background-color": "#5279b5",
+                            "label": "data(label)",
+                            "color": "#ffffff",
+                            "text-valign": "center",
+                            "text-halign": "center",
+                            "font-size": "11px",
+                            "font-weight": "bold",
+                            "width": 65,
+                            "height": 65,
+                            "text-wrap": "wrap",
+                            "text-max-width": "60px"
+                        }
+                    },
+                    {
+                        selector: "edge",
+                        style: {
+                            "width": 2,
+                            "line-color": "#a5b5ca",
+                            "target-arrow-color": "#a5b5ca",
+                            "target-arrow-shape": "triangle",
+                            "curve-style": "bezier",
+                            "label": "data(item)",
+                            "font-size": "10px",
+                            "color": "#52647d",
+                            "text-background-color": "#fafbfd",
+                            "text-background-opacity": 1,
+                            "text-background-padding": "3px"
+                        }
+                    }
+                ],
+
+                layout: {
+                    name: "breadthfirst",
+                    directed: true,
+                    spacingFactor: 1.6,
+                    padding: 40
+                },
+
+                minZoom: 0.3,
+                maxZoom: 3,
+                userZoomingEnabled: true,
+                userPanningEnabled: true
+            });
+        </script>
+
+    {% endif %}
+
+
+    <!-- LINEAGE GRAPH -->
+    <script>
+        const lineageNodes = JSON.parse(
+            document.getElementById("lineage-nodes").textContent
+        );
+
+        const lineageEdges = JSON.parse(
+            document.getElementById("lineage-edges").textContent
+        );
+
+        const lineageElements = [
+
+            ...lineageNodes.map(node => ({
+                data: {
+                    id: node.node,
+                    label: node.label,
+                    kind: node.kind
+                }
+            })),
+
+            ...lineageEdges.map((edge, index) => ({
+                data: {
+                    id: `lineage-edge-${index}`,
+                    source: edge.from,
+                    target: edge.to
+                }
+            }))
+
+        ];
+
+        cytoscape({
+
+            container: document.getElementById("lineage-graph"),
+
+            elements: lineageElements,
+
+            style: [
+
+                {
+                    selector: "node",
+                    style: {
+                        "background-color": "#5279b5",
+                        "label": "data(label)",
+                        "color": "#ffffff",
+                        "text-valign": "center",
+                        "text-halign": "center",
+                        "font-size": "12px",
+                        "font-weight": "bold",
+                        "text-wrap": "wrap",
+                        "text-max-width": "110px",
+                        "width": 120,
+                        "height": 75,
+                        "shape": "round-rectangle"
+                    }
+                },
+
+                {
+                    selector: 'node[kind = "response_dataset"]',
+                    style: {
+                        "background-color": "#3c9b83"
+                    }
+                },
+
+                {
+                    selector: "edge",
+                    style: {
+                        "width": 2,
+                        "line-color": "#94a9c5",
+                        "target-arrow-color": "#94a9c5",
+                        "target-arrow-shape": "triangle",
+                        "curve-style": "bezier"
+                    }
+                }
+
+            ],
+
+            layout: {
+                name: "breadthfirst",
+                directed: true,
+                spacingFactor: 2,
+                padding: 50
+            },
+
+            minZoom: 0.3,
+            maxZoom: 3,
+            userZoomingEnabled: true,
+            userPanningEnabled: true
+
+        });
+    </script>
+
+{% endif %}
+
+{% endblock %}

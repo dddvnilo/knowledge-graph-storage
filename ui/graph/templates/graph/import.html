@@ -1,0 +1,123 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Import Platform Step | Knowledge Graph{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Import Platform Step</h1>
+    <p>
+        Import a finished step from a KST platform run into the knowledge graph.
+    </p>
+</div>
+
+{% if error %}
+    <div class="error-message">{{ error }}</div>
+{% endif %}
+
+{% if result_json %}
+    <div class="panel">
+        <h2>Import successful</h2>
+        <p class="info-text">
+            The platform step was successfully imported.
+        </p>
+        <pre>{{ result_json }}</pre>
+        <a href="{% url 'structure_list' %}" class="detail-link">
+            View structures →
+        </a>
+    </div>
+{% endif %}
+
+<div class="panel">
+    <h2>Step information</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="detail-meta">
+            <div>
+                <label class="meta-label" for="run">Run ID *</label>
+                <input class="search-input" style="width:100%;"
+                       id="run" name="run" required>
+            </div>
+
+            <div>
+                <label class="meta-label" for="step">Step ID *</label>
+                <input class="search-input" style="width:100%;"
+                       id="step" name="step" required>
+            </div>
+
+            <div>
+                <label class="meta-label" for="lang">Language</label>
+                <input class="search-input" style="width:100%;"
+                       id="lang" name="lang" value="en">
+            </div>
+        </div>
+
+        <h2 style="margin-top:28px;">Structure information</h2>
+
+        <div class="detail-meta">
+            <div>
+                <label class="meta-label" for="structure_id">
+                    Structure ID *
+                </label>
+                <input class="search-input" style="width:100%;"
+                       id="structure_id" name="structure_id" required>
+            </div>
+
+            <div>
+                <label class="meta-label" for="structure_label">
+                    Structure label *
+                </label>
+                <input class="search-input" style="width:100%;"
+                       id="structure_label" name="structure_label" required>
+            </div>
+        </div>
+
+        <h2 style="margin-top:28px;">Optional information</h2>
+
+        <p class="info-text">
+            Provide test information only if the graph does not already
+            know the test. Provide a relation ID only when multiple
+            relations in the graph are equal to the one used by this step.
+        </p>
+
+        <div class="detail-meta">
+            <div>
+                <label class="meta-label" for="test_id">Test ID</label>
+                <input class="search-input" style="width:100%;"
+                       id="test_id" name="test_id">
+            </div>
+
+            <div>
+                <label class="meta-label" for="test_label">Test label</label>
+                <input class="search-input" style="width:100%;"
+                       id="test_label" name="test_label">
+            </div>
+
+            <div>
+                <label class="meta-label" for="relation">Relation ID</label>
+                <input class="search-input" style="width:100%;"
+                       id="relation" name="relation">
+            </div>
+        </div>
+
+        <button type="submit"
+                style="
+                    margin-top:28px;
+                    padding:11px 20px;
+                    background:#315f9d;
+                    color:white;
+                    border:none;
+                    border-radius:7px;
+                    font-size:14px;
+                    font-weight:600;
+                    cursor:pointer;
+                ">
+            Import platform step
+        </button>
+    </form>
+</div>
+
+{% endblock %}

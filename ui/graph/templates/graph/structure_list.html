@@ -1,0 +1,127 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Structure Explorer | Knowledge Graph{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Structure Explorer</h1>
+    <p>
+        Explore, inspect and understand knowledge structures
+        collected from different sources.
+    </p>
+</div>
+
+{% if error %}
+    <div class="error-message">{{ error }}</div>
+{% else %}
+
+    <div class="stat-card">
+        <div class="stat-label">Total knowledge structures</div>
+        <div class="stat-value">{{ structures|length }}</div>
+    </div>
+
+    <div class="toolbar">
+        <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search structures by name..."
+        >
+
+        <select id="kindFilter" class="filter-select">
+            <option value="">All structure types</option>
+            {% for kind in kinds %}
+                <option value="{{ kind }}">{{ kind }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="structure-grid" id="structureGrid">
+
+        {% for structure in structures %}
+            <a
+                class="structure-card"
+                href="{% url 'structure_detail' structure.id %}"
+                data-name="{{ structure.label|default:'Unnamed structure'|lower }}"
+                data-kind="{{ structure.kind }}"
+            >
+                <span class="kind-badge">{{ structure.kind }}</span>
+
+                <h3>
+                    {{ structure.label|default:"Unnamed structure" }}
+                </h3>
+
+                <div class="card-meta">
+                    <span>
+                        {% if structure.scheme %}
+                            {{ structure.scheme }}
+                        {% elif structure.test %}
+                            {{ structure.test }}
+                        {% else %}
+                            No scheme/test
+                        {% endif %}
+                    </span>
+
+                    <span>
+                        {% if structure.version %}
+                            v{{ structure.version }}
+                        {% else %}
+                            No version
+                        {% endif %}
+                    </span>
+                </div>
+            </a>
+        {% empty %}
+            <div class="empty-state">
+                No structures available.
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <div id="noResults" class="empty-state" style="display:none;">
+        No structures match your search.
+    </div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const searchInput = document.getElementById("searchInput");
+    const kindFilter = document.getElementById("kindFilter");
+    const cards = document.querySelectorAll(".structure-card");
+    const noResults = document.getElementById("noResults");
+
+    function filterStructures() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const selectedKind = kindFilter.value;
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const name = card.dataset.name;
+            const kind = card.dataset.kind;
+
+            const matchesSearch = name.includes(searchTerm);
+            const matchesKind = !selectedKind || kind === selectedKind;
+
+            const visible = matchesSearch && matchesKind;
+
+            card.style.display = visible ? "" : "none";
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterStructures);
+    kindFilter.addEventListener("change", filterStructures);
+</script>
+{% endblock %}

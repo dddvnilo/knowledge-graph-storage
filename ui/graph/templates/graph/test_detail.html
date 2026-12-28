@@ -1,0 +1,84 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Test Details | Knowledge Graph Explorer{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'test_list' %}" class="back-link">
+    &larr; Back to all tests
+</a>
+
+{% if error %}
+
+    <div class="error-message">{{ error }}</div>
+
+{% elif test %}
+
+    <div class="page-heading">
+        <h1>
+            {% if test.label %}
+                {{ test.label }}
+            {% else %}
+                {{ test.id }}
+            {% endif %}
+        </h1>
+
+        <p>
+            Assessment test and its individual items.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>Test Information</h2>
+
+        <div class="detail-meta">
+
+            <div>
+                <div class="meta-label">Test ID</div>
+                <div class="meta-value">{{ test.id }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Number of items</div>
+                <div class="meta-value">{{ test.items|length }}</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Assessment Items</h2>
+
+        {% if test.items %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Item ID</th>
+                        <th>Item description</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in test.items %}
+                        <tr>
+                            <td><strong>{{ item.id }}</strong></td>
+                            <td>{{ item.text|default:"No description available." }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% else %}
+
+            <div class="empty-state">
+                This test does not contain any items.
+            </div>
+
+        {% endif %}
+    </div>
+
+{% endif %}
+
+{% endblock %}

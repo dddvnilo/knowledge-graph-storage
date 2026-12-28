@@ -1,0 +1,69 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Response Datasets | Knowledge Graph Explorer{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Response Datasets</h1>
+    <p>
+        Explore datasets containing response data used to derive
+        knowledge structures.
+    </p>
+</div>
+
+{% if error %}
+
+    <div class="error-message">{{ error }}</div>
+
+{% elif datasets %}
+
+    <div class="stat-card">
+        <div class="stat-label">Available response datasets</div>
+        <div class="stat-value">{{ datasets|length }}</div>
+    </div>
+
+    <div class="structure-grid">
+
+        {% for dataset in datasets %}
+
+            <a href="{% url 'dataset_detail' dataset.id %}"
+               class="structure-card">
+
+                <span class="kind-badge">RESPONSE DATASET</span>
+
+                <h3>
+                    {% if dataset.label %}
+                        {{ dataset.label }}
+                    {% else %}
+                        {{ dataset.id }}
+                    {% endif %}
+                </h3>
+
+                <div class="card-meta">
+                    <span>{{ dataset.respondents }} respondents</span>
+                    <span>
+                        {{ dataset.structures|length }} structures
+                    </span>
+                </div>
+
+                <div class="dataset-id" style="margin-top: 12px;">
+                    {{ dataset.id }}
+                </div>
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+        No response datasets are currently available.
+    </div>
+
+{% endif %}
+
+{% endblock %}

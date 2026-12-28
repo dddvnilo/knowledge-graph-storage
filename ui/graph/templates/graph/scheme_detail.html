@@ -1,0 +1,111 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Competency Scheme Details | Knowledge Graph Explorer{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'scheme_list' %}" class="back-link">
+    &larr; Back to all competency schemes
+</a>
+
+{% if error %}
+
+    <div class="error-message">{{ error }}</div>
+
+{% elif scheme %}
+
+    <div class="page-heading">
+        <h1>
+            {% if scheme.label %}
+                {{ scheme.label }}
+            {% else %}
+                {{ scheme.id }}
+            {% endif %}
+        </h1>
+
+        <p>
+            Competency scheme details and its individual competencies.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>Scheme Information</h2>
+
+        <div class="detail-meta">
+
+            <div>
+                <div class="meta-label">Scheme ID</div>
+                <div class="meta-value">{{ scheme.id }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Number of competencies</div>
+                <div class="meta-value">{{ scheme.competencies|length }}</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Competencies</h2>
+
+        {% if scheme.competencies %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">ID</th>
+                        <th>Competency</th>
+                        <th>Definition</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for competency in scheme.competencies %}
+
+                        <tr>
+                            <td><strong>{{ competency.id }}</strong></td>
+
+                            <td>
+                                {{ competency.label|default:"Unnamed competency" }}
+
+                                {% if competency.notation %}
+                                    <div class="info-text">
+                                        Notation: {{ competency.notation }}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ competency.definition|default:"No definition available." }}
+
+                                {% if competency.url %}
+                                    <div style="margin-top: 7px;">
+                                        <a href="{{ competency.url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="detail-link">
+                                            External reference
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% else %}
+
+            <div class="empty-state">
+                This scheme does not contain any competencies.
+            </div>
+
+        {% endif %}
+    </div>
+
+{% endif %}
+
+{% endblock %}

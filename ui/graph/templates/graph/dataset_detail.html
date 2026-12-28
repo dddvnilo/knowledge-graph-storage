@@ -1,0 +1,117 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Response Dataset Details | Knowledge Graph Explorer{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'dataset_list' %}" class="back-link">
+    &larr; Back to all response datasets
+</a>
+
+{% if error %}
+
+    <div class="error-message">{{ error }}</div>
+
+{% elif dataset %}
+
+    <div class="page-heading">
+        <h1>
+            {% if dataset.label %}
+                {{ dataset.label }}
+            {% else %}
+                {{ dataset.id }}
+            {% endif %}
+        </h1>
+
+        <p>
+            Information about the response dataset and the knowledge
+            structures derived from it.
+        </p>
+    </div>
+
+    <div class="panel">
+        <h2>Dataset Information</h2>
+
+        <div class="detail-meta">
+
+            <div>
+                <div class="meta-label">Dataset ID</div>
+                <div class="meta-value">{{ dataset.id }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Respondents</div>
+                <div class="meta-value">{{ dataset.respondents }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Derived structures</div>
+                <div class="meta-value">{{ dataset.structures|length }}</div>
+            </div>
+
+        </div>
+
+        <div style="margin-top: 24px;">
+            <div class="meta-label">Source location</div>
+            <div class="dataset-id">{{ dataset.location|default:"Not specified" }}</div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <div class="meta-label">SHA-256 checksum</div>
+            <div class="dataset-id">{{ dataset.sha256|default:"Not available" }}</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Derived Knowledge Structures</h2>
+
+        {% if dataset.structures %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Structure ID</th>
+                        <th>Derivation</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for structure in dataset.structures %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ structure.id }}</strong>
+                            </td>
+
+                            <td>
+                                <span class="kind-badge">
+                                    {{ structure.derivation|default:"Not specified" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a href="{% url 'structure_detail' structure.id %}"
+                                   class="detail-link">
+                                    View structure &rarr;
+                                </a>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% else %}
+
+            <div class="empty-state">
+                No derived structures are listed for this dataset.
+            </div>
+
+        {% endif %}
+    </div>
+
+{% endif %}
+
+{% endblock %}

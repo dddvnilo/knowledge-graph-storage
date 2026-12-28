@@ -1,0 +1,435 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Knowledge Graph Explorer{% endblock %}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: #f5f7fb;
+            color: #202b3c;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            flex-shrink: 0;
+            background: #17243a;
+            color: #dce5f2;
+            padding: 28px 18px;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 700;
+            color: white;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #91a2bb;
+            padding: 0 12px;
+            margin-bottom: 38px;
+        }
+
+        .nav-label {
+            color: #8496b0;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            padding: 0 12px;
+            margin: 22px 0 10px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 11px 12px;
+            border-radius: 7px;
+            color: #c6d2e2;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #293b57;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 68px;
+            background: white;
+            border-bottom: 1px solid #e7ebf1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+        }
+
+        .topbar-label {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .content {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 36px;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            font-size: 27px;
+            color: #17243a;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .stat-card,
+        .panel,
+        .structure-card {
+            background: white;
+            border: 1px solid #e7ebf1;
+            border-radius: 10px;
+        }
+
+        .stat-card {
+            padding: 20px 22px;
+            margin-bottom: 28px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 8px;
+            color: #17243a;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input,
+        .filter-select {
+            border: 1px solid #dce2eb;
+            border-radius: 7px;
+            background: white;
+            padding: 11px 13px;
+            font-size: 14px;
+            color: #26354a;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filter-select {
+            min-width: 190px;
+        }
+
+        .structure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .structure-card {
+            padding: 20px;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+
+        .structure-card:hover {
+            border-color: #91a9d0;
+            transform: translateY(-2px);
+        }
+
+        .kind-badge {
+            display: inline-block;
+            background: #edf2fa;
+            color: #38547e;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 650;
+            margin-bottom: 14px;
+        }
+
+        .structure-card h3 {
+            font-size: 16px;
+            line-height: 1.45;
+            margin: 0 0 15px;
+            color: #1c2b42;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            border-top: 1px solid #edf0f4;
+            padding-top: 13px;
+            color: #7b8798;
+            font-size: 12px;
+        }
+
+        .panel {
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            margin: 0 0 18px;
+            font-size: 17px;
+            color: #1d2b40;
+        }
+
+        .detail-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 18px;
+        }
+
+        .meta-label {
+            font-size: 11px;
+            color: #8793a3;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .meta-value {
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+        }
+
+        th {
+            color: #64748b;
+            background: #f8f9fc;
+            font-weight: 650;
+        }
+
+        td {
+            color: #35445a;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #476b9f;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state,
+        .error-message {
+            background: white;
+            border: 1px solid #e7ebf1;
+            border-radius: 10px;
+            padding: 25px;
+            color: #718096;
+        }
+
+        .error-message {
+            color: #a33c3c;
+            border-color: #f0d0d0;
+        }
+
+        pre {
+            overflow-x: auto;
+            background: #f7f8fb;
+            padding: 16px;
+            border-radius: 7px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .info-text {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .detail-link {
+            color: #476b9f;
+            font-weight: 600;
+        }
+
+        .detail-link:hover {
+            text-decoration: underline;
+        }
+
+        .dataset-id {
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #64748b;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 180px;
+                padding: 20px 10px;
+            }
+
+            .content {
+                padding: 22px 16px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 16px;
+            }
+
+            .brand-subtitle,
+            .nav-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 12px;
+            }
+
+            .nav-link {
+                margin: 0;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">Knowledge Graph</div>
+        <div class="brand-subtitle">Research Explorer</div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link {% if request.resolver_match.url_name == 'structure_list' or request.resolver_match.url_name == 'structure_detail' %}active{% endif %}"
+               href="{% url 'structure_list' %}">
+                Structure Explorer
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'structure_compare' %}active{% endif %}"
+               href="{% url 'structure_compare' %}">
+                Compare Structures
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'import_platform_step' %}active{% endif %}"
+                href="{% url 'import_platform_step' %}">
+                Import Platform Step
+            </a>
+
+            <div class="nav-label">KNOWLEDGE SOURCES</div>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'test_list' or request.resolver_match.url_name == 'test_detail' %}active{% endif %}"
+               href="{% url 'test_list' %}">
+                Tests
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'scheme_list' or request.resolver_match.url_name == 'scheme_detail' %}active{% endif %}"
+               href="{% url 'scheme_list' %}">
+                Competency Schemes
+            </a>
+
+            <a class="nav-link {% if request.resolver_match.url_name == 'dataset_list' or request.resolver_match.url_name == 'dataset_detail' %}active{% endif %}"
+               href="{% url 'dataset_list' %}">
+                Response Datasets
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <span class="topbar-label">Research Knowledge Graph</span>
+            <span class="topbar-label">Knowledge Structures</span>
+        </header>
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

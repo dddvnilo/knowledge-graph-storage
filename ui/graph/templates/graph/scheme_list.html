@@ -1,0 +1,63 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Competency Schemes | Knowledge Graph Explorer{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Competency Schemes</h1>
+    <p>
+        Explore collections of competencies used to describe
+        the knowledge and skills required for different tasks.
+    </p>
+</div>
+
+{% if error %}
+
+    <div class="error-message">{{ error }}</div>
+
+{% elif schemes %}
+
+    <div class="stat-card">
+        <div class="stat-label">Available competency schemes</div>
+        <div class="stat-value">{{ schemes|length }}</div>
+    </div>
+
+    <div class="structure-grid">
+
+        {% for scheme in schemes %}
+
+            <a href="{% url 'scheme_detail' scheme.id %}"
+               class="structure-card">
+
+                <span class="kind-badge">COMPETENCY SCHEME</span>
+
+                <h3>
+                    {% if scheme.label %}
+                        {{ scheme.label }}
+                    {% else %}
+                        {{ scheme.id }}
+                    {% endif %}
+                </h3>
+
+                <div class="card-meta">
+                    <span>ID: {{ scheme.id }}</span>
+                    <span>{{ scheme.competencies }} competencies</span>
+                </div>
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+        No competency schemes are currently available.
+    </div>
+
+{% endif %}
+
+{% endblock %}

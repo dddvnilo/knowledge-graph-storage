@@ -1,0 +1,770 @@
+
+{% extends "graph/base.html" %}
+
+{% block title %}Structure Comparison | Knowledge Graph{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <a class="back-link" href="{% url 'structure_list' %}">
+        &larr; Back to Structure Explorer
+    </a>
+
+    <h1>Structure Comparison</h1>
+
+    <p>
+        Compare knowledge structures against a reference
+        and inspect their similarities and differences.
+    </p>
+</div>
+
+
+<!-- COMPARISON FORM -->
+<div class="panel">
+
+    <h2>Configure comparison</h2>
+
+    <form method="get" action="{% url 'structure_compare' %}">
+
+        <div style="margin-bottom: 22px;">
+
+            <label for="reference"
+                   style="display: block; font-weight: 600; margin-bottom: 8px;">
+                Reference structure
+            </label>
+
+            <select
+                name="reference"
+                id="reference"
+                required
+                style="
+                    width: 100%;
+                    padding: 11px;
+                    border: 1px solid #dce2eb;
+                    border-radius: 7px;
+                    background: white;
+                "
+            >
+
+                <option value="">Select a reference structure</option>
+
+                {% for structure in structures %}
+                    <option
+                        value="{{ structure.id }}"
+                        data-kind="{{ structure.kind }}"
+                        {% if reference_id == structure.id %}selected{% endif %}
+                    >
+                        {{ structure.label|default:"Unnamed structure" }}
+                        ({{ structure.kind }}) — {{ structure.id }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <div style="margin-bottom: 22px;">
+
+            <label for="candidate"
+                   style="display: block; font-weight: 600; margin-bottom: 8px;">
+                Candidate structures
+            </label>
+
+            <select
+                name="candidate"
+                id="candidate"
+                multiple
+                required
+                size="8"
+                style="
+                    width: 100%;
+                    padding: 10px;
+                    border: 1px solid #dce2eb;
+                    border-radius: 7px;
+                    background: white;
+                "
+            >
+
+                {% for structure in structures %}
+                    <option
+                        value="{{ structure.id }}"
+                        data-kind="{{ structure.kind }}"
+                        {% if structure.id in candidate_ids %}selected{% endif %}
+                    >
+                        {{ structure.label|default:"Unnamed structure" }}
+                        ({{ structure.kind }}) — {{ structure.id }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <p style="color: #718096; font-size: 12px; margin-top: 7px;">
+                Hold Ctrl (Windows) or Command (Mac) to select multiple candidates.
+                Only structures of the same type as the reference can be selected.
+            </p>
+
+        </div>
+
+
+        <div style="margin-bottom: 25px;">
+
+            <label for="mode"
+                   style="display: block; font-weight: 600; margin-bottom: 8px;">
+                Comparison mode
+            </label>
+
+            <select
+                name="mode"
+                id="mode"
+                style="
+                    width: 100%;
+                    padding: 11px;
+                    border: 1px solid #dce2eb;
+                    border-radius: 7px;
+                    background: white;
+                "
+            >
+
+                <option value="closure" {% if mode == "closure" %}selected{% endif %}>
+                    Closure
+                </option>
+
+                <option value="hasse" {% if mode == "hasse" %}selected{% endif %}>
+                    Hasse
+                </option>
+
+                <option value="lenient" {% if mode == "lenient" %}selected{% endif %}>
+                    Lenient
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button
+            type="submit"
+            style="
+                background: #315f9d;
+                color: white;
+                border: none;
+                padding: 12px 22px;
+                border-radius: 7px;
+                cursor: pointer;
+                font-weight: 600;
+            "
+        >
+            Compare structures
+        </button>
+
+    </form>
+
+</div>
+
+
+{% if comparison_error %}
+    <div class="error-message">
+        {{ comparison_error }}
+    </div>
+{% endif %}
+
+
+{% if results %}
+
+    <!-- COMPARISON OVERVIEW -->
+    <div class="panel">
+
+        <h2>Comparison overview</h2>
+
+        <div class="detail-meta">
+
+            <div>
+                <div class="meta-label">Reference</div>
+                <div class="meta-value">{{ results.reference }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Structure type</div>
+                <div class="meta-value">{{ results.kind }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Comparison mode</div>
+                <div class="meta-value">{{ results.mode }}</div>
+            </div>
+
+            <div>
+                <div class="meta-label">Candidates compared</div>
+                <div class="meta-value">{{ results.results|length }}</div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- COMBINED METRICS TABLE -->
+    <div class="panel">
+
+        <h2>Candidate comparison</h2>
+
+        <p style="color: #718096; font-size: 13px;">
+            All candidates are evaluated against the same reference structure.
+            Higher Precision, Recall and F1 indicate better agreement.
+            Lower Hamming distance indicates fewer differences.
+        </p>
+
+        <div style="overflow-x: auto; margin-top: 20px;">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 score</th>
+                        <th>Hamming</th>
+                        <th>Normalized Hamming</th>
+                        <th>TP</th>
+                        <th>FP</th>
+                        <th>FN</th>
+                        <th>TN</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for result in results.results %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ result.candidate }}</strong>
+                            </td>
+
+                            <td>
+                                {{ result.measures.precision|floatformat:3 }}
+                            </td>
+
+                            <td>
+                                {{ result.measures.recall|floatformat:3 }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ result.measures.f1|floatformat:3 }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ result.measures.hamming }}
+                            </td>
+
+                            <td>
+                                {{ result.measures.hamming_normalised|floatformat:3 }}
+                            </td>
+
+                            <td>{{ result.measures.tp }}</td>
+                            <td>{{ result.measures.fp }}</td>
+                            <td>{{ result.measures.fn }}</td>
+                            <td>{{ result.measures.tn }}</td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- COMBINED GRAPH -->
+    {% if results.kind == "prerequisite_relation" %}
+
+        <div class="panel">
+
+            <h2>Combined prerequisite graph</h2>
+
+            <p style="color: #718096; font-size: 13px; margin-bottom: 20px;">
+                All selected structures are displayed in one graph.
+                Each color represents one structure. Parallel arrows
+                indicate that the same relation exists in multiple structures.
+            </p>
+
+            {% if graph_error %}
+
+                <div class="error-message">
+                    {{ graph_error }}
+                </div>
+
+            {% elif graph_data %}
+
+                <!-- GRAPH LEGEND -->
+                <div style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 16px;
+                    margin-bottom: 20px;
+                ">
+
+                    {% for structure in graph_structures %}
+
+                        <div style="
+                            display: flex;
+                            align-items: center;
+                            gap: 8px;
+                            font-size: 12px;
+                        ">
+
+                            <span
+                                class="structure-color-dot"
+                                data-color="{{ structure.color }}"
+                                title="{{ structure.label }}"
+                                style="
+                                    display: inline-block;
+                                    width: 12px;
+                                    height: 12px;
+                                    min-width: 12px;
+                                    border-radius: 50%;
+                                "
+                            ></span>
+
+                            <span>
+                                {{ structure.label }}
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- GRAPH CONTAINER -->
+                <div
+                    id="comparison-graph"
+                    style="
+                        width: 100%;
+                        height: 520px;
+                        background: #fafbfd;
+                        border: 1px solid #e7ebf1;
+                        border-radius: 8px;
+                    "
+                ></div>
+
+
+                {{ graph_data|json_script:"comparison-graph-data" }}
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+
+
+    <!-- INDIVIDUAL CANDIDATE DETAILS -->
+    <div class="panel">
+
+        <h2>Detailed comparison</h2>
+
+        <p style="color: #718096; font-size: 13px;">
+            Expand a candidate to inspect its confusion counts
+            and structural differences.
+        </p>
+
+        {% for result in results.results %}
+
+            <details style="
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                margin-top: 16px;
+                padding: 16px;
+                background: #ffffff;
+            ">
+
+                <summary style="
+                    cursor: pointer;
+                    font-weight: 600;
+                    color: #263b57;
+                ">
+                    {{ result.candidate }}
+                    <span style="color: #718096; font-weight: normal;">
+                        — F1: {{ result.measures.f1|floatformat:3 }}
+                    </span>
+                </summary>
+
+
+                <!-- CONFUSION COUNTS -->
+                <h3 style="margin-top: 24px;">
+                    Confusion counts
+                </h3>
+
+                <div style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+                    gap: 12px;
+                    margin-top: 15px;
+                ">
+
+                    <div class="stat-card">
+                        <div class="meta-label">Items (n)</div>
+                        <div class="meta-value">
+                            {{ result.measures.n }}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="meta-label">True positives</div>
+                        <div class="meta-value">
+                            {{ result.measures.tp }}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="meta-label">False positives</div>
+                        <div class="meta-value">
+                            {{ result.measures.fp }}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="meta-label">False negatives</div>
+                        <div class="meta-value">
+                            {{ result.measures.fn }}
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="meta-label">True negatives</div>
+                        <div class="meta-value">
+                            {{ result.measures.tn }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- ADDITIONAL MEASURES -->
+                <h3 style="margin-top: 25px;">
+                    Additional measures
+                </h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Measure</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Jaccard</td>
+                            <td>
+                                {% if result.measures.jaccard != None %}
+                                    {{ result.measures.jaccard|floatformat:3 }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Structural Hamming Distance (SHD)</td>
+                            <td>
+                                {% if result.measures.shd != None %}
+                                    {{ result.measures.shd }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+
+                <!-- STRUCTURAL DIFFERENCES -->
+                <h3 style="margin-top: 28px;">
+                    Structural differences
+                </h3>
+
+                <div style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                    gap: 18px;
+                    margin-top: 15px;
+                ">
+
+                    <div style="
+                        background: #fff8f0;
+                        border: 1px solid #f2dfc8;
+                        padding: 18px;
+                        border-radius: 8px;
+                    ">
+
+                        <h4 style="margin-top: 0; color: #a15c24;">
+                            Only in reference
+                        </h4>
+
+                        {% for pair in result.differences.only_reference %}
+
+                            <p style="margin: 8px 0;">
+                                <code>{{ pair.0 }} → {{ pair.1 }}</code>
+                            </p>
+
+                        {% empty %}
+
+                            <p style="color: #718096;">
+                                No additional relations.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+
+                    <div style="
+                        background: #f0f8f5;
+                        border: 1px solid #cce6da;
+                        padding: 18px;
+                        border-radius: 8px;
+                    ">
+
+                        <h4 style="margin-top: 0; color: #28765b;">
+                            Only in candidate
+                        </h4>
+
+                        {% for pair in result.differences.only_candidate %}
+
+                            <p style="margin: 8px 0;">
+                                <code>{{ pair.0 }} → {{ pair.1 }}</code>
+                            </p>
+
+                        {% empty %}
+
+                            <p style="color: #718096;">
+                                No additional relations.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </details>
+
+        {% endfor %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}
+
+
+
+
+{% block scripts %}
+
+    {% if graph_data %}
+
+        <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+
+        <script>
+            const graphData = JSON.parse(
+                document.getElementById("comparison-graph-data").textContent
+            );
+
+            // Prepare graph elements.
+            const graphElements = [
+
+                ...graphData.nodes.map(node => ({
+                    data: {
+                        id: node.id,
+                        label: node.label
+                    }
+                })),
+
+                ...graphData.edges.map(edge => ({
+                    data: {
+                        id: edge.id,
+                        source: edge.source,
+                        target: edge.target,
+                        color: edge.color,
+                        curveOffset: edge.curveOffset,
+                        structureId: edge.structureId,
+                        structureLabel: edge.structureLabel
+                    }
+                }))
+
+            ];
+
+
+            // Initialize Cytoscape.
+            const graphContainer = document.getElementById("comparison-graph");
+
+            const cy = cytoscape({
+
+                container: graphContainer,
+
+                elements: graphElements,
+
+                style: [
+
+                    {
+                        selector: "node",
+
+                        style: {
+                            "background-color": "#5279b5",
+                            "label": "data(label)",
+                            "color": "#ffffff",
+                            "text-valign": "center",
+                            "text-halign": "center",
+                            "font-size": "14px",
+                            "font-weight": "bold",
+                            "width": 48,
+                            "height": 48
+                        }
+                    },
+
+                    {
+                        selector: "edge",
+
+                        style: {
+                            "width": 3,
+                            "line-color": "data(color)",
+                            "target-arrow-color": "data(color)",
+                            "target-arrow-shape": "triangle",
+                            "curve-style": "unbundled-bezier",
+                            "control-point-distances": "data(curveOffset)",
+                            "control-point-weights": 0.5,
+                            "opacity": 0.9
+                        }
+                    }
+
+                ],
+
+                layout: {
+                    name: "breadthfirst",
+                    directed: true,
+                    spacingFactor: 1.5,
+                    avoidOverlap: true,
+                    padding: 45
+                },
+
+                minZoom: 0.4,
+                maxZoom: 3,
+                userZoomingEnabled: true,
+                userPanningEnabled: true
+
+            });
+
+
+            // Apply colors to legend markers.
+            document.querySelectorAll(".structure-color-dot").forEach(dot => {
+                dot.style.backgroundColor = dot.dataset.color;
+            });
+
+
+            // Create a tooltip for graph edges.
+            const tooltip = document.createElement("div");
+
+            tooltip.style.position = "absolute";
+            tooltip.style.display = "none";
+            tooltip.style.background = "#263b57";
+            tooltip.style.color = "#ffffff";
+            tooltip.style.padding = "9px 12px";
+            tooltip.style.borderRadius = "6px";
+            tooltip.style.fontSize = "12px";
+            tooltip.style.maxWidth = "300px";
+            tooltip.style.zIndex = "1000";
+            tooltip.style.pointerEvents = "none";
+            tooltip.style.boxShadow = "0 2px 8px rgba(0,0,0,0.2)";
+
+            graphContainer.style.position = "relative";
+            graphContainer.appendChild(tooltip);
+
+
+            // Show the structure name when hovering over an edge.
+            cy.on("mouseover", "edge", function(event) {
+
+                const edge = event.target;
+
+                tooltip.textContent =
+                    edge.data("structureLabel") +
+                    " (" + edge.data("structureId") + ")";
+
+                tooltip.style.display = "block";
+
+                const position = event.renderedPosition;
+
+                tooltip.style.left = (position.x + 12) + "px";
+                tooltip.style.top = (position.y + 12) + "px";
+
+            });
+
+
+            // Hide tooltip when the mouse leaves an edge.
+            cy.on("mouseout", "edge", function() {
+                tooltip.style.display = "none";
+            });
+
+
+            // Move tooltip along with the mouse.
+            cy.on("mousemove", "edge", function(event) {
+
+                const position = event.renderedPosition;
+
+                tooltip.style.left = (position.x + 12) + "px";
+                tooltip.style.top = (position.y + 12) + "px";
+
+            });
+
+        </script>
+
+    {% endif %}
+
+
+    <!-- CANDIDATE FILTERING -->
+    <script>
+        const referenceSelect = document.getElementById("reference");
+        const candidateSelect = document.getElementById("candidate");
+
+        function filterCandidates() {
+
+            const selectedReference =
+                referenceSelect.options[referenceSelect.selectedIndex];
+
+            if (!selectedReference || !selectedReference.value) {
+                return;
+            }
+
+            const referenceKind = selectedReference.dataset.kind;
+            const referenceId = selectedReference.value;
+
+            Array.from(candidateSelect.options).forEach(option => {
+
+                const sameKind = option.dataset.kind === referenceKind;
+                const isReference = option.value === referenceId;
+
+                option.disabled = !sameKind || isReference;
+
+                if (option.disabled) {
+                    option.selected = false;
+                }
+
+            });
+        }
+
+        referenceSelect.addEventListener("change", filterCandidates);
+
+        filterCandidates();
+    </script>
+
+{% endblock %}
